@@ -1,0 +1,58 @@
+import { cn } from "@/lib/utils";
+
+export const generatorStages = [
+  { id: 1, name: "Situation", description: "Choose the letter type" },
+  { id: 2, name: "Parties", description: "Who is writing to whom" },
+  { id: 3, name: "Facts", description: "Dates, amounts, timeline" },
+  { id: 4, name: "Review", description: "Read it and fix gaps" },
+  { id: 5, name: "Export", description: "PDF, TXT, DOCX" },
+] as const;
+
+/**
+ * Named step indicator. Percentages alone do not tell a keyboard or screen
+ * reader user where they are (spec §6, §18.5).
+ */
+export function StageNav({ current }: { current: number }) {
+  return (
+    <nav aria-label="Letter progress">
+      <ol className="flex flex-wrap items-center gap-x-1 gap-y-2 text-sm">
+        {generatorStages.map((stage, index) => {
+          const state =
+            stage.id === current ? "current" : stage.id < current ? "done" : "upcoming";
+
+          return (
+            <li key={stage.id} className="flex items-center gap-1">
+              <span
+                aria-current={state === "current" ? "step" : undefined}
+                className={cn(
+                  "flex items-center gap-2 rounded-full px-2.5 py-1",
+                  state === "current" && "bg-navy text-white",
+                  state === "done" && "text-royal",
+                  state === "upcoming" && "text-ink/45",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex size-5 items-center justify-center rounded-full font-mono text-[0.625rem] font-semibold",
+                    state === "current" && "bg-white/20 text-white",
+                    state === "done" && "bg-mist text-royal",
+                    state === "upcoming" && "bg-ink/5 text-ink/50",
+                  )}
+                >
+                  {stage.id}
+                </span>
+                <span className="font-medium">{stage.name}</span>
+                <span className="sr-only">
+                  {state === "current" ? " (current step)" : ""}
+                </span>
+              </span>
+              {index < generatorStages.length - 1 ? (
+                <span aria-hidden="true" className="h-px w-3 bg-mist-deep" />
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

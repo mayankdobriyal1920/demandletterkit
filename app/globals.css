@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   DemandLetterKit design tokens
+   Palette sampled from the brand mark (public/brand/site-logo.png):
+   navy document outline, royal blue fold, gold scales, amber ribbon.
+------------------------------------------------------------------- */
+@theme {
+  --color-ink: #010933;
+  --color-navy: #012860;
+  --color-navy-deep: #011B45;
+  --color-royal: #065095;
+  --color-blue: #2778cb;
+  --color-blue-light: #518ee1;
+  --color-mist: #e4ecfc;
+  --color-mist-deep: #b5cff2;
+  --color-gold: #f5a21b;
+  --color-gold-light: #fcc64d;
+  --color-gold-deep: #dc7203;
+  --color-paper: #fbfcfe;
+  --color-paper-warm: #fdfaf4;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-card: 0.875rem;
+  --shadow-card: 0 1px 2px rgba(1, 40, 96, 0.06), 0 12px 32px -12px rgba(1, 40, 96, 0.14);
+  --shadow-lift: 0 2px 4px rgba(1, 40, 96, 0.08), 0 20px 48px -16px rgba(1, 40, 96, 0.22);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Consistent, high-contrast focus ring for keyboard users (WCAG 2.2 AA). */
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-mist-deep);
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Print: only the document itself should reach paper. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+  }
+}

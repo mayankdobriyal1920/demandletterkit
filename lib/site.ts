@@ -1,0 +1,70 @@
+/**
+ * Site-wide constants.
+ * Single source of truth for brand, navigation and metadata.
+ */
+
+export const site = {
+  name: "DemandLetterKit",
+  legalName: "DemandLetterKit",
+  tagline: "Prepare a clearer, better-organized demand letter.",
+  promise:
+    "Prepare a clearer, better-organized demand letter — with practical guidance, editable documents, and state-aware information.",
+  description:
+    "A guided demand letter generator with editable templates, a document readiness check, and links to official state resources. General information, not legal advice.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  supportEmail: "support@demandletterkit.com",
+  locale: "en-US",
+} as const;
+
+export const primaryNav = [
+  { href: "/demand-letter-generator", label: "Create a Letter" },
+  { href: "/templates", label: "Templates" },
+  { href: "/demand-letters/by-state", label: "By State" },
+  { href: "/guides", label: "Guides" },
+  { href: "/tools", label: "Tools" },
+  { href: "/pricing", label: "Pricing" },
+] as const;
+
+export const footerNav = [
+  {
+    heading: "Product",
+    links: [
+      { href: "/demand-letter-generator", label: "Demand letter generator" },
+      { href: "/templates", label: "Templates" },
+      { href: "/tools", label: "Tools" },
+      { href: "/pricing", label: "Pricing" },
+      { href: "/account", label: "Your account" },
+    ],
+  },
+  {
+    heading: "Learn",
+    links: [
+      { href: "/guides", label: "Guides" },
+      { href: "/demand-letters/by-state", label: "By state" },
+      { href: "/about", label: "About" },
+      { href: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    heading: "Trust",
+    links: [
+      { href: "/editorial-policy", label: "Editorial policy" },
+      { href: "/legal-review-policy", label: "Legal review policy" },
+      { href: "/legal-disclaimer", label: "Legal disclaimer" },
+      { href: "/accessibility", label: "Accessibility" },
+    ],
+  },
+  {
+    heading: "Legal",
+    links: [
+      { href: "/privacy-policy", label: "Privacy policy" },
+      { href: "/terms", label: "Terms of service" },
+      { href: "/refund-policy", label: "Refund policy" },
+      { href: "/cookie-policy", label: "Cookie policy" },
+    ],
+  },
+] as const;
+
+/** Shown on every page. Required by the product specification (§1, §40). */
+export const disclaimer =
+  "DemandLetterKit provides document-preparation assistance and general legal information. It is not a law firm, does not provide legal advice, and does not guarantee any outcome.";

@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+import { Mail, MessageSquareWarning, ShieldQuestion } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "How to reach DemandLetterKit for product, billing, privacy, accessibility or content-correction questions.",
+  alternates: { canonical: "/contact" },
+};
+
+const reasons = [
+  {
+    icon: Mail,
+    title: "Product or billing question",
+    body: "Include the email you used at checkout. Never send card numbers, full policy numbers or Social Security numbers.",
+  },
+  {
+    icon: MessageSquareWarning,
+    title: "Something on this site is wrong",
+    body: "Send the page URL and what you believe is incorrect. Content corrections are reviewed before republishing.",
+  },
+  {
+    icon: ShieldQuestion,
+    title: "Privacy or accessibility request",
+    body: "Ask for a copy of your data, deletion, or an accessibility accommodation. We respond with a reference number.",
+  },
+];
+
+export default function ContactPage() {
+  return (
+    <>
+      <PageHeader
+        eyebrow="Contact"
+        title="Talk to a person"
+        description="Support answers product questions. It cannot tell you whether you have a legal claim or what your state's law requires."
+      />
+
+      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16">
+        <div className="rounded-card border border-mist bg-white p-6 shadow-card sm:p-8">
+          <h2 className="text-sm font-semibold tracking-[0.1em] text-royal uppercase">
+            Email
+          </h2>
+          <a
+            href={`mailto:${site.supportEmail}`}
+            className="mt-2 inline-block text-2xl font-semibold text-navy hover:underline"
+          >
+            {site.supportEmail}
+          </a>
+          <p className="mt-3 text-sm leading-relaxed text-ink/70">
+            We aim to reply within two business days. Billing and privacy
+            requests are tracked with a reference number. A web contact form
+            will be added once spam protection and rate limiting are in place —
+            until then, email is the reliable route.
+          </p>
+        </div>
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {reasons.map((reason) => {
+            const Icon = reason.icon;
+            return (
+              <div key={reason.title} className="rounded-card border border-mist bg-white p-5">
+                <Icon aria-hidden="true" className="size-5 text-royal" />
+                <h3 className="mt-3 text-sm font-semibold text-navy">
+                  {reason.title}
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink/65">
+                  {reason.body}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-8 rounded-lg border border-amber-200 bg-amber-50/70 p-5 text-sm leading-relaxed text-amber-950">
+          <strong className="font-semibold">We cannot provide legal advice.</strong>{" "}
+          Support can explain how the product works and point you to official
+          resources. It cannot review your facts, tell you whether to send a
+          letter, or interpret a statute for your situation. For advice, consult
+          a licensed attorney in your state.
+        </div>
+      </section>
+    </>
+  );
+}
