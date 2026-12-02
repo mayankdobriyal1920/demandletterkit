@@ -21,7 +21,7 @@ code comments (for example `spec §5`, `spec §40`).
 | State legal content | Not started — directory lists jurisdictions as `pending` |
 
 Nothing here is launch-ready. The release gates in
-[`tasks/production-readiness.md`](./tasks/production-readiness.md) all begin
+[`tasks/production-readiness-tasks.md`](./tasks/production-readiness-tasks.md) all begin
 `NOT TESTED`, and the specification is explicit that specification text is not
 evidence of readiness.
 

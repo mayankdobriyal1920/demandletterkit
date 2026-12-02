@@ -28,4 +28,4 @@ behaviour. Section references appear in code comments (`spec §5`, `spec §40`).
   are rejected at build. Follow `app/(site)/templates/[category]/page.tsx`.
 - **Client components** need a real interaction. Prefer server components.
 - Run `npm run typecheck`, `npm run lint`, `npm run build` before claiming work
-  is done, and update `tasks/production-readiness.md` only with evidence.
+  is done, and update `tasks/production-readiness-tasks.md` only with evidence.
