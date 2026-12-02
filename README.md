@@ -118,6 +118,11 @@ Brand colours, sampled from the mark, live in `@theme` in `app/globals.css`:
 navy `#012860`, royal `#065095`, blue `#2778CB`, gold `#F5A21B`, paper
 `#FBFCFE`. Use the tokens (`text-navy`, `bg-gold`, `border-mist`), never raw hex.
 
+The UI is glassmorphic: three surface utilities (`glass`, `glass-panel`,
+`glass-soft`) combine a translucent white gradient, `backdrop-filter` and an
+inner highlight, over a fixed ambient colour field. See
+[`docs/architecture.md`](./docs/architecture.md#visual-system).
+
 ## Conventions
 
 - **Server components by default.** Add `"use client"` only for interaction.

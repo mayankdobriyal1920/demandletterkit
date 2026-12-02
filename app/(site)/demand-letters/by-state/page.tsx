@@ -27,7 +27,7 @@ export default function ByStatePage() {
       </PageHeader>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
-        <div className="rounded-card border border-mist bg-white p-6 shadow-card">
+        <div className="glass-panel rounded-glass p-6 sm:p-8">
           <h2 className="text-base font-semibold text-navy">
             Why we are not launching 51 pages at once
           </h2>
@@ -40,7 +40,7 @@ export default function ByStatePage() {
           </p>
         </div>
 
-        <h2 className="mt-10 text-sm font-semibold tracking-[0.1em] text-ink/50 uppercase">
+        <h2 className="mt-10 text-sm font-semibold tracking-[0.1em] text-ink/62 uppercase">
           Jurisdictions tracked ({jurisdictions.length})
         </h2>
 
@@ -48,17 +48,17 @@ export default function ByStatePage() {
           {jurisdictions.map((jurisdiction) => (
             <li
               key={jurisdiction.code}
-              className="flex items-center justify-between gap-2 rounded-lg border border-mist bg-white px-3 py-2.5 text-sm"
+              className="glass-soft flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm"
             >
               <span className="truncate text-ink/80">{jurisdiction.name}</span>
-              <span className="shrink-0 rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[0.625rem] font-semibold text-ink/45">
+              <span className="shrink-0 rounded-full bg-ink/5 px-1.5 py-0.5 font-mono text-[0.625rem] font-semibold text-ink/60">
                 pending
               </span>
             </li>
           ))}
         </ul>
 
-        <div className="mt-10 rounded-card border border-mist bg-white p-6">
+        <div className="glass-panel mt-10 rounded-glass p-6 sm:p-8">
           <h2 className="text-base font-semibold text-navy">
             Find your own official resources
           </h2>

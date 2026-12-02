@@ -19,10 +19,10 @@ export function CategoryGrid({ className }: { className?: string }) {
           <>
             <span
               className={cn(
-                "inline-flex size-11 items-center justify-center rounded-xl ring-1 ring-inset",
+                "inline-flex size-11 items-center justify-center rounded-xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]",
                 available
-                  ? "bg-mist text-royal ring-mist-deep"
-                  : "bg-ink/[0.04] text-ink/40 ring-ink/10",
+                  ? "border-white/90 bg-[linear-gradient(155deg,var(--color-white)_0%,var(--color-mist)_100%)] text-royal"
+                  : "border-white/60 bg-ink/[0.04] text-ink/60",
               )}
             >
               <Icon aria-hidden="true" className="size-5" />
@@ -38,10 +38,9 @@ export function CategoryGrid({ className }: { className?: string }) {
                 {category.name}
               </h3>
               {available ? (
-                <ArrowRight
-                  aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-royal transition-transform group-hover:translate-x-0.5"
-                />
+                <span className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-white/80 bg-white/60 text-royal transition-all group-hover:border-royal/30 group-hover:bg-royal group-hover:text-white">
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
+                </span>
               ) : (
                 <Badge tone="neutral" className="shrink-0">
                   In development
@@ -52,7 +51,7 @@ export function CategoryGrid({ className }: { className?: string }) {
             <p
               className={cn(
                 "mt-1.5 text-sm leading-relaxed",
-                available ? "text-ink/70" : "text-ink/45",
+                available ? "text-ink/70" : "text-ink/60",
               )}
             >
               {category.summary}
@@ -65,14 +64,18 @@ export function CategoryGrid({ className }: { className?: string }) {
             {available ? (
               <Link
                 href={`/demand-letter-generator?category=${category.slug}`}
-                className="group flex h-full flex-col rounded-card border border-mist bg-white p-5 shadow-card transition-all hover:-translate-y-0.5 hover:border-mist-deep hover:shadow-lift"
+                className="glass group relative flex h-full flex-col overflow-hidden rounded-glass p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_32px_64px_-32px_rgba(1,40,96,0.6)]"
               >
-                {inner}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-20 -right-20 size-44 rounded-full bg-[radial-gradient(circle,rgba(245,162,27,0.22),transparent_70%)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                />
+                <span className="relative">{inner}</span>
               </Link>
             ) : (
               <div
                 aria-disabled="true"
-                className="flex h-full flex-col rounded-card border border-dashed border-mist-deep/70 bg-white/50 p-5"
+                className="flex h-full flex-col rounded-glass border border-dashed border-mist-deep/60 bg-white/40 p-5 backdrop-blur-sm"
               >
                 {inner}
               </div>

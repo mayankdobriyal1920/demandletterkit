@@ -6,17 +6,17 @@ import { primaryNav } from "@/lib/site";
 
 export function SiteHeader() {
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-mist/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6 lg:h-[4.5rem]">
+    <header className="no-print sticky top-0 z-40 border-b border-white/60 bg-white/55 backdrop-blur-xl supports-[backdrop-filter]:bg-white/45">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6 lg:h-[4.75rem]">
         <Logo priority size={38} />
 
         <nav aria-label="Main" className="ml-auto hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-0.5">
             {primaryNav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-ink/75 transition-colors hover:bg-mist/60 hover:text-navy"
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-ink/72 transition-colors hover:bg-white/70 hover:text-navy"
                 >
                   {item.label}
                 </Link>
@@ -25,7 +25,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 lg:ml-3">
+        <div className="ml-auto flex items-center gap-2 lg:ml-2">
           <Button
             href="/demand-letter-generator"
             size="sm"

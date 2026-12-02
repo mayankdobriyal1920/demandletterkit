@@ -15,19 +15,16 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "border-b border-mist/70 bg-gradient-to-b from-mist/50 to-paper",
-        className,
-      )}
-    >
+    <div className={cn("relative overflow-hidden", className)}>
+      <div className="absolute inset-x-0 bottom-0 h-px bg-[linear-gradient(90deg,transparent,rgba(1,40,96,0.12),transparent)]" />
       <div className="mx-auto max-w-6xl px-4 pt-12 pb-10 sm:px-6 lg:pt-16 lg:pb-14">
         {eyebrow ? (
-          <p className="text-xs font-semibold tracking-[0.14em] text-royal uppercase">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/60 px-3 py-1 text-[0.6875rem] font-semibold tracking-[0.14em] text-royal uppercase backdrop-blur-md">
+            <span className="size-1.5 rounded-full bg-gold" aria-hidden="true" />
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="mt-2 max-w-3xl text-3xl font-semibold text-navy sm:text-4xl">
+        <h1 className="mt-3 max-w-3xl text-3xl font-semibold text-navy sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
           {title}
         </h1>
         {description ? (
@@ -45,7 +42,7 @@ export function PageHeader({
 export function Prose({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
-      <div className="space-y-5 text-[0.9375rem] leading-relaxed text-ink/80 [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-navy [&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-navy [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-semibold [&_strong]:text-ink">
+      <div className="glass-panel space-y-5 rounded-glass p-6 text-[0.9375rem] leading-relaxed text-ink/80 sm:p-9 [&_a]:font-medium [&_a]:text-royal [&_a]:underline [&_a]:decoration-royal/30 [&_a]:underline-offset-2 [&_h2]:mt-9 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-navy [&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-navy [&_li]:ml-5 [&_li]:list-disc [&_li]:marker:text-royal/50 [&_strong]:font-semibold [&_strong]:text-ink">
         {children}
       </div>
     </div>

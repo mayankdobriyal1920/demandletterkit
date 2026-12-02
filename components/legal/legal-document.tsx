@@ -36,7 +36,7 @@ export function LegalDocument({
 
       {draft ? (
         <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6">
-          <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+          <div className="flex gap-3 rounded-2xl border border-gold/35 bg-[linear-gradient(155deg,rgba(255,251,240,0.92),rgba(245,162,27,0.10))] p-4 backdrop-blur-md">
             <TriangleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber-700" />
             <div>
               <p className="text-sm font-semibold text-amber-950">

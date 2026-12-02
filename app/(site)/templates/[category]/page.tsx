@@ -86,8 +86,8 @@ function TemplateView({ category }: { category: Category }) {
         </div>
       </PageHeader>
 
-      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_20rem]">
-        <div className="space-y-8">
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_20rem] lg:gap-8">
+        <div className="glass-panel space-y-8 rounded-glass p-6 sm:p-8">
           <div>
             <h2 className="text-lg font-semibold text-navy">Before you write</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink/70">
@@ -107,7 +107,7 @@ function TemplateView({ category }: { category: Category }) {
             </ul>
           </div>
 
-          <div className="rounded-card border border-amber-200 bg-amber-50/70 p-5">
+          <div className="rounded-2xl border border-gold/35 bg-[linear-gradient(155deg,rgba(255,251,240,0.95),rgba(245,162,27,0.10))] p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-amber-950">
               <TriangleAlert aria-hidden="true" className="size-4" />
               When this may not be the right document
@@ -140,7 +140,7 @@ function TemplateView({ category }: { category: Category }) {
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-card border border-mist bg-white p-5 shadow-card">
+          <div className="glass rounded-glass p-5">
             <h2 className="text-sm font-semibold text-navy">Jurisdiction note</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink/70">
               Rules differ by state. We publish state-specific guidance only
@@ -156,7 +156,7 @@ function TemplateView({ category }: { category: Category }) {
             </Link>
           </div>
 
-          <div className="rounded-card border border-mist bg-white p-5">
+          <div className="glass-soft rounded-glass p-5">
             <h2 className="text-sm font-semibold text-navy">Sending it</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink/70">
               Keep a copy, note the date you sent it, and use a delivery method

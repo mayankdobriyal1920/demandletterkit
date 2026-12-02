@@ -46,6 +46,25 @@ When accounts arrive, local drafts stay the default and cloud sync is opt-in.
   account and checkout.
 - `app/sitemap.ts` lists only indexable pages.
 
+## Visual system
+
+Glassmorphism built on the brand mark's palette (navy, royal, blue, gold).
+
+- Three surface utilities live in `app/globals.css`: `glass` (cards),
+  `glass-panel` (page-level panels), `glass-soft` (quiet rows and chips). Each
+  is a translucent white gradient plus `backdrop-filter`, an inner top highlight
+  and a hairline border. Borders use `rgba(1,40,96,0.08)` rather than white —
+  a white border disappears on the near-white paper background.
+- `components/layout/ambient-background.tsx` supplies the fixed colour field,
+  grid and vignette that the blur samples. It is `aria-hidden`, non-interactive
+  and removed in print.
+- `@supports not (backdrop-filter)` swaps the surfaces for near-solid white so
+  text never sits on a transparent panel in older browsers.
+- Buttons carry their own gradient and inset highlight (`components/ui/button.tsx`)
+  so they read as lit glass rather than flat fills.
+- The mobile drawer is deliberately more opaque (`bg-white/97`) than the page
+  panels; at `bg-white/55` the header button behind it ghosted through.
+
 ## Accessibility
 
 - Skip link in the root layout.

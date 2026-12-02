@@ -38,7 +38,7 @@ export default function ContactPage() {
       />
 
       <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16">
-        <div className="rounded-card border border-mist bg-white p-6 shadow-card sm:p-8">
+        <div className="glass-panel rounded-glass p-6 sm:p-8">
           <h2 className="text-sm font-semibold tracking-[0.1em] text-royal uppercase">
             Email
           </h2>
@@ -60,8 +60,10 @@ export default function ContactPage() {
           {reasons.map((reason) => {
             const Icon = reason.icon;
             return (
-              <div key={reason.title} className="rounded-card border border-mist bg-white p-5">
-                <Icon aria-hidden="true" className="size-5 text-royal" />
+              <div key={reason.title} className="glass rounded-glass p-5">
+                <span className="inline-flex size-10 items-center justify-center rounded-xl border border-white/90 bg-[linear-gradient(155deg,var(--color-white),var(--color-mist))] text-royal shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                  <Icon aria-hidden="true" className="size-4.5" />
+                </span>
                 <h3 className="mt-3 text-sm font-semibold text-navy">
                   {reason.title}
                 </h3>
@@ -73,7 +75,7 @@ export default function ContactPage() {
           })}
         </div>
 
-        <div className="mt-8 rounded-lg border border-amber-200 bg-amber-50/70 p-5 text-sm leading-relaxed text-amber-950">
+        <div className="mt-8 rounded-glass border border-gold/35 bg-[linear-gradient(155deg,rgba(255,251,240,0.92),rgba(245,162,27,0.10))] p-5 text-sm leading-relaxed text-amber-950 backdrop-blur-md">
           <strong className="font-semibold">We cannot provide legal advice.</strong>{" "}
           Support can explain how the product works and point you to official
           resources. It cannot review your facts, tell you whether to send a

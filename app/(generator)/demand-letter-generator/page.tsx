@@ -21,15 +21,20 @@ export default function GeneratorPage({
         <Badge tone="warn">Preview build · stages 2–5 in progress</Badge>
       </div>
 
-      <h1 className="mt-6 text-2xl font-semibold text-navy sm:text-3xl">
-        Create a demand letter
-      </h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">
-        Five short stages. Everything is editable, and nothing is sent anywhere
-        until you export it.
-      </p>
+      <div className="mt-7 max-w-2xl">
+        <p className="text-[0.6875rem] font-semibold tracking-[0.16em] text-royal uppercase">
+          Stage 1 of 5
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold text-navy sm:text-[2rem]">
+          Create a demand letter
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-ink/70">
+          Five short stages. Everything is editable, and nothing is sent anywhere
+          until you export it.
+        </p>
+      </div>
 
-      <div className="mt-8">
+      <div className="mt-7">
         <Suspense fallback={<PickerFallback />}>
           <StageOne searchParams={searchParams} />
         </Suspense>
@@ -51,7 +56,9 @@ async function StageOne({
   return (
     <>
       {category?.availability === "available" ? (
-        <h2 className="mb-5 text-lg font-semibold text-navy">{category.name}</h2>
+        <h2 className="mb-4 text-sm font-semibold tracking-[0.01em] text-royal">
+          {category.name}
+        </h2>
       ) : null}
       <CategoryPicker initialSlug={initialSlug} />
     </>
@@ -60,13 +67,15 @@ async function StageOne({
 
 function PickerFallback() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_20rem]" aria-hidden="true">
-      <div className="grid gap-3 sm:grid-cols-2">
-        {[0, 1, 2].map((index) => (
-          <div key={index} className="h-32 rounded-card border border-mist bg-white/60" />
-        ))}
+    <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:gap-8" aria-hidden="true">
+      <div className="glass-panel rounded-glass p-6">
+        <div className="grid gap-3 sm:grid-cols-2">
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="h-32 rounded-2xl bg-mist/40" />
+          ))}
+        </div>
       </div>
-      <div className="h-40 rounded-card border border-mist bg-white/60" />
+      <div className="glass h-40 rounded-glass" />
     </div>
   );
 }

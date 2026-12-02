@@ -37,19 +37,19 @@ export default function ToolsPage() {
               <li
                 key={tool.slug}
                 className={cn(
-                  "rounded-card border bg-white p-5",
+                  "rounded-glass p-5",
                   tool.status === "available"
-                    ? "border-mist shadow-card"
-                    : "border-dashed border-mist-deep/70 bg-white/60",
+                    ? "glass"
+                    : "border border-dashed border-mist-deep/60 bg-white/40 backdrop-blur-sm",
                 )}
               >
                 <div className="flex items-start justify-between gap-3">
                   <span
                     className={cn(
-                      "inline-flex size-10 items-center justify-center rounded-lg ring-1 ring-inset",
+                      "inline-flex size-10 items-center justify-center rounded-xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]",
                       tool.status === "available"
-                        ? "bg-mist text-royal ring-mist-deep"
-                        : "bg-ink/[0.04] text-ink/40 ring-ink/10",
+                        ? "border-white/90 bg-[linear-gradient(155deg,var(--color-white),var(--color-mist))] text-royal"
+                        : "border-white/60 bg-ink/[0.04] text-ink/60",
                     )}
                   >
                     <Icon aria-hidden="true" className="size-5" />
@@ -67,7 +67,7 @@ export default function ToolsPage() {
           })}
         </ul>
 
-        <div className="mt-10 rounded-card border border-amber-200 bg-amber-50/70 p-5">
+        <div className="mt-10 rounded-glass border border-gold/35 bg-[linear-gradient(155deg,rgba(255,251,240,0.92),rgba(245,162,27,0.10))] p-5 backdrop-blur-md">
           <h2 className="text-sm font-semibold text-amber-950">
             What these tools will never do
           </h2>

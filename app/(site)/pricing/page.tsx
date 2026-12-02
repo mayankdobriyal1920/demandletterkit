@@ -91,13 +91,17 @@ export default function PricingPage() {
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
         <div className="grid gap-4 lg:grid-cols-4">
           {/* Free */}
-          <div className="flex flex-col rounded-card border border-mist-deep bg-white p-6 shadow-card ring-1 ring-mist">
-            <h2 className="text-sm font-semibold tracking-[0.1em] text-royal uppercase">
+          <div className="glass-panel relative flex flex-col overflow-hidden rounded-glass p-6 ring-1 ring-royal/20">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-16 size-48 rounded-full bg-[radial-gradient(circle,rgba(39,120,203,0.28),transparent_70%)] blur-md"
+            />
+            <h2 className="relative text-sm font-semibold tracking-[0.1em] text-royal uppercase">
               Free
             </h2>
-            <p className="mt-3 text-3xl font-semibold text-navy">$0</p>
-            <p className="mt-1 text-sm text-ink/60">No account, no card.</p>
-            <ul className="mt-5 space-y-2.5 text-sm text-ink/75">
+            <p className="relative mt-3 text-3xl font-semibold text-navy">$0</p>
+            <p className="relative mt-1 text-sm text-ink/60">No account, no card.</p>
+            <ul className="relative mt-5 space-y-2.5 text-sm text-ink/75">
               {freeFeatures.map((feature) => (
                 <li key={feature} className="flex gap-2">
                   <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-royal" />
@@ -105,19 +109,19 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <Button href="/demand-letter-generator" className="mt-6 w-full">
+            <Button href="/demand-letter-generator" className="relative mt-6 w-full">
               Start free
             </Button>
           </div>
 
           {/* Premium kit */}
-          <div className="flex flex-col rounded-card border border-mist bg-white p-6 shadow-card">
+          <div className="glass flex flex-col rounded-glass p-6">
             <h2 className="text-sm font-semibold tracking-[0.1em] text-royal uppercase">
               Premium Case Kit
             </h2>
             <p className="mt-3 text-3xl font-semibold text-navy">
               $9.99
-              <span className="text-base font-medium text-ink/50"> once</span>
+              <span className="text-base font-medium text-ink/62"> once</span>
             </p>
             <p className="mt-1 text-sm text-ink/60">One case, 90 days.</p>
             <ul className="mt-5 space-y-2.5 text-sm text-ink/75">
@@ -134,13 +138,13 @@ export default function PricingPage() {
           </div>
 
           {/* Case Plus */}
-          <div className="flex flex-col rounded-card border border-mist bg-white p-6 shadow-card">
+          <div className="glass flex flex-col rounded-glass p-6">
             <h2 className="text-sm font-semibold tracking-[0.1em] text-royal uppercase">
               Case Plus
             </h2>
             <p className="mt-3 text-3xl font-semibold text-navy">
               $19.99
-              <span className="text-base font-medium text-ink/50"> once</span>
+              <span className="text-base font-medium text-ink/62"> once</span>
             </p>
             <p className="mt-1 text-sm text-ink/60">One case, 90 days hosted.</p>
             <ul className="mt-5 space-y-2.5 text-sm text-ink/75">
@@ -157,13 +161,13 @@ export default function PricingPage() {
           </div>
 
           {/* Business */}
-          <div className="flex flex-col rounded-card border border-mist bg-white p-6 shadow-card">
+          <div className="glass flex flex-col rounded-glass p-6">
             <h2 className="text-sm font-semibold tracking-[0.1em] text-royal uppercase">
               Business Pro
             </h2>
             <p className="mt-3 text-3xl font-semibold text-navy">
               $19.99
-              <span className="text-base font-medium text-ink/50"> /month</span>
+              <span className="text-base font-medium text-ink/62"> /month</span>
             </p>
             <p className="mt-1 text-sm text-ink/60">$199/year. Per seat.</p>
             <ul className="mt-5 space-y-2.5 text-sm text-ink/75">
@@ -180,21 +184,21 @@ export default function PricingPage() {
           </div>
         </div>
 
-        <div className="mt-4 rounded-lg border border-mist bg-white/70 px-4 py-3 text-sm text-ink/65">
+        <div className="glass-soft mt-4 rounded-xl px-4 py-3 text-sm text-ink/65">
           <strong className="font-semibold text-navy">Mail &amp; Track</strong> —
           physical mailing is quoted separately from $19.99, based on page count
           and destination. Postage is never included in a subscription.
         </div>
 
         {/* Comparison */}
-        <div className="mt-12 overflow-x-auto">
+        <div className="glass-panel mt-12 overflow-x-auto rounded-glass p-2">
           <table className="w-full min-w-[36rem] border-collapse text-sm">
             <caption className="sr-only">
               Feature comparison across plans
             </caption>
             <thead>
-              <tr className="border-b border-mist text-left">
-                <th scope="col" className="py-3 pr-4 font-semibold text-navy">
+              <tr className="border-b border-ink/10 text-left">
+                <th scope="col" className="px-4 py-3 font-semibold text-navy">
                   Feature
                 </th>
                 {["Free", "Case Kit", "Case Plus", "Business"].map((plan) => (
@@ -210,8 +214,8 @@ export default function PricingPage() {
             </thead>
             <tbody>
               {comparison.map((row) => (
-                <tr key={row.label} className="border-b border-mist/70">
-                  <th scope="row" className="py-3 pr-4 text-left font-normal text-ink/80">
+                <tr key={row.label} className="border-b border-ink/[0.07] last:border-0">
+                  <th scope="row" className="px-4 py-3 text-left font-normal text-ink/80">
                     {row.label}
                   </th>
                   <td className="px-2 py-3 text-center">
@@ -247,7 +251,7 @@ export default function PricingPage() {
               body: "Subscriptions are self-service, with the renewal date visible in your account.",
             },
           ].map((item) => (
-            <div key={item.title} className="rounded-lg border border-mist bg-white p-4">
+            <div key={item.title} className="glass-soft rounded-2xl p-5">
               <h3 className="text-sm font-semibold text-navy">{item.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-ink/65">
                 {item.body}
@@ -256,7 +260,7 @@ export default function PricingPage() {
           ))}
         </div>
 
-        <p className="mt-8 text-xs leading-relaxed text-ink/50">
+        <p className="mt-8 text-xs leading-relaxed text-ink/62">
           Prices shown are proposed launch prices in US dollars, before any
           applicable tax. Checkout is not enabled yet; no payment is collected
           from this site today.

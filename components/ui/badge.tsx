@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Tone = "navy" | "gold" | "mist" | "neutral" | "warn";
+type Tone = "navy" | "gold" | "mist" | "neutral" | "warn" | "onDark";
 
 const tones: Record<Tone, string> = {
-  navy: "bg-navy/8 text-navy ring-navy/15",
-  gold: "bg-gold/15 text-gold-deep ring-gold/30",
-  mist: "bg-mist text-royal ring-mist-deep/70",
-  neutral: "bg-ink/5 text-ink/70 ring-ink/10",
-  warn: "bg-amber-50 text-amber-900 ring-amber-200",
+  navy: "bg-white/70 text-navy border-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]",
+  gold: "bg-gold/18 text-gold-deep border-gold/40",
+  mist: "bg-mist/70 text-royal border-white/80",
+  neutral: "bg-white/55 text-ink/65 border-white/70",
+  warn: "bg-amber-50/90 text-amber-900 border-amber-200/90",
+  onDark: "bg-white/12 text-white border-white/25",
 };
 
 export function Badge({
@@ -23,7 +24,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tracking-wide ring-1 ring-inset",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold tracking-[0.01em] backdrop-blur-md",
         tones[tone],
         className,
       )}

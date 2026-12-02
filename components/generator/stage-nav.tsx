@@ -25,18 +25,19 @@ export function StageNav({ current }: { current: number }) {
               <span
                 aria-current={state === "current" ? "step" : undefined}
                 className={cn(
-                  "flex items-center gap-2 rounded-full px-2.5 py-1",
-                  state === "current" && "bg-navy text-white",
+                  "flex items-center gap-2 rounded-full px-2.5 py-1 transition-colors",
+                  state === "current" &&
+                    "bg-[linear-gradient(150deg,var(--color-navy-lift),var(--color-navy))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_8px_18px_-12px_rgba(1,40,96,0.8)]",
                   state === "done" && "text-royal",
-                  state === "upcoming" && "text-ink/45",
+                  state === "upcoming" && "text-ink/60",
                 )}
               >
                 <span
                   className={cn(
                     "flex size-5 items-center justify-center rounded-full font-mono text-[0.625rem] font-semibold",
                     state === "current" && "bg-white/20 text-white",
-                    state === "done" && "bg-mist text-royal",
-                    state === "upcoming" && "bg-ink/5 text-ink/50",
+                    state === "done" && "bg-royal/12 text-royal",
+                    state === "upcoming" && "bg-ink/5 text-ink/62",
                   )}
                 >
                   {stage.id}
@@ -47,7 +48,13 @@ export function StageNav({ current }: { current: number }) {
                 </span>
               </span>
               {index < generatorStages.length - 1 ? (
-                <span aria-hidden="true" className="h-px w-3 bg-mist-deep" />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "h-px w-3",
+                    stage.id < current ? "bg-royal/35" : "bg-ink/12",
+                  )}
+                />
               ) : null}
             </li>
           );

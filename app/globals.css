@@ -2,13 +2,13 @@
 
 /* ------------------------------------------------------------------
    DemandLetterKit design tokens
-   Palette sampled from the brand mark (public/brand/site-logo.png):
-   navy document outline, royal blue fold, gold scales, amber ribbon.
+   Palette sampled from the brand mark (site-logo.png):
+   navy document outline, royal fold, blue ruling, gold scales/ribbon.
 ------------------------------------------------------------------- */
 @theme {
   --color-ink: #010933;
   --color-navy: #012860;
-  --color-navy-deep: #011B45;
+  --color-navy-deep: #011b45;
   --color-royal: #065095;
   --color-blue: #2778cb;
   --color-blue-light: #518ee1;
@@ -17,15 +17,93 @@
   --color-gold: #f5a21b;
   --color-gold-light: #fcc64d;
   --color-gold-deep: #dc7203;
-  --color-paper: #fbfcfe;
+  --color-paper: #f6f9ff;
   --color-paper-warm: #fdfaf4;
+
+  /* Gradient stops and washes. Kept as tokens so components never inline hex. */
+  --color-navy-lift: #0a3b7a;
+  --color-navy-mid: #01204f;
+  --color-sky-wash: #f8faff;
+  --color-sky-wash-2: #f4f8ff;
+  --color-warm-wash: #fbf9f4;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --radius-card: 0.875rem;
-  --shadow-card: 0 1px 2px rgba(1, 40, 96, 0.06), 0 12px 32px -12px rgba(1, 40, 96, 0.14);
-  --shadow-lift: 0 2px 4px rgba(1, 40, 96, 0.08), 0 20px 48px -16px rgba(1, 40, 96, 0.22);
+  --radius-card: 1rem;
+  --radius-glass: 1.5rem;
+
+  --shadow-card: 0 1px 2px rgba(1, 40, 96, 0.05), 0 12px 32px -18px rgba(1, 40, 96, 0.35);
+  --shadow-lift: 0 2px 4px rgba(1, 40, 96, 0.07), 0 28px 60px -28px rgba(1, 40, 96, 0.45);
+  --shadow-glass:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 24px 56px -32px rgba(1, 40, 96, 0.55);
+}
+
+/* Frosted surfaces ------------------------------------------------- */
+@utility glass {
+  background-image: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.8) 52%,
+    rgba(228, 236, 252, 0.78) 100%
+  );
+  border: 1px solid rgba(1, 40, 96, 0.08);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 24px 56px -32px rgba(1, 40, 96, 0.55);
+}
+
+@utility glass-panel {
+  background-image: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 255, 255, 0.9) 60%,
+    rgba(246, 249, 255, 0.86) 100%
+  );
+  border: 1px solid rgba(1, 40, 96, 0.08);
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 30px 70px -40px rgba(1, 40, 96, 0.55);
+}
+
+@utility glass-soft {
+  background-image: linear-gradient(
+    150deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.52) 100%
+  );
+  border: 1px solid rgba(1, 40, 96, 0.06);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+@utility glass-dark {
+  background-image: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Gold hairline used to separate hero content from the page. */
+@utility rule-gold {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-gold) 0%,
+    var(--color-gold-light) 45%,
+    transparent 100%
+  );
 }
 
 @layer base {
@@ -46,23 +124,48 @@
   h3,
   h4 {
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.024em;
   }
 
   p {
     text-wrap: pretty;
   }
 
-  /* Consistent, high-contrast focus ring for keyboard users (WCAG 2.2 AA). */
   :focus-visible {
     outline: 3px solid var(--color-gold);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   ::selection {
     background: var(--color-mist-deep);
     color: var(--color-ink);
+  }
+
+  /* Thin, brand-tinted scrollbar on desktop. */
+  @media (min-width: 1024px) {
+    ::-webkit-scrollbar {
+      width: 12px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(1, 40, 96, 0.18);
+      border: 3px solid var(--color-paper);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(1, 40, 96, 0.3);
+    }
+  }
+}
+
+/* Fallback for browsers without backdrop-filter: solid enough to read. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.96);
   }
 }
 
@@ -80,7 +183,6 @@
   }
 }
 
-/* Print: only the document itself should reach paper. */
 @media print {
   .no-print {
     display: none !important;

@@ -39,7 +39,7 @@ export default function TemplatesPage() {
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <CategoryGrid />
 
-        <div className="mt-12 rounded-card border border-mist bg-white p-6 shadow-card">
+        <div className="glass-panel mt-12 rounded-glass p-6 sm:p-8">
           <h2 className="text-base font-semibold text-navy">
             Why some templates are not listed yet
           </h2>

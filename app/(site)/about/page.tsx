@@ -24,7 +24,7 @@ export default function AboutPage() {
       </PageHeader>
 
       <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
-        <div className="space-y-5 text-[0.9375rem] leading-relaxed text-ink/80">
+        <div className="glass-panel space-y-5 rounded-glass p-6 text-[0.9375rem] leading-relaxed text-ink/80 sm:p-9">
           <p>
             {site.name} is a document-preparation tool. It asks the questions a
             careful person would ask, keeps the answers in order, composes a
@@ -39,7 +39,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {[
             {
               icon: Users,
@@ -64,8 +64,10 @@ export default function AboutPage() {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="rounded-card border border-mist bg-white p-5">
-                <Icon aria-hidden="true" className="size-5 text-royal" />
+              <div key={item.title} className="glass rounded-glass p-5">
+                <span className="inline-flex size-10 items-center justify-center rounded-xl border border-white/90 bg-[linear-gradient(155deg,var(--color-white),var(--color-mist))] text-royal shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                  <Icon aria-hidden="true" className="size-4.5" />
+                </span>
                 <h2 className="mt-3 text-sm font-semibold text-navy">{item.title}</h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink/65">{item.body}</p>
               </div>
@@ -73,7 +75,7 @@ export default function AboutPage() {
           })}
         </div>
 
-        <div className="mt-10 rounded-card border border-mist bg-white p-6">
+        <div className="glass-panel mt-6 rounded-glass p-6 sm:p-8">
           <h2 className="text-base font-semibold text-navy">
             How the content is produced
           </h2>

@@ -67,14 +67,14 @@ export function MobileNav() {
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"
-        className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col bg-white shadow-lift"
+        className="absolute inset-y-0 right-0 flex w-[min(22rem,88vw)] flex-col rounded-l-glass border-l border-ink/8 bg-white shadow-lift"
       >
-        <div className="flex items-center justify-between border-b border-mist px-5 py-3">
+        <div className="flex items-center justify-between border-b border-ink/8 px-5 py-3">
           <span className="text-sm font-semibold text-navy">Menu</span>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-navy hover:bg-mist/70"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-navy hover:bg-mist/60"
           >
             <X aria-hidden="true" className="size-5" />
             <span className="sr-only">Close menu</span>
@@ -88,7 +88,7 @@ export function MobileNav() {
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-3 py-3 text-base font-medium text-navy hover:bg-mist/70"
+                  className="block rounded-lg px-3 py-3 text-base font-medium text-navy hover:bg-mist/60"
                 >
                   {item.label}
                 </Link>
@@ -97,7 +97,7 @@ export function MobileNav() {
           </ul>
         </nav>
 
-        <div className="border-t border-mist p-4">
+        <div className="border-t border-ink/8 p-4">
           <Button href="/demand-letter-generator" className="w-full" size="lg">
             Create a Demand Letter
           </Button>

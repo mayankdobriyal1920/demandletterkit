@@ -27,8 +27,8 @@ export function CategoryPicker({ initialSlug }: { initialSlug?: string }) {
   const pending = categories.filter((c) => c.availability !== "available");
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
-      <div>
+    <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:gap-8">
+      <div className="glass-panel rounded-glass p-5 sm:p-7">
         <fieldset>
           <legend className="text-lg font-semibold text-navy">
             What is your situation about?
@@ -47,10 +47,10 @@ export function CategoryPicker({ initialSlug }: { initialSlug?: string }) {
                 <label
                   key={category.slug}
                   className={cn(
-                    "relative flex cursor-pointer gap-3 rounded-card border bg-white p-4 transition-colors",
+                    "relative flex cursor-pointer gap-3 rounded-2xl border p-4 transition-all duration-200",
                     isSelected
-                      ? "border-royal ring-2 ring-royal/25"
-                      : "border-mist hover:border-mist-deep",
+                      ? "border-royal/45 bg-[linear-gradient(150deg,rgba(228,236,252,0.9),rgba(255,255,255,0.75))] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_28px_-20px_rgba(6,80,149,0.8)]"
+                      : "border-ink/10 bg-white/55 hover:-translate-y-0.5 hover:border-ink/20 hover:bg-white/85",
                   )}
                 >
                   <input
@@ -63,10 +63,10 @@ export function CategoryPicker({ initialSlug }: { initialSlug?: string }) {
                   />
                   <span
                     className={cn(
-                      "mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset",
+                      "mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors",
                       isSelected
-                        ? "bg-royal text-white ring-royal"
-                        : "bg-mist text-royal ring-mist-deep",
+                        ? "border-royal bg-[linear-gradient(160deg,var(--color-blue),var(--color-navy))] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]"
+                        : "border-white/90 bg-[linear-gradient(155deg,var(--color-white),var(--color-mist))] text-royal",
                     )}
                   >
                     <Icon aria-hidden="true" className="size-4.5" />
@@ -88,7 +88,7 @@ export function CategoryPicker({ initialSlug }: { initialSlug?: string }) {
           </div>
         </fieldset>
 
-        <div className="mt-8 rounded-card border border-mist bg-white/70 p-5">
+        <div className="mt-7 rounded-2xl border border-ink/8 bg-white/45 p-5 backdrop-blur-md">
           <h2 className="text-sm font-semibold text-navy">
             Categories being built ({pending.length})
           </h2>
@@ -100,7 +100,7 @@ export function CategoryPicker({ initialSlug }: { initialSlug?: string }) {
             {pending.map((category) => (
               <li
                 key={category.slug}
-                className="rounded-full border border-mist-deep/60 bg-white px-3 py-1 text-xs text-ink/50"
+                className="rounded-full border border-white/80 bg-white/60 px-3 py-1 text-xs text-ink/62"
               >
                 {category.shortName}
               </li>
@@ -110,7 +110,7 @@ export function CategoryPicker({ initialSlug }: { initialSlug?: string }) {
       </div>
 
       <aside className="space-y-4">
-        <div className="rounded-card border border-mist bg-white p-5 shadow-card">
+        <div className="glass rounded-glass p-5">
           <h2 className="text-sm font-semibold text-navy">Your draft</h2>
 
           <p role="status" className="mt-2 flex items-start gap-2 text-sm text-ink/70">
@@ -144,7 +144,7 @@ export function CategoryPicker({ initialSlug }: { initialSlug?: string }) {
           ) : null}
         </div>
 
-        <div className="rounded-card border border-mist bg-mist/40 p-5">
+        <div className="rounded-glass border border-gold/25 bg-[linear-gradient(155deg,rgba(253,250,244,0.92),rgba(245,162,27,0.10))] p-5 backdrop-blur-md">
           <h2 className="text-sm font-semibold text-navy">
             Need to check something?
           </h2>
