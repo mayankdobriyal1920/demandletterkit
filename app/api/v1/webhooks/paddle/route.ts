@@ -15,6 +15,32 @@ import { logger, logRequest, logError, logSecurityEvent } from "@/lib/logger";
 
 const noStore = { "cache-control": "no-store" } as const;
 
+/**
+ * Fetch the customer email from the Paddle API.
+ * Webhook payloads carry only customer_id — pooltechtools does the same lookup.
+ */
+async function fetchCustomerEmail(customerId: string, requestId: string): Promise<string | null> {
+  const apiKey = process.env.PADDLE_API_KEY;
+  if (!apiKey) {
+    logger.warn("PADDLE_API_KEY not set — cannot fetch customer email", { requestId, customerId });
+    return null;
+  }
+  try {
+    const res = await fetch(`https://api.paddle.com/customers/${customerId}`, {
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    });
+    if (!res.ok) {
+      logger.warn("Failed to fetch customer email", { requestId, customerId, status: res.status });
+      return null;
+    }
+    const data = await res.json();
+    return (data.data?.email as string | undefined) ?? null;
+  } catch (e) {
+    logger.warn("Error fetching customer email", { requestId, customerId, error: String(e) });
+    return null;
+  }
+}
+
 /** Events we handle */
 const HANDLED_EVENTS = new Set([
   "transaction.completed",
@@ -95,8 +121,17 @@ async function handleEvent(
         return;
       }
 
-      const { priceId, customerEmail, customData, subscriptionId } = entitlement;
-      if (!priceId) return;
+      const { priceId, customerId, customData, subscriptionId } = entitlement;
+      let customerEmail = entitlement.customerEmail;
+      if (!priceId) {
+        logger.warn("Transaction completed but no price ID found", { requestId, eventId, items: Array.isArray(data.items) ? data.items.length : 0 });
+        return;
+      }
+
+      // Webhook payloads lack the email — fetch it from the Paddle API
+      if (!customerEmail && customerId) {
+        customerEmail = await fetchCustomerEmail(customerId, requestId);
+      }
 
       const mapped = priceIdToEntitlement(priceId);
       if (!mapped) {
@@ -126,7 +161,7 @@ async function handleEvent(
             plan,
             maxActivations,
             (data.id as string) ?? null,
-            (data.customer_id as string) ?? null,
+            customerId,
             subscriptionId,
             customerEmail,
           ]

@@ -147,28 +147,38 @@ export function parseWebhookEvent(rawBody: string): {
 
 /**
  * Extract entitlement info from a completed transaction.
+ *
+ * NOTE (webhook payloads): Paddle webhooks nest the price under
+ * `items[].price.id` — the flat `items[].price_id` only exists in REST API
+ * responses. Read both. The customer arrives as `customer_id` only; fetch
+ * the email via the API when needed (see webhook handler).
  */
 export function extractEntitlementFromTransaction(data: Record<string, unknown>): {
   priceId: string | null;
+  customerId: string | null;
   customerEmail: string | null;
   customData: Record<string, string> | null;
   subscriptionId: string | null;
   status: string | null;
 } | null {
-  // Transaction completed event data structure
   const items = data.items as Array<Record<string, unknown>> | undefined;
   if (!items || items.length === 0) return null;
 
   const item = items[0];
-  const priceId = item.price_id as string | undefined;
+  const price = item.price as Record<string, unknown> | undefined;
+  const priceId =
+    (item.price_id as string | undefined) ?? (price?.id as string | undefined);
+
   const subscriptionId = data.subscription_id as string | undefined;
   const status = data.status as string | undefined;
+  const customerId = data.customer_id as string | undefined;
   const customer = data.customer as Record<string, unknown> | undefined;
   const customerEmail = customer?.email as string | undefined;
   const customData = data.custom_data as Record<string, string> | undefined;
 
   return {
     priceId: priceId ?? null,
+    customerId: customerId ?? null,
     customerEmail: customerEmail ?? null,
     customData: customData ?? null,
     subscriptionId: subscriptionId ?? null,

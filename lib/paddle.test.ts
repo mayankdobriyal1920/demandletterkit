@@ -54,3 +54,49 @@ describe("verifyWebhookSignature (Paddle Billing format)", () => {
     expect(verify(body, header)).toBe(false);
   });
 });
+
+describe("extractEntitlementFromTransaction (webhook payload shape)", () => {
+  async function loadExtractor() {
+    vi.stubEnv("PADDLE_WEBHOOK_SECRET", "test-secret");
+    vi.resetModules();
+    const mod = await import("@/lib/paddle");
+    return mod.extractEntitlementFromTransaction;
+  }
+
+  it("reads the price id from items[].price.id (webhook shape)", async () => {
+    const extract = await loadExtractor();
+    // Real Paddle transaction.completed webhook payload shape
+    const data = {
+      id: "txn_01m8xga7ct610afkbznhnh9wyg",
+      items: [
+        {
+          price: { id: "pri_01m8x2e5dnz170vf0kv4qvhssk", name: "legalletterhub-case-kit" },
+          quantity: 1,
+          proration: null,
+        },
+      ],
+      customer_id: "ctm_01m815wa2p94w5c55ft4jdqhda",
+      status: "completed",
+    };
+    const result = extract(data);
+    expect(result).not.toBeNull();
+    expect(result?.priceId).toBe("pri_01m8x2e5dnz170vf0kv4qvhssk");
+    expect(result?.customerId).toBe("ctm_01m815wa2p94w5c55ft4jdqhda");
+  });
+
+  it("still supports the flat items[].price_id (REST API shape)", async () => {
+    const extract = await loadExtractor();
+    const data = {
+      items: [{ price_id: "pri_flat", quantity: 1 }],
+      status: "completed",
+    };
+    const result = extract(data);
+    expect(result?.priceId).toBe("pri_flat");
+  });
+
+  it("returns null for transactions without items", async () => {
+    const extract = await loadExtractor();
+    expect(extract({})).toBeNull();
+    expect(extract({ items: [] })).toBeNull();
+  });
+});
