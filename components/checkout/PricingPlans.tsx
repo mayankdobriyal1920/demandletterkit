@@ -125,7 +125,7 @@ export function PricingPlans() {
           <p className="mt-1 text-sm text-ink/60">One case, 90 days.</p>
           <FeatureList features={kitFeatures} />
           <div className="mt-auto pt-6">
-            <CheckoutButton plan="case-kit" discountCode={trimmedCode} />
+            <CheckoutButton plan="case-kit" compact discountCode={trimmedCode} />
           </div>
         </div>
 
@@ -141,7 +141,7 @@ export function PricingPlans() {
           <p className="mt-1 text-sm text-ink/60">One case, 90 days hosted.</p>
           <FeatureList features={plusFeatures} />
           <div className="mt-auto pt-6">
-            <CheckoutButton plan="case-plus" discountCode={trimmedCode} />
+            <CheckoutButton plan="case-plus" compact discountCode={trimmedCode} />
           </div>
         </div>
 
@@ -157,8 +157,8 @@ export function PricingPlans() {
           <p className="mt-1 text-sm text-ink/60">$199/year. Per seat.</p>
           <FeatureList features={businessFeatures} />
           <div className="mt-auto space-y-2 pt-6">
-            <CheckoutButton plan="business-pro" label="Purchase monthly" discountCode={trimmedCode} />
-            <CheckoutButton plan="business-pro-annual" outline label="Purchase annual — $199/yr" discountCode={trimmedCode} />
+            <CheckoutButton plan="business-pro" compact label="Purchase monthly" discountCode={trimmedCode} />
+            <CheckoutButton plan="business-pro-annual" compact outline label="Purchase annual — $199/yr" discountCode={trimmedCode} />
           </div>
         </div>
       </div>

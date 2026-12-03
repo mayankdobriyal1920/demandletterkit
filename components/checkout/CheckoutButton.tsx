@@ -20,8 +20,10 @@ interface CheckoutButtonProps {
   disableIfOwned?: boolean;
   /** Custom data to pass to checkout */
   customData?: Record<string, string>;
-  /** Discount code to apply at checkout */
+  /** Discount code to apply at checkout (controlled by parent, e.g. shared field) */
   discountCode?: string;
+  /** Compact mode: button only — no plan info, no discount input (for pricing cards) */
+  compact?: boolean;
 }
 
 /* Plan labels & descriptions — only used for display, not checkout */
@@ -46,6 +48,8 @@ export function CheckoutButton({
   className,
   disableIfOwned = true,
   customData,
+  discountCode = "",
+  compact = false,
 }: CheckoutButtonProps) {
   const { checkout, loading, error } = useCheckout();
   const { isActive, plan: currentPlan } = useLicense();
@@ -54,14 +58,16 @@ export function CheckoutButton({
   const hasAccess = isActive && tiers.indexOf(currentPlan as typeof tiers[number]) >= tiers.indexOf(plan);
 
   const [showError, setShowError] = useState(false);
-  const [discountCode, setDiscountCode] = useState("");
+  // Local code state for standalone (full) mode; compact mode uses the prop
+  const [localCode, setLocalCode] = useState("");
+  const code = compact ? discountCode : localCode;
 
   const handleClick = async () => {
     if (disableIfOwned && hasAccess) return;
 
     try {
       await checkout(plan, {
-        discountCode,
+        discountCode: code,
       });
     } catch {
       setShowError(true);
@@ -70,6 +76,40 @@ export function CheckoutButton({
 
   const displayLabel = label ?? PLAN_LABELS[plan];
   const description = PLAN_DESCRIPTIONS[plan];
+
+  // Compact mode: just the purchase button — the parent card shows plan info
+  if (compact) {
+    return (
+      <div className={cn("w-full", className)}>
+        <Button
+          onClick={handleClick}
+          disabled={loading || (disableIfOwned && hasAccess)}
+          variant={outline ? "outline" : "primary"}
+          className="w-full"
+        >
+          {loading ? (
+            <>
+              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+              Opening…
+            </>
+          ) : hasAccess ? (
+            "Already active"
+          ) : (
+            <>
+              <CreditCard aria-hidden="true" className="size-4" />
+              {label ?? "Purchase"}
+              <ArrowRight aria-hidden="true" className="size-4 ml-1" />
+            </>
+          )}
+        </Button>
+        {(error || showError) && (
+          <div className="mt-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-sm text-gold-deep" role="alert">
+            {error ?? "Checkout failed. Please try again."}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className={cn("w-full", className)}>
@@ -160,8 +200,8 @@ export function CheckoutButton({
         <label className="text-sm text-ink/60">Discount code (optional)</label>
         <input
           type="text"
-          value={discountCode}
-          onChange={(e) => setDiscountCode(e.target.value)}
+          value={localCode}
+          onChange={(e) => setLocalCode(e.target.value)}
           placeholder="e.g. TEST100"
           disabled={loading}
           className="border rounded px-2 py-1 text-sm"
@@ -169,7 +209,7 @@ export function CheckoutButton({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setDiscountCode("")}
+          onClick={() => setLocalCode("")}
           disabled={loading}
         >
           Clear

@@ -42,4 +42,24 @@ test.describe("Checkout with discount code (client-side Paddle.js)", () => {
     await expect(page.getByRole("button", { name: "Purchase monthly" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Purchase annual — $199/yr" })).toBeVisible();
   });
+
+  test("no duplicate plan info or purchase sections on pricing page", async ({ page }) => {
+    await page.goto("/pricing");
+
+    // Each plan card headline appears exactly once (CheckoutButton compact
+    // mode must not repeat plan labels inside the cards)
+    for (const plan of ["Premium Case Kit", "Case Plus", "Business Pro"]) {
+      await expect(page.getByRole("heading", { name: plan })).toHaveCount(1);
+    }
+
+    // No duplicated full descriptions from CheckoutButton inside cards
+    // (that text only exists in CheckoutButton's full mode — compact must not render it)
+    await expect(page.getByText("One case, 90 days. Editable DOCX, evidence index")).toHaveCount(0);
+
+    // Only ONE discount code field on the whole page (shared field)
+    await expect(page.locator("#shared-discount-code")).toHaveCount(1);
+
+    // No redundant license-key purchase section at the bottom
+    await expect(page.getByText("Or purchase a plan")).toHaveCount(0);
+  });
 });

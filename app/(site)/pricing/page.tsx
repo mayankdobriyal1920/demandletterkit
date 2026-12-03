@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Check, Minus } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
-import { LicenseKeyEntry } from "@/components/license/LicenseKeyEntry";
 import { PricingPlans } from "@/components/checkout/PricingPlans";
 
 export const metadata: Metadata = {
@@ -141,8 +140,6 @@ export default function PricingPage() {
           applicable tax. Checkout is not enabled yet; no payment is collected
           from this site today.
         </p>
-
-        <LicenseKeyEntry className="mt-8" />
       </section>
     </>
   );
