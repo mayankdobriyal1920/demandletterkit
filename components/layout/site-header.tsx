@@ -7,10 +7,10 @@ import { primaryNav } from "@/lib/site";
 export function SiteHeader() {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-white/60 bg-white/55 backdrop-blur-xl supports-[backdrop-filter]:bg-white/45">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6 lg:h-[4.75rem]">
+      <div className="mx-auto w-full items-center gap-4 px-4 sm:px-6 lg:h-[4.75rem]">
         <Logo priority size={38} />
 
-        <nav aria-label="Main" className="ml-auto hidden lg:block">
+        <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-0.5">
             {primaryNav.map((item) => (
               <li key={item.href}>
