@@ -30,7 +30,7 @@ export function timingSafeEqual(a: string, b: string): boolean {
  */
 interface SignLicensePayload {
   sub: string;
-  plan: "free" | "case-kit" | "case-plus" | "business-pro";
+  plan: "free" | "case-kit" | "case-plus" | "business-pro" | "business-pro-annual";
   caseId?: string;
   caseExp?: number;
   seats?: number;

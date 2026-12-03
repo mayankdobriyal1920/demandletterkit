@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LicenseKeyEntry } from "@/components/license/LicenseKeyEntry";
+import { CheckoutButton } from "@/components/checkout/CheckoutButton";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -133,9 +134,7 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <Button href="/demand-letter-generator" variant="outline" className="mt-6 w-full">
-              Create a letter first
-            </Button>
+            <CheckoutButton plan="case-kit" className="mt-6" />
           </div>
 
           {/* Case Plus */}
@@ -156,9 +155,7 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <Button href="/demand-letter-generator" variant="outline" className="mt-6 w-full">
-              Create a letter first
-            </Button>
+            <CheckoutButton plan="case-plus" className="mt-6" />
           </div>
 
           {/* Business */}
@@ -179,9 +176,10 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <Button href="/contact" variant="outline" className="mt-6 w-full">
-              Join the pilot
-            </Button>
+            <div className="mt-6 space-y-3">
+              <CheckoutButton plan="business-pro" />
+              <CheckoutButton plan="business-pro-annual" outline />
+            </div>
           </div>
         </div>
 

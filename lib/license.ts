@@ -3,7 +3,7 @@
  * Keys are Ed25519-signed JWTs issued by the payment backend.
  */
 
-export type PlanTier = "free" | "case-kit" | "case-plus" | "business-pro";
+export type PlanTier = "free" | "case-kit" | "case-plus" | "business-pro" | "business-pro-annual";
 
 export interface LicensePayload {
   /** Subject: user identifier (email or opaque ID) */
@@ -49,7 +49,7 @@ export interface LicenseState {
 }
 
 /** Valid plan tiers in order of precedence */
-export const PLAN_TIERS: PlanTier[] = ["free", "case-kit", "case-plus", "business-pro"];
+export const PLAN_TIERS: PlanTier[] = ["free", "case-kit", "case-plus", "business-pro", "business-pro-annual"];
 
 /** Check if plan A includes plan B */
 export function planIncludes(a: PlanTier, b: PlanTier): boolean {
@@ -67,6 +67,8 @@ export function planDisplayName(plan: PlanTier): string {
       return "Case Plus";
     case "business-pro":
       return "Business Pro";
+    case "business-pro-annual":
+      return "Business Pro (Annual)";
   }
 }
 
@@ -81,5 +83,7 @@ export function planPricing(plan: PlanTier): { amount: number; interval: "once" 
       return { amount: 19.99, interval: "once", currency: "USD" };
     case "business-pro":
       return { amount: 19.99, interval: "month", currency: "USD" };
+    case "business-pro-annual":
+      return { amount: 199, interval: "year", currency: "USD" };
   }
 }

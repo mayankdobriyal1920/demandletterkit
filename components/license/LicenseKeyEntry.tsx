@@ -5,6 +5,7 @@ import { Key, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/generator/form-controls";
 import { activateLicense, deactivateLicense, useLicense } from "@/hooks/useLicense";
+import { CheckoutButton } from "@/components/checkout/CheckoutButton";
 import { cn } from "@/lib/utils";
 import type { PlanTier } from "@/lib/license";
 
@@ -165,6 +166,21 @@ export function LicenseKeyEntry({ onSuccess, onDeactivate, compact = false, clas
           "Activate license"
         )}
       </Button>
+
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t border-ink/10" />
+        </div>
+        <div className="relative flex justify-center text-xs uppercase tracking-wider text-ink/40">
+          <span className="bg-transparent px-4">Or purchase a plan</span>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <CheckoutButton plan="case-kit" outline />
+        <CheckoutButton plan="case-plus" outline />
+      </div>
+      <CheckoutButton plan="business-pro" outline className="sm:max-w-[300px] mx-auto" />
 
       <p className="text-center text-xs text-ink/50">
         Purchased a plan? Your license key was emailed to you.{" "}
