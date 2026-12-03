@@ -29,8 +29,8 @@ export function initializePaddleOnce(): Promise<Paddle | undefined> {
               "Your license key has been sent to your email.\n\n" +
               "To activate your plan:\n" +
               "1. Check your email for your license key (LLH-XXXXX-XXXXX-XXXXX-XXXXX).\n" +
-              "2. Go to legalletterhub.online/account\n" +
-              "3. Enter your license key and click Activate.\n\n" +
+              "2. Go to legalletterhub.online/activate\n" +
+              "3. Enter your license key and a device name, then click Activate.\n\n" +
               "Your plan unlocks instantly after activation."
           );
         }

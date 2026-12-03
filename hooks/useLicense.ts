@@ -103,17 +103,24 @@ export async function activateLicense(
 
 /**
  * Activate a license KEY (LLH-XXXXX-...) via the server API.
- * Pooltechtools flow: key → server validates against Neon → signed JWT back.
+ * Pooltechtools flow: key + device → server validates against Neon → signed JWT back.
  * The JWT is stored in IndexedDB on success.
  */
 export async function activateLicenseKey(
-  licenseKey: string
+  licenseKey: string,
+  options?: { deviceName?: string; deviceHash?: string }
 ): Promise<{ success: boolean; plan?: string; reason?: string }> {
   try {
+    const body: Record<string, unknown> = {
+      licenseKey: licenseKey.trim().toUpperCase(),
+    };
+    if (options?.deviceName) body.deviceName = options.deviceName;
+    if (options?.deviceHash) body.deviceHash = options.deviceHash;
+
     const res = await fetch("/api/v1/license/activate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ licenseKey: licenseKey.trim().toUpperCase() }),
+      body: JSON.stringify(body),
     });
 
     const data = await res.json();

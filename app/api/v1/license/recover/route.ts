@@ -70,9 +70,9 @@ export async function POST(request: Request) {
       const token = crypto.randomBytes(32).toString("hex");
       const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
       await client.query(
-        `INSERT INTO license_recovery_tokens (email_hash, token_hash, expires_at)
-         VALUES ($1, $2, NOW() + INTERVAL '15 minutes')`,
-        [emailHash, tokenHash]
+        `INSERT INTO license_recovery_tokens (email, email_hash, token_hash, expires_at)
+         VALUES ($1, $2, $3, NOW() + INTERVAL '15 minutes')`,
+        [email.toLowerCase(), emailHash, tokenHash]
       );
 
       const recoverUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://legalletterhub.online"}/activate?rt=${token}`;

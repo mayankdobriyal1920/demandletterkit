@@ -3,6 +3,7 @@
 
 CREATE TABLE IF NOT EXISTS license_recovery_tokens (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email VARCHAR(255) NOT NULL,
   email_hash VARCHAR(64) NOT NULL,
   token_hash VARCHAR(64) NOT NULL UNIQUE,
   expires_at TIMESTAMPTZ NOT NULL,

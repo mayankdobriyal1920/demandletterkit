@@ -58,7 +58,7 @@ export async function sendPurchaseConfirmation(
     return { success: false, error: "RESEND_API_KEY not configured" };
   }
 
-  const activationUrl = `${getSiteUrl()}/account`;
+  const activationUrl = `${getSiteUrl()}/activate`;
 
   return withRetry(async () => {
     try {
