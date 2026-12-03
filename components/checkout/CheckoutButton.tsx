@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CreditCard, Loader2, Lock, ArrowRight } from "lucide-react";
+import { CreditCard, Loader2, Lock, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCheckout, type PlanTier } from "@/hooks/useCheckout";
 import { useLicense } from "@/hooks/useLicense";
@@ -77,13 +77,24 @@ export function CheckoutButton({
   const displayLabel = label ?? PLAN_LABELS[plan];
   const description = PLAN_DESCRIPTIONS[plan];
 
-  // Compact mode: just the purchase button — the parent card shows plan info
+  // Compact mode: just the purchase button — the parent card shows plan info.
+  // When the user already owns the plan (or higher), hide the buy button.
   if (compact) {
+    if (hasAccess) {
+      return (
+        <div className={cn("w-full", className)}>
+          <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-success/30 bg-success-soft px-4 py-2.5 text-sm font-semibold text-success">
+            <CheckCircle2 aria-hidden="true" className="size-4" />
+            Included in your plan
+          </span>
+        </div>
+      );
+    }
     return (
       <div className={cn("w-full", className)}>
         <Button
           onClick={handleClick}
-          disabled={loading || (disableIfOwned && hasAccess)}
+          disabled={loading}
           variant={outline ? "outline" : "primary"}
           className="w-full"
         >
@@ -92,8 +103,6 @@ export function CheckoutButton({
               <Loader2 aria-hidden="true" className="size-4 animate-spin" />
               Opening…
             </>
-          ) : hasAccess ? (
-            "Already active"
           ) : (
             <>
               <CreditCard aria-hidden="true" className="size-4" />
@@ -135,28 +144,33 @@ export function CheckoutButton({
               </div>
               <p className="mt-1 text-sm text-ink/65">{description}</p>
             </div>
-            <Button
-              onClick={handleClick}
-              disabled={loading || (disableIfOwned && hasAccess)}
-              variant={outline ? "outline" : "primary"}
-              size="lg"
-              className="shrink-0"
-            >
-              {loading ? (
-                <>
-                  <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                  Opening…
-                </>
-              ) : hasAccess ? (
-                "Already active"
-              ) : (
-                <>
-                  <CreditCard aria-hidden="true" className="size-4" />
-                  Purchase
-                  <ArrowRight aria-hidden="true" className="size-4 ml-1" />
-                </>
-              )}
-            </Button>
+            {hasAccess && disableIfOwned ? (
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-success/30 bg-success-soft px-3 py-1.5 text-xs font-semibold text-success">
+                <CheckCircle2 aria-hidden="true" className="size-3.5" />
+                Active
+              </span>
+            ) : (
+              <Button
+                onClick={handleClick}
+                disabled={loading}
+                variant={outline ? "outline" : "primary"}
+                size="lg"
+                className="shrink-0"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                    Opening…
+                  </>
+                ) : (
+                  <>
+                    <CreditCard aria-hidden="true" className="size-4" />
+                    Purchase
+                    <ArrowRight aria-hidden="true" className="size-4 ml-1" />
+                  </>
+                )}
+              </Button>
+            )}
           </div>
         </div>
       )}

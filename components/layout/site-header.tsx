@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { PlanBadge } from "@/components/license/PlanBadge";
 import { Button } from "@/components/ui/button";
 import { primaryNav } from "@/lib/site";
 
@@ -26,8 +27,9 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-2">
+          <PlanBadge className="max-sm:hidden" />
           <Button
-            href="/demand-letter-generator"
+            href="/legal-letter-generator"
             size="sm"
             className="max-sm:hidden"
           >

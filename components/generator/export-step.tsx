@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   Check,
+  CheckCircle2,
   Copy,
   Download,
   FileText,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { useLicense } from "@/hooks/useLicense";
 import { Button } from "@/components/ui/button";
 import { getCategory } from "@/lib/categories";
 import { composeLetter } from "@/lib/letter/compose";
@@ -47,6 +49,7 @@ export function ExportStep({
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
   );
+  const { isActive, plan } = useLicense();
 
   const category = getCategory(categorySlug);
   const letter = composeLetter({
@@ -251,12 +254,29 @@ export function ExportStep({
           <div>
             <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-navy">
               Editable DOCX and case documents
-              <Badge tone="neutral">Paid · not available yet</Badge>
+              {isActive && plan !== "free" ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
+                  <CheckCircle2 aria-hidden="true" className="size-3" />
+                  Included in your plan
+                </span>
+              ) : (
+                <Badge tone="neutral">Paid plans</Badge>
+              )}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-ink/65">
-              This preview build has no checkout or entitlement, so paid exports
-              are not offered. The free TXT, PDF, copy and print options are full
-              copies with no watermark.
+              {isActive && plan !== "free" ? (
+                <>
+                  Editable DOCX export is part of your plan and lands in an
+                  upcoming release. The free TXT, PDF, copy and print options
+                  below are full copies with no watermark.
+                </>
+              ) : (
+                <>
+                  Editable DOCX is included with paid plans and lands in an
+                  upcoming release. The free TXT, PDF, copy and print options
+                  are full copies with no watermark.
+                </>
+              )}
             </p>
           </div>
         </div>
