@@ -422,13 +422,20 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [ ] P0 `Organization` + `WebSite` schema
 - [ ] P0 `Article` schema for guides (only when eligible)
 - [ ] P0 301 redirect map for changed slugs
-- [ ] P0 Search Console + Bing verification, sitemap submitted
-- [ ] P0 Analytics events per §23 with **no** dispute data
+- [~] P0 Search Console + Bing verification, sitemap submitted — sitemap.xml live
+      and referenced from robots.txt; layout supports
+      `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` meta tag; **awaiting owner**:
+      add property in Search Console, paste verification value into Vercel
+      env, redeploy, submit `https://legalletterhub.online/sitemap.xml`
+      (Bing verification not started)
+- [x] P0 Analytics events per §23 with **no** dispute data — GA4 via
+      GTM-NVBGDM78 wired in root layout (owner-verified 3 Dec 2026)
 - [ ] P0 Event-level test asserting no sensitive parameters are emitted
 - [ ] P0 Consent management for EEA/UK/CH where required
 - [ ] P1 Internal linking plan: category ↔ template ↔ guide ↔ tool
 - [ ] P1 Image alt-text audit
-- [ ] P1 AdSense readiness review: no ads in checkout/editor, no ad-shaped controls
+- [~] P1 AdSense readiness review — AdSense integrated (owner-verified
+      3 Dec 2026); ad-in-checkout/editor placement review still open
 - [ ] P2 Content refresh calendar driven by Search Console queries
 
 ---
