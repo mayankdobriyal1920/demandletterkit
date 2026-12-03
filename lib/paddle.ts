@@ -12,6 +12,23 @@ export const PRICE_TO_PLAN: Record<string, import("@/lib/license").PlanTier> = {
   [process.env.PADDLE_PRICE_BUSINESS_PRO_ANNUAL ?? ""]: "business-pro-annual",
 };
 
+/** Plan tier to Paddle price ID (server-side only — never expose to client) */
+export const PLAN_TO_PRICE: Record<string, string | undefined> = {
+  "case-kit": process.env.PADDLE_PRICE_CASE_KIT,
+  "case-plus": process.env.PADDLE_PRICE_CASE_PLUS,
+  "business-pro": process.env.PADDLE_PRICE_BUSINESS_PRO_MONTHLY,
+  "business-pro-annual": process.env.PADDLE_PRICE_BUSINESS_PRO_ANNUAL,
+};
+
+/**
+ * Resolve a plan tier to its Paddle price ID.
+ * Returns null when the plan is unknown or its price env var is unset.
+ */
+export function priceIdForPlan(plan: string): string | null {
+  const priceId = PLAN_TO_PRICE[plan];
+  return priceId ? priceId : null;
+}
+
 /** Subscription interval to billing cycle */
 export const PRICE_TO_INTERVAL: Record<string, "once" | "month" | "year"> = {
   [process.env.PADDLE_PRICE_CASE_KIT ?? ""]: "once",

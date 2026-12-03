@@ -1,12 +1,14 @@
 // app/api/v1/checkout/route.ts — Create Paddle checkout session (server-only)
+// The client sends a plan tier; the server resolves the price ID from its own
+// env vars. Price IDs are never trusted from the client.
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createCheckoutSession } from "@/lib/paddle";
+import { createCheckoutSession, priceIdForPlan } from "@/lib/paddle";
 import { logRequest, logError } from "@/lib/logger";
 
 const requestSchema = z.object({
-  /** Paddle price ID for the plan */
-  priceId: z.string().min(1),
+  /** Plan tier to purchase — resolved to a price ID server-side */
+  plan: z.enum(["case-kit", "case-plus", "business-pro", "business-pro-annual"]),
   /** Customer email (optional, pre-fills checkout) */
   email: z.string().email().optional(),
   /** Custom data to attach to the transaction */
@@ -43,21 +45,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const { priceId, email, customData, successUrl, cancelUrl } = parsed.data;
+  const { plan, email, customData, successUrl, cancelUrl } = parsed.data;
 
-  // Validate price ID is one of our known prices
-  const validPrices = [
-    process.env.PADDLE_PRICE_CASE_KIT,
-    process.env.PADDLE_PRICE_CASE_PLUS,
-    process.env.PADDLE_PRICE_BUSINESS_PRO_MONTHLY,
-    process.env.PADDLE_PRICE_BUSINESS_PRO_ANNUAL,
-  ].filter(Boolean);
-
-  if (!validPrices.includes(priceId)) {
-    logRequest(requestId, "POST", "/api/v1/checkout", 400, Date.now() - start);
+  // Resolve plan tier → price ID server-side
+  const priceId = priceIdForPlan(plan);
+  if (!priceId) {
+    // Server env var for this plan is not configured — a deploy issue, not user error
+    logRequest(requestId, "POST", "/api/v1/checkout", 503, Date.now() - start, { plan });
     return NextResponse.json(
-      { error: { code: "invalid_price", message: "Unknown price ID." } },
-      { status: 400, headers: noStore },
+      { error: { code: "plan_not_configured", message: "This plan is not available yet. Please try again soon." } },
+      { status: 503, headers: noStore },
     );
   }
 
@@ -75,7 +72,7 @@ export async function POST(request: Request) {
     }
 
     logRequest(requestId, "POST", "/api/v1/checkout", 200, Date.now() - start, {
-      priceId,
+      plan,
       sessionId: session.sessionId,
     });
 
@@ -84,7 +81,7 @@ export async function POST(request: Request) {
       { headers: noStore },
     );
   } catch (error) {
-    logError(requestId, error, { path: "/api/v1/checkout", priceId });
+    logError(requestId, error, { path: "/api/v1/checkout", plan });
     logRequest(requestId, "POST", "/api/v1/checkout", 500, Date.now() - start);
     return NextResponse.json(
       { error: { code: "checkout_failed", message: "Could not create checkout session." } },

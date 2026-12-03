@@ -26,8 +26,8 @@ test.describe("Checkout with discount code", () => {
     // Status message reflects the entered code
     await expect(page.getByText('Code "TEST100" will be applied at checkout.')).toBeVisible();
 
-    // Click the first purchase button (Premium Case Kit) — checkout session request
-    // includes the discount code; the Paddle overlay opens client-side.
+    // Click the first purchase button (Premium Case Kit) — the client sends the
+    // plan tier; the server resolves the price ID and calls Paddle.
     const [checkoutResponse] = await Promise.all([
       page.waitForResponse(
         (res) => res.url().includes("/api/v1/checkout") && res.request().method() === "POST",
@@ -36,11 +36,23 @@ test.describe("Checkout with discount code", () => {
       page.getByRole("button", { name: /purchase/i }).first().click(),
     ]);
 
-    if (checkoutResponse) {
-      // The server accepted the request (2xx) — URL may be empty if Paddle keys
-      // are placeholders in the local env, so only assert the API responded.
-      expect(checkoutResponse.status()).toBeLessThan(500);
+    // The API must respond (200 with url, or a graceful error when Paddle
+    // credentials don't match the local env) — but never a client-side
+    // "Unknown plan" failure before reaching the server.
+    expect(checkoutResponse).not.toBeNull();
+    const body = await checkoutResponse!.json();
+    if (checkoutResponse!.status() === 200) {
+      expect(body.url).toBeTruthy();
+    } else {
+      expect(body.error?.message).toBeTruthy();
     }
+  });
+
+  test("Business Pro card shows distinctly labeled monthly and annual buttons", async ({ page }) => {
+    await page.goto("/pricing");
+
+    await expect(page.getByRole("button", { name: "Purchase monthly" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Purchase annual — $199/yr" })).toBeVisible();
   });
 
   test("clear button resets the discount field", async ({ page }) => {

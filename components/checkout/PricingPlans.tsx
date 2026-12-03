@@ -157,8 +157,8 @@ export function PricingPlans() {
           <p className="mt-1 text-sm text-ink/60">$199/year. Per seat.</p>
           <FeatureList features={businessFeatures} />
           <div className="mt-auto space-y-2 pt-6">
-            <CheckoutButton plan="business-pro" compact discountCode={trimmedCode} />
-            <CheckoutButton plan="business-pro-annual" compact outline discountCode={trimmedCode} />
+            <CheckoutButton plan="business-pro" compact label="Purchase monthly" discountCode={trimmedCode} />
+            <CheckoutButton plan="business-pro-annual" compact outline label="Purchase annual — $199/yr" discountCode={trimmedCode} />
           </div>
         </div>
       </div>

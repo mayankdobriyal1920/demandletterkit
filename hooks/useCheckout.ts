@@ -4,14 +4,6 @@ import { useState, useCallback } from "react";
 import { openCheckout } from "@/lib/paddle/client";
 import { useLicense } from "@/hooks/useLicense";
 
-/** Plan tier to price ID mapping */
-const PLAN_PRICE_IDS: Record<string, string> = {
-  "case-kit": process.env.NEXT_PUBLIC_PADDLE_PRICE_CASE_KIT ?? "",
-  "case-plus": process.env.NEXT_PUBLIC_PADDLE_PRICE_CASE_PLUS ?? "",
-  "business-pro": process.env.NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_MONTHLY ?? "",
-  "business-pro-annual": process.env.NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_ANNUAL ?? "",
-};
-
 export type PlanTier = "case-kit" | "case-plus" | "business-pro" | "business-pro-annual";
 
 interface UseCheckoutResult {
@@ -29,7 +21,8 @@ interface UseCheckoutResult {
 
 /**
  * Hook for handling Paddle checkout flow.
- * Creates a server-side session, then opens the Paddle.js overlay.
+ * Creates a server-side session (server maps plan → price ID from its own env),
+ * then opens the Paddle.js overlay.
  */
 export function useCheckout(): UseCheckoutResult {
   const [loading, setLoading] = useState(false);
@@ -45,20 +38,15 @@ export function useCheckout(): UseCheckoutResult {
       setLoading(true);
 
       try {
-        const priceId = PLAN_PRICE_IDS[planTier];
-        if (!priceId) throw new Error(`Unknown plan: ${planTier}`);
-
-        // Build body for server-side checkout session
+        // Send the plan tier — the server resolves the price ID
         const body: Record<string, unknown> = {
-          priceId,
+          plan: planTier,
           email: options?.email,
           customData: options?.customData,
           successUrl: `${window.location.origin}/checkout/success`,
           cancelUrl: `${window.location.origin}/checkout/cancelled`,
         };
 
-        // Pass discount code to server if provided (for future use)
-        // Note: Discount codes are primarily handled client-side via Paddle.Checkout.open
         if (options?.discountCode) {
           body.discountCode = options.discountCode;
         }
@@ -74,12 +62,11 @@ export function useCheckout(): UseCheckoutResult {
           throw new Error(data.error?.message ?? "Failed to create checkout session");
         }
 
-        // Open Paddle overlay - discount code will be applied client-side
+        // Open Paddle overlay - discount code applied client-side
         await openCheckout(data.url, { discountCode: options?.discountCode });
 
-        // Note: After successful payment, Paddle redirects to successUrl.
-        // The webhook will issue the license. The client will pick it up
-        // on next license check (or we could poll /api/v1/license/status).
+        // After successful payment, Paddle redirects to successUrl.
+        // The webhook issues the license; the client picks it up on next check.
       } catch (e) {
         const message = e instanceof Error ? e.message : "Checkout failed";
         setError(message);
