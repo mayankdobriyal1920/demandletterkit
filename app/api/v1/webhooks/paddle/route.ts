@@ -172,8 +172,24 @@ async function handleEvent(
 
       // Email the license key to the buyer (best-effort — never fail the webhook)
       if (customerEmail) {
-        void sendPurchaseConfirmation(customerEmail, { licenseKey })
-          .catch((e) => logger.warn("License email failed", { requestId, eventId, error: String(e) }));
+        const emailResult = await sendPurchaseConfirmation(customerEmail, { licenseKey });
+        if (!emailResult.success) {
+          logger.warn("License email failed", {
+            requestId,
+            eventId,
+            error: emailResult.error ?? "unknown",
+            licenseId: licenseKey.slice(0, 8),
+          });
+        } else {
+          logger.info("License email sent", { requestId, eventId });
+        }
+      } else {
+        logger.warn("No customer email — license key not emailed", {
+          requestId,
+          eventId,
+          customerId,
+          licenseId: licenseKey.slice(0, 8),
+        });
       }
 
       // Sign JWT for future client pickup
