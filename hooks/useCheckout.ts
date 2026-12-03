@@ -16,7 +16,11 @@ export type PlanTier = "case-kit" | "case-plus" | "business-pro" | "business-pro
 
 interface UseCheckoutResult {
   /** Start checkout for a plan */
-  checkout: (plan: PlanTier, options?: { email?: string; customData?: Record<string, string> }) => Promise<void>;
+  checkout: (plan: PlanTier, options?: {
+    email?: string;
+    customData?: Record<string, string>;
+    discountCode?: string;
+  }) => Promise<void>;
   /** Whether a checkout is in progress */
   loading: boolean;
   /** Any error from the last checkout attempt */
@@ -32,7 +36,11 @@ export function useCheckout(): UseCheckoutResult {
   const [error, setError] = useState<string | null>(null);
 
   const checkout = useCallback(
-    async (planTier: PlanTier, options?: { email?: string; customData?: Record<string, string> }) => {
+    async (planTier: PlanTier, options?: {
+      email?: string;
+      customData?: Record<string, string>;
+      discountCode?: string;
+    }) => {
       setError(null);
       setLoading(true);
 
@@ -40,17 +48,25 @@ export function useCheckout(): UseCheckoutResult {
         const priceId = PLAN_PRICE_IDS[planTier];
         if (!priceId) throw new Error(`Unknown plan: ${planTier}`);
 
-        // Create checkout session on server
+        // Build body for server-side checkout session
+        const body: Record<string, unknown> = {
+          priceId,
+          email: options?.email,
+          customData: options?.customData,
+          successUrl: `${window.location.origin}/checkout/success`,
+          cancelUrl: `${window.location.origin}/checkout/cancelled`,
+        };
+
+        // Pass discount code to server if provided (for future use)
+        // Note: Discount codes are primarily handled client-side via Paddle.Checkout.open
+        if (options?.discountCode) {
+          body.discountCode = options.discountCode;
+        }
+
         const response = await fetch("/api/v1/checkout", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            priceId,
-            email: options?.email,
-            customData: options?.customData,
-            successUrl: `${window.location.origin}/checkout/success`,
-            cancelUrl: `${window.location.origin}/checkout/cancelled`,
-          }),
+          body: JSON.stringify(body),
         });
 
         const data = await response.json();
@@ -58,8 +74,8 @@ export function useCheckout(): UseCheckoutResult {
           throw new Error(data.error?.message ?? "Failed to create checkout session");
         }
 
-        // Open Paddle overlay
-        await openCheckout(data.url);
+        // Open Paddle overlay - discount code will be applied client-side
+        await openCheckout(data.url, { discountCode: options?.discountCode });
 
         // Note: After successful payment, Paddle redirects to successUrl.
         // The webhook will issue the license. The client will pick it up

@@ -287,7 +287,10 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [x] P0 Grace period handling for case-kit/case-plus (90-day window) — client & server
 - [x] P1 Seat enforcement for Business Pro (advisory client, enforced server-side)
 - [x] P1 Key rotation support via `kid` in JWT header and `ED25519_PUBLIC_KEYS` env
-- [ ] P0 Paddle webhook issues signed JWT on successful payment (maps product → plan tier)
+- [x] P0 Paddle webhook issues signed JWT on successful payment (maps product → plan tier)
+- [ ] P1 Neon PostgreSQL database: schema + license store (offline-first remains primary; DB adds persistence)
+- [ ] P1 License activation API: `POST /api/v1/license/activate` with DB-backed lookup
+- [ ] P1 Multi-device activation tracking: `license_activations` table with device fingerprint hash
 
 ### 5.2 Money and ledgers
 - [ ] P0 Integer minor units + ISO currency everywhere

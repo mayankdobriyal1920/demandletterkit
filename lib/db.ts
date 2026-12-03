@@ -1,4 +1,8 @@
-// lib/db.ts — IndexedDB setup for LegalLetterHub (license/entitlement storage)
+// lib/db.ts — IndexedDB client for LegalLetterHub license cache
+// Runs only in the browser (client component)
+// Uses idb library for IndexedDB storage
+// Server-side (API routes, webhooks) use lib/server/db.ts (PostgreSQL)
+
 import { openDB, type IDBPDatabase } from "idb";
 import type { LicensePayload } from "@/lib/license";
 
@@ -109,3 +113,5 @@ export async function setSetting(key: string, value: unknown): Promise<void> {
     // Ignore
   }
 }
+
+export default { getDB, getLicenseCache, setLicenseCache, clearLicenseCache, getSetting, setSetting };

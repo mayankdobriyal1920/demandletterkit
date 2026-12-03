@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { Check, Minus } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { LicenseKeyEntry } from "@/components/license/LicenseKeyEntry";
-import { CheckoutButton } from "@/components/checkout/CheckoutButton";
+import { PricingPlans } from "@/components/checkout/PricingPlans";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -12,38 +11,6 @@ export const metadata: Metadata = {
     "Free legal letter creation and PDF export. Paid case kits add editable DOCX files, an evidence index and a timeline.",
   alternates: { canonical: "/pricing" },
 };
-
-const freeFeatures = [
-  "Full guided generator, no account",
-  "Editable preview with live letter",
-  "Document Readiness Score",
-  "PDF, TXT, copy and print — no watermark",
-  "Evidence checklist",
-];
-
-const kitFeatures = [
-  "Everything in Free",
-  "Editable DOCX for Word and Google Docs",
-  "Enhanced evidence index and timeline",
-  "Follow-up letter templates",
-  "Five exports across 90 days",
-];
-
-const plusFeatures = [
-  "Everything in the Premium Case Kit",
-  "90-day hosted case workspace",
-  "Deadline reminders you control",
-  "Document version history",
-  "Up to 20 exports",
-];
-
-const businessFeatures = [
-  "25 active cases per seat",
-  "50 document exports per month",
-  "Reusable sender and client profiles",
-  "Invoice dashboard with aging buckets",
-  "Team roles and shared workspace",
-];
 
 const comparison = [
   { label: "Guided generator", free: true, kit: true, plus: true, business: true },
@@ -91,97 +58,7 @@ export default function PricingPage() {
       </PageHeader>
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
-        <div className="grid gap-4 lg:grid-cols-4">
-          {/* Free */}
-          <div className="glass-panel relative flex flex-col overflow-hidden rounded-glass p-6 ring-1 ring-royal/20">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -right-16 size-48 rounded-full bg-[radial-gradient(circle,rgba(39,120,203,0.28),transparent_70%)] blur-md"
-            />
-            <h2 className="relative text-sm font-semibold tracking-[0.1em] text-royal uppercase">
-              Free
-            </h2>
-            <p className="relative mt-3 text-3xl font-semibold text-navy">$0</p>
-            <p className="relative mt-1 text-sm text-ink/60">No account, no card.</p>
-            <ul className="relative mt-5 space-y-2.5 text-sm text-ink/75">
-              {freeFeatures.map((feature) => (
-                <li key={feature} className="flex gap-2">
-                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-royal" />
-                  {feature}
-                </li>
-              ))}
-            </ul>
-            <Button href="/demand-letter-generator" className="relative mt-6 w-full">
-              Start free
-            </Button>
-          </div>
-
-          {/* Premium kit */}
-          <div className="glass flex flex-col rounded-glass p-6">
-            <h2 className="text-sm font-semibold tracking-[0.1em] text-royal uppercase">
-              Premium Case Kit
-            </h2>
-            <p className="mt-3 text-3xl font-semibold text-navy">
-              $9.99
-              <span className="text-base font-medium text-ink/62"> once</span>
-            </p>
-            <p className="mt-1 text-sm text-ink/60">One case, 90 days.</p>
-            <ul className="mt-5 space-y-2.5 text-sm text-ink/75">
-              {kitFeatures.map((feature) => (
-                <li key={feature} className="flex gap-2">
-                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-royal" />
-                  {feature}
-                </li>
-              ))}
-            </ul>
-            <CheckoutButton plan="case-kit" className="mt-6" />
-          </div>
-
-          {/* Case Plus */}
-          <div className="glass flex flex-col rounded-glass p-6">
-            <h2 className="text-sm font-semibold tracking-[0.1em] text-royal uppercase">
-              Case Plus
-            </h2>
-            <p className="mt-3 text-3xl font-semibold text-navy">
-              $19.99
-              <span className="text-base font-medium text-ink/62"> once</span>
-            </p>
-            <p className="mt-1 text-sm text-ink/60">One case, 90 days hosted.</p>
-            <ul className="mt-5 space-y-2.5 text-sm text-ink/75">
-              {plusFeatures.map((feature) => (
-                <li key={feature} className="flex gap-2">
-                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-royal" />
-                  {feature}
-                </li>
-              ))}
-            </ul>
-            <CheckoutButton plan="case-plus" className="mt-6" />
-          </div>
-
-          {/* Business */}
-          <div className="glass flex flex-col rounded-glass p-6">
-            <h2 className="text-sm font-semibold tracking-[0.1em] text-royal uppercase">
-              Business Pro
-            </h2>
-            <p className="mt-3 text-3xl font-semibold text-navy">
-              $19.99
-              <span className="text-base font-medium text-ink/62"> /month</span>
-            </p>
-            <p className="mt-1 text-sm text-ink/60">$199/year. Per seat.</p>
-            <ul className="mt-5 space-y-2.5 text-sm text-ink/75">
-              {businessFeatures.map((feature) => (
-                <li key={feature} className="flex gap-2">
-                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-royal" />
-                  {feature}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 space-y-3">
-              <CheckoutButton plan="business-pro" />
-              <CheckoutButton plan="business-pro-annual" outline />
-            </div>
-          </div>
-        </div>
+        <PricingPlans />
 
         <div className="glass-soft mt-4 rounded-xl px-4 py-3 text-sm text-ink/65">
           <strong className="font-semibold text-navy">Mail &amp; Track</strong> —

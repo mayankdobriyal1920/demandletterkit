@@ -5,7 +5,7 @@ declare global {
   interface Window {
     Paddle?: {
       Checkout: {
-        open: (options: { override: string; settings?: Record<string, unknown> }) => Promise<void>;
+        open: (options: { override: string; settings?: Record<string, unknown>; discountCode?: string }) => Promise<void>;
       };
       Initialize: (options: { token: string; options?: Record<string, unknown> }) => Promise<void>;
     };
@@ -37,12 +37,20 @@ export async function loadPaddleJS(): Promise<void> {
 }
 
 /** Open Paddle checkout overlay */
-export async function openCheckout(checkoutUrl: string): Promise<void> {
+export async function openCheckout(checkoutUrl: string, options?: { discountCode?: string }): Promise<void> {
   await loadPaddleJS();
   if (!window.Paddle) throw new Error("Paddle not initialized");
 
   // Paddle Checkout.open expects the checkout URL from the transaction
-  await window.Paddle.Checkout.open({ override: checkoutUrl });
+  const checkoutOptions: {
+    override: string;
+    settings?: Record<string, unknown>;
+    discountCode?: string;
+  } = { override: checkoutUrl };
+  if (options?.discountCode) {
+    checkoutOptions.discountCode = options.discountCode;
+  }
+  await window.Paddle.Checkout.open(checkoutOptions);
 }
 
 /** Event types for checkout callbacks */

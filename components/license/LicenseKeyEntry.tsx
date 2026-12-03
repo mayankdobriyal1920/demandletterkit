@@ -177,10 +177,10 @@ export function LicenseKeyEntry({ onSuccess, onDeactivate, compact = false, clas
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <CheckoutButton plan="case-kit" outline />
-        <CheckoutButton plan="case-plus" outline />
+        <CheckoutButton plan="case-kit" compact outline label="Case Kit — $9.99" />
+        <CheckoutButton plan="case-plus" compact outline label="Case Plus — $19.99" />
       </div>
-      <CheckoutButton plan="business-pro" outline className="sm:max-w-[300px] mx-auto" />
+      <CheckoutButton plan="business-pro" compact outline label="Business Pro — $19.99/mo" className="sm:max-w-[300px] mx-auto" />
 
       <p className="text-center text-xs text-ink/50">
         Purchased a plan? Your license key was emailed to you.{" "}
