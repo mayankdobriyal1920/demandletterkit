@@ -5,11 +5,20 @@ import { openCheckout } from "@/lib/paddle/client";
 
 export type PlanTier = "case-kit" | "case-plus" | "business-pro" | "business-pro-annual";
 
+/**
+ * Plan tier → Paddle price ID, from NEXT_PUBLIC env vars
+ * (same pattern as pooltechtools: price IDs are public, client-side).
+ */
+const PLAN_PRICE_IDS: Record<PlanTier, string> = {
+  "case-kit": process.env.NEXT_PUBLIC_PADDLE_PRICE_CASE_KIT ?? "",
+  "case-plus": process.env.NEXT_PUBLIC_PADDLE_PRICE_CASE_PLUS ?? "",
+  "business-pro": process.env.NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_MONTHLY ?? "",
+  "business-pro-annual": process.env.NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_ANNUAL ?? "",
+};
+
 interface UseCheckoutResult {
   /** Start checkout for a plan */
-  checkout: (plan: PlanTier, options?: {
-    discountCode?: string;
-  }) => Promise<void>;
+  checkout: (plan: PlanTier, options?: { discountCode?: string }) => Promise<void>;
   /** Whether a checkout is in progress */
   loading: boolean;
   /** Any error from the last checkout attempt */
@@ -17,48 +26,31 @@ interface UseCheckoutResult {
 }
 
 /**
- * Hook for handling Paddle checkout flow.
- * Creates a Paddle checkout session client-side via Paddle.js.
- * The price ID is resolved from the plan tier using env vars
- * NEXT_PUBLIC_PADDLE_PRICE_CASE_KIT, NEXT_PUBLIC_PADDLE_PRICE_CASE_PLUS,
- * NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_MONTHLY, NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_ANNUAL.
- * No server session is created — Paddle.js handles the checkout directly.
+ * Pooltechtools checkout flow:
+ * client resolves the price ID → Paddle.js overlay opens directly.
+ * No server session, no API key scope needed.
  */
 export function useCheckout(): UseCheckoutResult {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const checkout = useCallback(
-    async (planTier: PlanTier, options?: {
-      discountCode?: string;
-    }) => {
+    async (planTier: PlanTier, options?: { discountCode?: string }) => {
       setError(null);
       setLoading(true);
 
       try {
-        // Resolve price ID from the plan tier using env vars
-        const priceIdMap: Record<string, string> = {
-          "case-kit": process.env.NEXT_PUBLIC_PADDLE_PRICE_CASE_KIT ?? "",
-          "case-plus": process.env.NEXT_PUBLIC_PADDLE_PRICE_CASE_PLUS ?? "",
-          "business-pro": process.env.NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_MONTHLY ?? "",
-          "business-pro-annual": process.env.NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_ANNUAL ?? "",
-        };
-
-        const priceId = priceIdMap[planTier];
-        if (!priceId) throw new Error(`Unknown plan: ${planTier}`);
-
-        // Build options for Paddle.Checkout.open
-        const opts: Record<string, unknown> = { priceId };
-        if (options?.discountCode) {
-          opts.discountCode = options.discountCode;
+        const priceId = PLAN_PRICE_IDS[planTier];
+        if (!priceId) {
+          throw new Error(
+            "Checkout is not configured yet. Set NEXT_PUBLIC_PADDLE_PRICE_* variables."
+          );
         }
 
-        // Open Paddle overlay
         await openCheckout(priceId, { discountCode: options?.discountCode });
 
-        // After successful payment, Paddle redirects to successUrl.
-        // The webhook will issue the license; or the user enters the key manually.
-        // The client picks up the license on next check via useLicense.
+        // On success Paddle fires checkout.completed (see eventCallback in
+        // lib/paddle/client.ts) — the license key is emailed to the buyer.
       } catch (e) {
         const message = e instanceof Error ? e.message : "Checkout failed";
         setError(message);

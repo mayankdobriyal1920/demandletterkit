@@ -1,57 +1,70 @@
-// lib/paddle/client.ts — Client-side Paddle.js wrapper
-// Loads Paddle.js, opens checkout overlay, handles success/cancel
+// lib/paddle/client.ts — Client-side Paddle.js via @paddle/paddle-js
+// Exact same flow as pooltechtools: initializePaddle with token + environment,
+// then paddle.Checkout.open({ items: [{ priceId, quantity }] , discountCode? })
 
-declare global {
-  interface Window {
-    Paddle?: {
-      Checkout: {
-        open: (options: { priceId: string; quantity?: number; discountCode?: string }) => Promise<void>;
-      };
-      Initialize: (options: { token: string; options?: Record<string, unknown> }) => Promise<void>;
-    };
+import { initializePaddle, type Paddle } from "@paddle/paddle-js";
+
+let paddlePromise: Promise<Paddle | undefined> | null = null;
+
+/**
+ * Initialize Paddle.js once per page load.
+ * Token: NEXT_PUBLIC_PADDLE_CLIENT_TOKEN
+ * Environment: "production" when NEXT_PUBLIC_PADDLE_ENV=production, else sandbox
+ */
+export function initializePaddleOnce(): Promise<Paddle | undefined> {
+  if (!paddlePromise) {
+    const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
+    if (!token) {
+      paddlePromise = Promise.resolve(undefined);
+      return paddlePromise;
+    }
+    paddlePromise = initializePaddle({
+      token,
+      environment:
+        process.env.NEXT_PUBLIC_PADDLE_ENV === "production" ? "production" : "sandbox",
+      eventCallback: (event) => {
+        if (event?.name === "checkout.completed") {
+          alert(
+            "Thank you for your purchase! 🎉\n\n" +
+              "Your license key has been sent to your email.\n\n" +
+              "To activate your plan:\n" +
+              "1. Check your email for your license key (LLH-XXXXX-XXXXX-XXXXX-XXXXX).\n" +
+              "2. Go to legalletterhub.online/account\n" +
+              "3. Enter your license key and click Activate.\n\n" +
+              "Your plan unlocks instantly after activation."
+          );
+        }
+      },
+    }).catch(() => undefined);
   }
+  return paddlePromise;
 }
 
-/** Load Paddle.js script if not already loaded */
-export async function loadPaddleJS(): Promise<void> {
-  if (window.Paddle) return;
-
-  const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
-  if (!token) throw new Error("NEXT_PUBLIC_PADDLE_CLIENT_TOKEN not configured");
-
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://cdn.paddle.com/paddle/paddle.js";
-    script.async = true;
-    script.onload = async () => {
-      try {
-        await window.Paddle?.Initialize({ token });
-        resolve();
-      } catch (e) {
-        reject(e);
-      }
-    };
-    script.onerror = () => reject(new Error("Failed to load Paddle.js"));
-    document.head.appendChild(script);
-  });
+/** Get the initialized Paddle instance (or undefined if not configured) */
+export async function getPaddle(): Promise<Paddle | undefined> {
+  return initializePaddleOnce();
 }
 
-/** Open Paddle checkout overlay with price ID */
-export async function openCheckout(priceId: string, options?: { discountCode?: string; quantity?: number }): Promise<void> {
-  await loadPaddleJS();
-  if (!window.Paddle) throw new Error("Paddle not initialized");
+/** Open Paddle checkout overlay — pooltechtools pattern */
+export async function openCheckout(
+  priceId: string,
+  options?: { discountCode?: string; quantity?: number }
+): Promise<void> {
+  const paddle = await getPaddle();
+  if (!paddle) {
+    throw new Error(
+      "Checkout is not configured yet. Set NEXT_PUBLIC_PADDLE_CLIENT_TOKEN and the NEXT_PUBLIC_PADDLE_PRICE_* variables."
+    );
+  }
 
-  const opts: { priceId: string; discountCode?: string; quantity?: number } = { priceId };
-  if (options?.quantity !== undefined) opts.quantity = options.quantity;
+  // Paddle.js v2 requires the items array format
+  const opts: {
+    items: Array<{ priceId: string; quantity: number }>;
+    discountCode?: string;
+  } = {
+    items: [{ priceId, quantity: options?.quantity ?? 1 }],
+  };
   if (options?.discountCode) opts.discountCode = options.discountCode;
-  await window.Paddle.Checkout.open(opts);
-}
 
-/** Add event listener for checkout completion */
-export function onCheckoutComplete(_callback: (event: "success" | "cancel" | "error", data?: unknown) => void): () => void {
-  // Paddle.js doesn't have a direct callback API for overlay;
-  // we rely on success_url/cancel_url redirects.
-  // This is a placeholder for future Paddle.js event support.
-  void _callback;
-  return () => {};
+  await paddle.Checkout.open(opts);
 }
