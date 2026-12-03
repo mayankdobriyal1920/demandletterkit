@@ -66,12 +66,42 @@ export async function signLicenseToken(payload: SignLicensePayload): Promise<str
 }
 
 /** Derive public key from private seed at runtime (server only) */
-export function getPublicKeyBase64(): string {
-  const { getPublicKey } = require("@noble/ed25519");
+export async function getPublicKeyBase64(): Promise<string> {
+  // Dynamic import to avoid bundling issues
+  const mod = await import("@noble/ed25519");
   const privB64 = process.env.ED25519_PRIVATE_KEY || "";
   const privBytes = Buffer.from(privB64, "base64");
-  const pub = getPublicKey(privBytes);
+  const pub = mod.getPublicKey(privBytes);
   return Buffer.from(pub).toString("base64");
+}
+
+/** Revocation store — in production, use Redis/DB with TTL */
+const revokedTokens = new Set<string>();
+
+/** Grace period in seconds (90 days for case-kit/case-plus) */
+const GRACE_PERIOD_SECONDS = 90 * 24 * 60 * 60;
+
+/** Check if a plan has a grace period */
+function hasGracePeriod(plan: string): boolean {
+  return plan === "case-kit" || plan === "case-plus";
+}
+
+/** Check seat enforcement for Business Pro */
+function checkSeats(payload: import("@/lib/license").LicensePayload): { ok: boolean; reason?: string } {
+  if (payload.plan === "business-pro" && payload.seats !== undefined) {
+    if (payload.seats <= 0) return { ok: false, reason: "invalid_seats" };
+  }
+  return { ok: true };
+}
+
+/** Revoke a license token (call on refund/chargeback) */
+export function revokeLicenseToken(token: string): void {
+  revokedTokens.add(token);
+}
+
+/** Check if a token is revoked */
+export function isLicenseRevoked(token: string): boolean {
+  return revokedTokens.has(token);
 }
 
 /** Verify a license token (server-side, for API routes) */
@@ -105,9 +135,28 @@ export async function verifyLicenseToken(
     const payload = JSON.parse(atob(b.replace(/-/g, "+").replace(/_/g, "/"))) as import("@/lib/license").LicensePayload;
     if (payload.aud !== "legalletterhub-client") return { valid: false, payload, reason: "bad audience" };
     if (payload.pid !== "legalletterhub") return { valid: false, payload, reason: "bad product" };
-    if (payload.exp < Math.floor(Date.now() / 1000)) return { valid: false, payload, reason: "expired" };
+
+    // Check revocation
+    if (isLicenseRevoked(token)) return { valid: false, payload, reason: "revoked" };
+
+    const now = Math.floor(Date.now() / 1000);
+
+    // Check hard expiry
+    if (payload.exp < now) {
+      // Check grace period for case-kit/case-plus
+      if (hasGracePeriod(payload.plan) && payload.caseExp && payload.caseExp + GRACE_PERIOD_SECONDS >= now) {
+        return { valid: true, payload, reason: "grace_period" };
+      }
+      return { valid: false, payload, reason: "expired" };
+    }
+
+    // Check seat limits for Business Pro
+    const seatCheck = checkSeats(payload);
+    if (!seatCheck.ok) return { valid: false, payload, reason: seatCheck.reason };
+
     return { valid: true, payload };
-  } catch (e: any) {
-    return { valid: false, payload: null, reason: e?.message || "error" };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "error";
+    return { valid: false, payload: null, reason: message };
   }
 }

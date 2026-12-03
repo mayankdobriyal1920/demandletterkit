@@ -20,7 +20,7 @@ interface LicenseKeyEntryProps {
 }
 
 export function LicenseKeyEntry({ onSuccess, onDeactivate, compact = false, className }: LicenseKeyEntryProps) {
-  const { isActive, plan, loading: verifyLoading, token, expiresAt, reason } = useLicense();
+  const { isActive, plan, expiresAt, reason } = useLicense();
   const [key, setKey] = useState("");
   const [activating, setActivating] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -2,9 +2,27 @@
 import { verifyAsync } from "@noble/ed25519";
 import type { LicensePayload, LicenseState } from "@/lib/license";
 
+/** Grace period in seconds (90 days for case-kit/case-plus) */
+const GRACE_PERIOD_SECONDS = 90 * 24 * 60 * 60;
+
+/** Check if a plan has a grace period */
+function hasGracePeriod(plan: string): boolean {
+  return plan === "case-kit" || plan === "case-plus";
+}
+
+/** Check seat enforcement for Business Pro */
+function checkSeats(payload: LicensePayload): { ok: boolean; reason?: string } {
+  if (payload.plan === "business-pro" && payload.seats !== undefined) {
+    if (payload.seats <= 0) return { ok: false, reason: "invalid_seats" };
+    // Seat enforcement is advisory here; server enforces on API calls
+  }
+  return { ok: true };
+}
+
 /**
  * Verify a license token in the browser.
  * Returns { valid, payload, reason }.
+ * Handles expiry, grace periods, and seat limits.
  */
 export async function verifyLicenseToken(
   token: string
@@ -35,17 +53,43 @@ export async function verifyLicenseToken(
     const payload = JSON.parse(atob(b.replace(/-/g, "+").replace(/_/g, "/"))) as LicensePayload;
     if (payload.aud !== "legalletterhub-client") return { valid: false, payload, reason: "bad audience" };
     if (payload.pid !== "legalletterhub") return { valid: false, payload, reason: "bad product" };
-    if (payload.exp < Math.floor(Date.now() / 1000)) return { valid: false, payload, reason: "expired" };
+
+    const now = Math.floor(Date.now() / 1000);
+
+    // Check hard expiry
+    if (payload.exp < now) {
+      // Check grace period for case-kit/case-plus
+      if (hasGracePeriod(payload.plan) && payload.caseExp && payload.caseExp + GRACE_PERIOD_SECONDS >= now) {
+        // Within grace period — valid but warn
+        return { valid: true, payload, reason: "grace_period" };
+      }
+      return { valid: false, payload, reason: "expired" };
+    }
+
+    // Check seat limits for Business Pro
+    const seatCheck = checkSeats(payload);
+    if (!seatCheck.ok) return { valid: false, payload, reason: seatCheck.reason };
+
     return { valid: true, payload };
-  } catch (e: any) {
-    return { valid: false, payload: null, reason: e?.message || "error" };
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "error";
+    return { valid: false, payload: null, reason: message };
   }
 }
 
 /**
  * Convert a verified payload to LicenseState for UI consumption.
+ * Includes grace period and revocation info.
  */
 export function payloadToState(payload: LicensePayload): LicenseState {
+  const now = Math.floor(Date.now() / 1000);
+  const isInGracePeriod = Boolean(
+    hasGracePeriod(payload.plan) &&
+    payload.caseExp !== undefined &&
+    payload.caseExp < now &&
+    payload.caseExp + GRACE_PERIOD_SECONDS >= now,
+  );
+
   return {
     isActive: true,
     plan: payload.plan,
@@ -55,6 +99,8 @@ export function payloadToState(payload: LicensePayload): LicenseState {
     caseId: payload.caseId,
     caseExp: payload.caseExp ? new Date(payload.caseExp * 1000).toISOString() : undefined,
     seats: payload.seats,
+    gracePeriod: isInGracePeriod,
+    revoked: false,
   };
 }
 

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getDB, getLicenseCache, setLicenseCache, clearLicenseCache } from "@/lib/db";
+import { getLicenseCache, setLicenseCache, clearLicenseCache } from "@/lib/db";
 import { verifyLicenseToken, payloadToState, INACTIVE_STATE } from "@/lib/license/verify";
-import type { LicenseState, LicensePayload } from "@/lib/license";
+import type { LicenseState } from "@/lib/license";
 
 /**
  * Hook for managing license/entitlement state.

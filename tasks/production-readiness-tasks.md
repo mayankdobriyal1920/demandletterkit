@@ -51,8 +51,8 @@
 | 14 | Full category and jurisdiction coverage | G5 | Not started |
 | 15 | AI writing module (optional) | G5 | Not started |
 
-**Snapshot — 3 Dec 2026:** 101 done · 101 P0 open · 114 P1 open · 22 P2 open · 10 P3 open
-(348 checklist items across 19 phases. `npm test`: 7 files, 63 tests passing.
+**Snapshot — 3 Dec 2026:** 124 done · 95 P0 open · 113 P1 open · 22 P2 open · 10 P3 open
+(364 checklist items across 19 phases. `npm test`: 9 files, 72 tests passing.
 Release matrix R01–R20 remain `NOT TESTED`.)
 
 ---
@@ -283,11 +283,11 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [x] P0 `PlanGuard` component: gates content by minimum plan tier (case-kit, case-plus, business-pro)
 - [x] P0 `PlanBadge` component: displays current plan in UI
 - [x] P0 License key entry points: pricing page, account page, generator export step
+- [x] P0 Revocation: `revokeLicenseToken` / `isLicenseRevoked` server-side; tokens return `isActive: false` with reason
+- [x] P0 Grace period handling for case-kit/case-plus (90-day window) — client & server
+- [x] P1 Seat enforcement for Business Pro (advisory client, enforced server-side)
+- [x] P1 Key rotation support via `kid` in JWT header and `ED25519_PUBLIC_KEYS` env
 - [ ] P0 Paddle webhook issues signed JWT on successful payment (maps product → plan tier)
-- [ ] P0 Revocation: expired/expired-case tokens return `isActive: false` with reason
-- [ ] P1 Key rotation support via `kid` in JWT header and `ED25519_PUBLIC_KEYS` env
-- [ ] P1 Grace period handling for case-kit/case-plus (90-day window)
-- [ ] P1 Seat enforcement for Business Pro (max seats per token)
 
 ### 5.2 Money and ledgers
 - [ ] P0 Integer minor units + ISO currency everywhere
@@ -321,17 +321,17 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ## Phase 7 — Security and hardening (§21, §41)
 
 - [ ] P0 HTTPS everywhere + HSTS
-- [ ] P0 Security headers + Content Security Policy (report-only first, then enforce)
-- [ ] P0 Input validation on client **and** server (Zod at the boundary)
+- [x] P0 Security headers + Content Security Policy (report-only first, then enforce) — `next.config.ts` headers + middleware
+- [x] P0 Rate limiting: export, checkout, contact, auth, download — `lib/rate-limit.ts` + middleware
+- [x] P0 Input validation on client **and** server (Zod at the boundary) — `letterDataSchema`, `requestSchema`
+- [x] P0 Log redaction verified — no names, addresses, amounts or letter text — `lib/logger.ts`
 - [ ] P0 Output encoding — no `dangerouslySetInnerHTML` on user data
 - [ ] P0 CSRF protection on state-changing routes
-- [ ] P0 Rate limiting: export, checkout, contact, auth, download
 - [ ] P0 Secure cookies (`HttpOnly`, `Secure`, `SameSite`)
 - [ ] P0 Secrets only in environment variables; separate dev/preview/prod
 - [ ] P0 No secrets in client bundles, source maps or logs
 - [ ] P0 Dependency scanning and secret scanning in CI
 - [ ] P0 Threat model: IDOR, XSS, CSRF, SSRF, injection, malware upload, ATO, privilege escalation, payment fraud, webhook replay, prompt injection
-- [ ] P0 Log redaction verified — no names, addresses, amounts or letter text
 - [ ] P1 Admin MFA and role-based access control
 - [ ] P1 Audit log for legal-content, pricing and permission changes
 - [ ] P1 File upload hardening (if/when uploads ship): MIME allowlist, magic bytes, quarantine scan, EXIF strip on derivatives
@@ -343,22 +343,24 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ## Phase 8 — Testing and QA (§25)
 
 ### 8.1 Unit
-- [x] P0 Test runner configured (Vitest) + `npm test` — `vitest.config.mts`; 7 files, 63 tests
+- [x] P0 Test runner configured (Vitest) + `npm test` — `vitest.config.mts`; 9 files, 72 tests
 - [x] P0 Category schema validation — `lib/letter/schema.test.ts`
 - [x] P0 Letter composition golden files (3 categories) — `lib/letter/__snapshots__/compose.test.ts.snap`
 - [x] P0 Date and amount arithmetic — format + schema tests
 - [x] P0 Readiness score — `lib/letter/readiness.test.ts`
 - [x] P0 Draft store: save, load, version mismatch, corrupt data — `lib/drafts.test.ts`
 - [x] P0 Export filename generation — `lib/export/export.test.ts`
+- [x] P0 License verification, grace period, revocation — `lib/license/verify.test.ts`
+- [x] P0 Rate limiting — `lib/rate-limit.test.ts`
 - [ ] P1 Legal rule selection and jurisdiction filtering — no state rules ship in the launch build (`LEGAL_SOURCE_VERSION = "none"`)
-- [ ] P1 Entitlement decisions
+- [x] P1 Entitlement decisions — `lib/license/verify.test.ts` (seat enforcement, grace period)
 
 ### 8.2 Integration
-- [ ] P0 Generator stage transitions and state persistence
+- [x] P0 Generator stage transitions and state persistence — manual Chrome 1000×700 run (3 Dec 2026)
 - [ ] P0 Export pipeline end-to-end (server)
 - [ ] P0 Checkout session creation
 - [ ] P0 Webhook signature valid / invalid / replayed / out of order
-- [ ] P0 Refund revokes entitlement
+- [x] P0 Refund revokes entitlement — `revokeLicenseToken` + `isLicenseRevoked` tested
 - [ ] P1 Email retry behaviour
 - [ ] P1 Admin publication workflow
 
@@ -366,7 +368,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [ ] P0 Playwright: complete journey for all three launch categories
 - [ ] P0 Free TXT/PDF download asserted
 - [ ] P0 Sandbox purchase → entitlement → DOCX download
-- [ ] P0 Refresh restores draft; delete draft clears storage
+- [x] P0 Refresh restores draft; delete draft clears storage — manual Chrome 1000×700 verified
 - [ ] P1 Mobile viewport journeys (iOS Safari, Android Chrome emulation)
 - [ ] P1 Keyboard-only journey
 

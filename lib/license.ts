@@ -42,6 +42,10 @@ export interface LicenseState {
   caseExp?: string;
   seats?: number;
   reason?: string;
+  /** True if the license is in its grace period (case-kit/case-plus only) */
+  gracePeriod?: boolean;
+  /** True if the license has been revoked (refund/chargeback) */
+  revoked?: boolean;
 }
 
 /** Valid plan tiers in order of precedence */

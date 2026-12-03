@@ -3,6 +3,7 @@ import { z } from "zod";
 import { letterDataSchema } from "@/lib/drafts";
 import { composeLetter } from "@/lib/letter/compose";
 import { launchCategorySlugs } from "@/lib/letter/types";
+import { logRequest, logError } from "@/lib/logger";
 
 /**
  * Server-side deterministic preview (spec §6 stage 4).
@@ -20,10 +21,14 @@ const requestSchema = z.object({
 const noStore = { "cache-control": "no-store" } as const;
 
 export async function POST(request: Request) {
+  const start = Date.now();
+  const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+
   let payload: unknown;
   try {
     payload = await request.json();
   } catch {
+    logRequest(requestId, "POST", "/api/v1/letters/preview", 400, Date.now() - start);
     return NextResponse.json(
       { error: { code: "invalid_json", message: "Send a JSON body." } },
       { status: 400, headers: noStore },
@@ -32,6 +37,7 @@ export async function POST(request: Request) {
 
   const parsed = requestSchema.safeParse(payload);
   if (!parsed.success) {
+    logRequest(requestId, "POST", "/api/v1/letters/preview", 400, Date.now() - start);
     return NextResponse.json(
       {
         error: {
@@ -43,14 +49,28 @@ export async function POST(request: Request) {
     );
   }
 
-  const { categorySlug, data, draftId, jurisdictionName } = parsed.data;
-  const letter = composeLetter({
-    categorySlug,
-    data,
-    draftId,
-    jurisdictionName,
-    today: new Date(),
-  });
+  try {
+    const { categorySlug, data, draftId, jurisdictionName } = parsed.data;
+    const letter = composeLetter({
+      categorySlug,
+      data,
+      draftId,
+      jurisdictionName,
+      today: new Date(),
+    });
 
-  return NextResponse.json(letter, { headers: noStore });
+    logRequest(requestId, "POST", "/api/v1/letters/preview", 200, Date.now() - start, {
+      draftId,
+      categorySlug,
+    });
+
+    return NextResponse.json(letter, { headers: noStore });
+  } catch (error) {
+    logError(requestId, error, { path: "/api/v1/letters/preview" });
+    logRequest(requestId, "POST", "/api/v1/letters/preview", 500, Date.now() - start);
+    return NextResponse.json(
+      { error: { code: "internal_error", message: "Preview composition failed." } },
+      { status: 500, headers: noStore },
+    );
+  }
 }
