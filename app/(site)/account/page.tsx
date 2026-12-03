@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { noindexMetadata } from "@/lib/metadata";
+import { LicenseKeyEntry } from "@/components/license/LicenseKeyEntry";
 
 export const metadata: Metadata = noindexMetadata("Your account");
 
@@ -23,6 +24,8 @@ export default function AccountPage() {
         <div className="mt-8 flex justify-center">
           <Button href="/legal-letter-generator">Use the free generator</Button>
         </div>
+
+        <LicenseKeyEntry className="mt-8" />
       </div>
     </div>
   );

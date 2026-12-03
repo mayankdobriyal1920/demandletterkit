@@ -24,6 +24,7 @@ import { buildLetterPdf } from "@/lib/export/pdf";
 import { copyText, downloadFile } from "@/lib/export/download";
 import type { Draft } from "@/lib/drafts";
 import { flushDraft } from "@/lib/use-draft";
+import { LicenseKeyEntry } from "@/components/license/LicenseKeyEntry";
 
 type Confirmation = {
   format: string;
@@ -260,6 +261,8 @@ export function ExportStep({
           </div>
         </div>
       </section>
+
+      <LicenseKeyEntry className="mt-6" compact />
 
       <section className="glass rounded-glass p-5">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-navy">

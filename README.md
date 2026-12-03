@@ -35,6 +35,8 @@ evidence of readiness.
 - Zod for runtime validation
 - lucide-react for icons
 - Vitest for unit tests (Node environment, `@` alias)
+- `idb` for IndexedDB (license cache)
+- `@noble/ed25519` for Ed25519 JWT signing/verification
 - Intended next: Postgres (Neon) + Drizzle, Paddle, server-side DOCX
 
 ## Quick start
@@ -73,6 +75,17 @@ build requires them.
 - **No trackers.** The editor loads no analytics or ad scripts; the network log
   shows only same-origin assets and the preview request.
 
+## License key system
+
+- **Four tiers:** Free, Premium Case Kit ($9.99 once, 90 days), Case Plus ($19.99 once, 90 days hosted), Business Pro ($19.99/mo, per seat).
+- **Ed25519-signed JWTs** — keys are `LLH-XXXXX-XXXXX-XXXXX-XXXXX`; server signs, client verifies with `@noble/ed25519`.
+- **IndexedDB cache** (`legalletterhub_db`) stores the token + payload with `lastSeenAt` for clock-rollback protection.
+- **`useLicense` hook** loads cache, verifies signature, updates `lastSeenAt`, returns `LicenseState`.
+- **`LicenseKeyEntry` component** — paste key, activate, show active plan + expiry, deactivate.
+- **`PlanGuard` / `PlanBadge`** — gate content by minimum plan tier; show current plan in UI.
+- **Entry points:** Pricing page, Account page, Generator Export step.
+- **No PII in token** — only plan tier, case ID, expiry, seat count.
+
 ## Folder structure
 
 ```
@@ -104,6 +117,7 @@ components/
   marketing/                 category grid
   generator/                 flow, stage nav, category picker, parties, facts,
                              review, export, shared field primitives
+  license/                   LicenseKeyEntry, PlanGuard, PlanBadge
   legal/                     shared policy shell
   ui/                        button, badge
 
@@ -115,6 +129,11 @@ lib/
   drafts.ts                  versioned localStorage draft (v2 + v1 migration,
                              JSON backup helpers)
   use-draft.ts               external-store hook and autosave
+  db.ts                      IndexedDB setup (license cache)
+  hooks/useLicense.ts        license state hook (verify, activate, deactivate)
+  license.ts                 types, plan helpers
+  license/verify.ts          client-side Ed25519 JWT verification
+  server/license.ts          server-side key gen, HMAC, Ed25519 signing
   letter/                    types, fields, schema, format, compose, readiness,
                              triage
   export/                    filename, PDF writer, browser download helpers
@@ -147,7 +166,7 @@ source of truth for identity.
 | Original artwork | `site-logo.png` (repository root, not served) |
 
 `components/brand/logo.tsx` renders the mark with the LegalLetterHub wordmark
-(`Demand` in navy, `LetterKit` in royal blue). Icons are generated from a tight
+(`Legal` in navy, `LetterHub` in royal blue). Icons are generated from a tight
 crop of the artwork on a white rounded tile so the mark stays legible at 16 px.
 
 Brand colours, sampled from the mark, live in `@theme` in `app/globals.css`:

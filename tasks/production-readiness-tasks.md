@@ -273,6 +273,22 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [ ] P1 Daily reconciliation report: gross, discounts, tax, refunds, fees, payout
 - [ ] P2 Annual plan, coupons, referral credits with audit trail
 
+### 5.3 License key system (offline-first, Ed25519-signed JWTs)
+- [x] P0 License key format: `LLH-XXXXX-XXXXX-XXXXX-XXXXX` with HMAC-SHA256 hashing for storage
+- [x] P0 Ed25519 JWT token generation (server) and verification (client) — `@noble/ed25519`
+- [x] P0 Four-tier plan model: Free, Case Kit ($9.99/once), Case Plus ($19.99/once), Business Pro ($19.99/mo)
+- [x] P0 IndexedDB license cache (`legalletterhub_db`) with `lastSeenAt` clock-rollback protection
+- [x] P0 `useLicense` hook: loads cache, verifies signature, updates `lastSeenAt`, returns `LicenseState`
+- [x] P0 `LicenseKeyEntry` component: paste key, activate, show active plan + expiry, deactivate
+- [x] P0 `PlanGuard` component: gates content by minimum plan tier (case-kit, case-plus, business-pro)
+- [x] P0 `PlanBadge` component: displays current plan in UI
+- [x] P0 License key entry points: pricing page, account page, generator export step
+- [ ] P0 Paddle webhook issues signed JWT on successful payment (maps product → plan tier)
+- [ ] P0 Revocation: expired/expired-case tokens return `isActive: false` with reason
+- [ ] P1 Key rotation support via `kid` in JWT header and `ED25519_PUBLIC_KEYS` env
+- [ ] P1 Grace period handling for case-kit/case-plus (90-day window)
+- [ ] P1 Seat enforcement for Business Pro (max seats per token)
+
 ### 5.2 Money and ledgers
 - [ ] P0 Integer minor units + ISO currency everywhere
 - [ ] P0 Immutable orders, order items, payment events
