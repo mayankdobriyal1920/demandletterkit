@@ -23,6 +23,7 @@ export const primaryNav = [
   { href: "/guides", label: "Guides" },
   { href: "/tools", label: "Tools" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/activate", label: "Activate License" },
 ] as const;
 
 export const footerNav = [

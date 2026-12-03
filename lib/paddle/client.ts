@@ -6,6 +6,8 @@ import { initializePaddle, type Paddle } from "@paddle/paddle-js";
 
 let paddlePromise: Promise<Paddle | undefined> | null = null;
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://legalletterhub.online";
+
 /**
  * Initialize Paddle.js once per page load.
  * Token: NEXT_PUBLIC_PADDLE_CLIENT_TOKEN
@@ -29,7 +31,7 @@ export function initializePaddleOnce(): Promise<Paddle | undefined> {
               "Your license key has been sent to your email.\n\n" +
               "To activate your plan:\n" +
               "1. Check your email for your license key (LLH-XXXXX-XXXXX-XXXXX-XXXXX).\n" +
-              "2. Go to legalletterhub.online/activate\n" +
+              `2. Go to ${siteUrl}/activate\n` +
               "3. Enter your license key and a device name, then click Activate.\n\n" +
               "Your plan unlocks instantly after activation."
           );
