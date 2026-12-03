@@ -183,6 +183,11 @@
   }
 }
 
+/* The printable letter is kept out of the on-screen document. */
+.print-sheet {
+  display: none;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -190,5 +195,37 @@
 
   body {
     background: #fff;
+  }
+
+  /* Print only the letter itself, not the generator chrome. */
+  body * {
+    visibility: hidden;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+
+  .print-sheet {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .print-sheet pre {
+    margin: 0;
+    color: #000;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  @page {
+    size: letter;
+    margin: 0.75in;
   }
 }

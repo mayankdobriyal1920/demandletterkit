@@ -15,10 +15,12 @@ code comments (for example `spec §5`, `spec §40`).
 |---|---|
 | Marketing site (home, pricing, templates, tools, about, contact) | Built |
 | Policy pages (privacy, terms, disclaimer, cookies, refund, editorial, legal review, accessibility) | Draft copy, labelled as pending counsel review, `noindex` |
-| Generator | Stage 1 (category choice + local draft) only |
-| Letter composition, readiness score, export | Not started |
-| Payments, entitlements, mailing, accounts | Not started |
-| State legal content | Not started — directory lists jurisdictions as `pending` |
+| Generator stages 1–5 (situation, parties, facts, review, export) | Built; local drafts with autosave |
+| Letter composition, validation, readiness score | Built, deterministic and unit-tested |
+| Free export: copy, print, TXT, basic PDF | Built in the browser; no watermark or signup |
+| Paid DOCX / case documents | Not built — no checkout or entitlement |
+| Payments, mailing, accounts, evidence vault | Not started |
+| State legal content | Not started — no state rule ships, so `legalSourceVersion` is `none` |
 
 Nothing here is launch-ready. The release gates in
 [`tasks/production-readiness-tasks.md`](./tasks/production-readiness-tasks.md) all begin
@@ -32,13 +34,16 @@ evidence of readiness.
 - Tailwind CSS 4 with brand tokens in `app/globals.css`
 - Zod for runtime validation
 - lucide-react for icons
-- Intended next: Postgres (Neon) + Drizzle, Paddle, server-side PDF/DOCX
+- Vitest for unit tests (Node environment, `@` alias)
+- Intended next: Postgres (Neon) + Drizzle, Paddle, server-side DOCX
 
 ## Quick start
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000
+npm test             # Vitest unit suite
+npm run test:watch
 npm run typecheck    # tsc --noEmit
 npm run lint
 npm run build
@@ -46,6 +51,27 @@ npm run build
 
 Environment variables are documented in `.env.example`. Nothing in the current
 build requires them.
+
+## Generator behaviour
+
+- **Deterministic, no AI.** `lib/letter/compose.ts` frames only the facts the
+  writer entered. There is no model call, no inferred fact and no state rule.
+- **Validation before progress.** `lib/letter/schema.ts` holds one Zod schema per
+  launch category, with date-order, amount and required-field checks.
+- **Local by default.** Drafts live in `localStorage` (v2, migrated from v1) and
+  autosave after 500 ms. The only network call in the editor is
+  `POST /api/v1/letters/preview`, which composes the preview from facts and does
+  not log the body.
+- **Readiness, not merit.** The Document Readiness Score measures completeness
+  only; its copy says so and the weights are published in
+  `lib/letter/readiness.ts`.
+- **Free means free.** Copy, print, TXT and a basic PDF are complete and
+  unwatermarked. The PDF uses standard Helvetica faces, so it maps typographic
+  punctuation and replaces characters outside WinAnsi with `?`; TXT keeps the
+  original Unicode. DOCX is deliberately absent until checkout and entitlement
+  exist, and the UI says so.
+- **No trackers.** The editor loads no analytics or ad scripts; the network log
+  shows only same-origin assets and the preview request.
 
 ## Folder structure
 
@@ -68,14 +94,16 @@ app/
     refund-policy/ editorial-policy/ legal-review-policy/ accessibility/
     account/ checkout/success/ checkout/cancelled/   (noindex)
   (generator)/               focused chrome, no site nav
-    demand-letter-generator/
+    demand-letter-generator/ five-stage flow (?category= pre-select)
   api/v1/health/             liveness probe
+  api/v1/letters/preview/    deterministic preview composition (no logging)
 
 components/
   brand/logo.tsx             official mark + wordmark
   layout/                    header, footer, mobile drawer, page header
   marketing/                 category grid
-  generator/                 stage nav, category picker
+  generator/                 flow, stage nav, category picker, parties, facts,
+                             review, export, shared field primitives
   legal/                     shared policy shell
   ui/                        button, badge
 
@@ -84,10 +112,18 @@ lib/
   categories.ts              the twelve categories + availability
   tools.ts                   supporting tools + status
   jurisdictions.ts           50 states + DC
-  drafts.ts                  versioned localStorage draft
-  use-draft.ts               external-store hook for drafts
+  drafts.ts                  versioned localStorage draft (v2 + v1 migration,
+                             JSON backup helpers)
+  use-draft.ts               external-store hook and autosave
+  letter/                    types, fields, schema, format, compose, readiness,
+                             triage
+  export/                    filename, PDF writer, browser download helpers
   metadata.ts                noindex helper
   utils.ts                   cn(), usd, slugify
+
+lib/**/*.test.ts             Vitest unit tests
+tests/sample-letter.ts       shared fixtures for the three categories
+vitest.config.mts            Node environment + `@` alias
 
 public/brand/                logo + generated icon exports
 docs/                        architecture notes
@@ -137,8 +173,11 @@ inner highlight, over a fixed ambient colour field. See
 
 ## Next steps
 
-1. Letter composition engine + Zod schemas per category (`lib/letter`, `lib/schema`).
-2. Document Readiness Score with unit tests (`lib/scoring`).
-3. PDF/TXT export; DOCX behind entitlements.
-4. Postgres + Drizzle schema, Paddle sandbox checkout, webhook verification.
-5. Legal-source registry and the first verified state batch.
+1. Independent QA pass over the five stages and exports (release gate R03).
+2. Automation: Playwright journeys for the three launch categories, including
+   refresh restore and delete (Phase 8.2–8.3).
+3. Address validation with a documented offline fallback (Phase 2.3).
+4. Paid DOCX and case documents behind a real entitlement (Phase 5, 4.2).
+5. Legal-source registry and the first verified state batch — only after
+   effective/verified dates and a named reviewer exist (Phase 3.4).
+6. Postgres + Drizzle schema, Paddle sandbox checkout, webhook verification.

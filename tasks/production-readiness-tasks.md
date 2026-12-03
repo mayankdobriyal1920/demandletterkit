@@ -36,13 +36,13 @@
 |---|---|---|---|
 | 0 | Scaffold, brand, repo | — | **Done** |
 | 1 | Design system and public site | — | **Done** (content expansion pending) |
-| 2 | Generator and letter engine | G1 | In progress (stage 1 of 5) |
-| 3 | Readiness score and templates | G1 | Not started |
-| 4 | Export pipeline | G1 | Not started |
+| 2 | Generator and letter engine | G1 | Stages 1–5 built; paid DOCX blocked |
+| 3 | Readiness score and templates | G1 | Readiness done; templates/content pending |
+| 4 | Export pipeline | G1 | Free TXT/PDF/print done; DOCX blocked |
 | 5 | Payments and entitlements | G1 | Not started |
 | 6 | Legal, privacy and policy sign-off | G1 | Draft only |
 | 7 | Security and hardening | G1 | Not started |
-| 8 | Automated test suite | G1 | Not started |
+| 8 | Automated test suite | G1 | Unit done; integration/E2E pending |
 | 9 | Observability and operations | G1 | Not started |
 | 10 | SEO, analytics and consent | G1 | Partial |
 | 11 | Case platform (accounts, vault, timeline) | G2 | Not started |
@@ -51,8 +51,9 @@
 | 14 | Full category and jurisdiction coverage | G5 | Not started |
 | 15 | AI writing module (optional) | G5 | Not started |
 
-**Snapshot — 2 Dec 2026:** 35 done · 161 P0 open · 120 P1 open · 22 P2 open · 10 P3 open
-(369 tracked items across 19 phases.)
+**Snapshot — 3 Dec 2026:** 101 done · 101 P0 open · 114 P1 open · 22 P2 open · 10 P3 open
+(348 checklist items across 19 phases. `npm test`: 7 files, 63 tests passing.
+Release matrix R01–R20 remain `NOT TESTED`.)
 
 ---
 
@@ -90,8 +91,8 @@
 - [ ] P0 Form primitives: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Field` with label + description + error
 - [ ] P0 `Dialog` / `Modal` with focus trap and inert background
 - [ ] P0 `Alert` / inline error / empty state / skeleton
-- [ ] P0 `Toast` or live-region status component for save + export feedback
-- [ ] P1 `Stepper` for multi-stage forms (replaces the static `StageNav`)
+- [x] P0 `Toast` or live-region status component for save + export feedback — `role="status"` regions for autosave, export confirmation and copy failure
+- [x] P1 `Stepper` for multi-stage forms (replaces the static `StageNav`) — `StageNav` reopens completed steps by button; named steps retained for screen readers
 - [ ] P1 `Tooltip` (hover + focus, dismissible)
 - [ ] P2 Dark theme tokens (only if a deliberate product decision)
 
@@ -115,83 +116,83 @@
 ### 2.1 State and persistence
 - [x] P0 Versioned local draft (`demandletterkit.draft`, v1)
 - [x] P0 Category selection persisted across reload
-- [ ] P0 Extend draft schema to stages 2–5 with per-category facts
-- [ ] P0 Autosave debounce (~500 ms) with visible save status
-- [ ] P0 Refresh restore verified by automated test
-- [ ] P0 Explicit delete draft with confirmation
-- [ ] P0 Leave-page warning when unsaved changes cannot be preserved
+- [x] P0 Extend draft schema to stages 2–5 with per-category facts — v2 in `lib/drafts.ts`; migration + corrupt + tamper tests in `lib/drafts.test.ts`
+- [x] P0 Autosave debounce (~500 ms) with visible save status — `AUTOSAVE_DELAY_MS = 500`, live region, failure state; `lib/use-draft.test.ts` covers debounce, flush and storage failure
+- [x] P0 Refresh restore verified by automated test — `lib/use-draft.test.ts` restore case; reload re-checked in the browser at 1000×700 (3 Dec 2026)
+- [x] P0 Explicit delete draft with confirmation — two-step confirm verified; storage cleared and status announced
+- [x] P0 Leave-page warning when unsaved changes cannot be preserved — `beforeunload` guard while a save is pending; autosave persists every other change
 - [ ] P1 Draft export/backup as a JSON file, and import
 - [ ] P1 Multi-draft support with a draft list
 
 ### 2.2 Stage 1 — Choose dispute
 - [x] P0 Category picker for live categories
 - [x] P0 Unavailable categories shown as explicitly unavailable
-- [ ] P0 "Not sure?" triage helper with non-legal questions
-- [ ] P0 Interstitial warning when the issue may need an official form, statutory notice or urgent legal help
-- [ ] P1 Deep-link pre-selection from template pages (partially wired)
+- [x] P0 "Not sure?" triage helper with non-legal questions — `lib/letter/triage.ts` + picker panel
+- [x] P0 Interstitial warning when the issue may need an official form, statutory notice or urgent legal help — warning panel plus triage routes for court, injury and wage issues
+- [x] P1 Deep-link pre-selection from template pages — `?category=` links from the category grid and template pages; pre-selection and the in-progress-draft notice verified
 
 ### 2.3 Stage 2 — Jurisdiction and parties
-- [ ] P0 State selector (51 jurisdictions) + optional city/county
-- [ ] P0 Sender: name, address, email, phone (optional fields clearly marked)
-- [ ] P0 Recipient: name, entity, address
-- [ ] P0 Field-level "appears in the letter" indicator
-- [ ] P0 Address validation with fallback when the provider is unavailable
-- [ ] P1 Optional business/entity name and multiple recipients
+- [x] P0 State selector (51 jurisdictions) + optional city/county — `lib/jurisdictions.ts` (50 states + DC)
+- [x] P0 Sender: name, address, email, phone (optional fields clearly marked)
+- [x] P0 Recipient: name, entity, address
+- [x] P0 Field-level "appears in the letter" indicator — `Field` marks "In the letter" or "Draft only"
+- [ ] P0 Address validation with fallback when the provider is unavailable — only format checks ship; no provider is wired
+- [ ] P1 Optional business/entity name and multiple recipients — entity name exists; multiple recipients do not
 - [ ] P1 Remember sender profile locally for repeat use
 
 ### 2.4 Stage 3 — Facts and demand
-- [ ] P0 Per-category Zod schema for all three launch categories
-- [ ] P0 Dynamic question rendering from schema
-- [ ] P0 Date validation: impossible dates, future dates where invalid, ordering
-- [ ] P0 Amount validation: negative, zero, non-numeric, currency formatting
-- [ ] P0 Requested action + amount + response deadline (safe presets only)
-- [ ] P0 Prior-attempts-to-resolve fields
-- [ ] P0 Evidence inventory (type, date, description) — metadata only, local
-- [ ] P0 Field-level inline errors with `aria-describedby`
-- [ ] P0 Preserve user-entered wording verbatim
-- [ ] P1 Conditional logic per category (for example deposit vs invoice fields)
-- [ ] P1 "Save and continue later" from any stage
+- [x] P0 Per-category Zod schema for all three launch categories — `lib/letter/schema.ts`; `lib/letter/schema.test.ts`
+- [x] P0 Dynamic question rendering from schema — `lib/letter/fields.ts` sections/fields drive `FactsStep`
+- [x] P0 Date validation: impossible dates, future dates where invalid, ordering — three schema tests
+- [x] P0 Amount validation: negative, zero, non-numeric, currency formatting — `parseAmount` + schema tests
+- [x] P0 Requested action + amount + response deadline (safe presets only) — presets 7/10/14/21/30 days or none; label states it is not a legal deadline
+- [x] P0 Prior-attempts-to-resolve fields — date, method, summary; "no prior contact" option
+- [x] P0 Evidence inventory (type, date, description) — metadata only, local, capped at 30
+- [x] P0 Field-level inline errors with `aria-describedby` — verified: 11 `aria-invalid` fields, first error focused
+- [x] P0 Preserve user-entered wording verbatim — `requestedAction` and `additionalDetails` inserted as written; composer test
+- [x] P1 Conditional logic per category (for example deposit vs invoice fields) — per-category field sets; prior-contact branch
+- [x] P1 "Save and continue later" from any stage — autosave at every stage, header "Save & exit", restore test
 
 ### 2.5 Stage 4 — Review and improve
-- [ ] P0 Live letter preview (server-composed, deterministic)
-- [ ] P0 Inline field editing from the preview
-- [ ] P0 Full-text editor that preserves structured facts
-- [ ] P0 Missing-information checklist linked to the exact field
-- [ ] P0 Contradiction and date-order warnings
-- [ ] P0 Tone selector: neutral / professional / firm (no threatening language)
-- [ ] P0 Legal-information note with links to official sources
-- [ ] P0 Document Readiness Score with transparent factor breakdown
+- [x] P0 Live letter preview (server-composed, deterministic) — `POST /api/v1/letters/preview`; UI reports "Preview composed on the server." and falls back locally
+- [ ] P0 Inline field editing from the preview — fix links jump to the field; editing is not inline in the preview
+- [x] P0 Full-text editor that preserves structured facts — verified edit → reload → restore; `bodyOverride` cleared without touching facts
+- [x] P0 Missing-information checklist linked to the exact field — each item carries field + stage; verified jump
+- [x] P0 Contradiction and date-order warnings — `reviewWarnings` + schema tests
+- [x] P0 Tone selector: neutral / professional / firm (no threatening language) — composer test asserts tone changes add no threats
+- [x] P0 Legal-information note with links to official sources — USA.gov state consumer offices + FTC
+- [x] P0 Document Readiness Score with transparent factor breakdown — weights, overrides and N/A handling tested
 - [ ] P1 Print-preview mode
 
 ### 2.6 Stage 5 — Export
-- [ ] P0 Free: copy text, print, TXT, basic PDF
-- [ ] P0 Paid: DOCX and enhanced case documents gated by entitlement
-- [ ] P0 Download confirmation with receipt/reference
-- [ ] P0 Refund and support links on the confirmation
+- [x] P0 Free: copy text, print, TXT, basic PDF — TXT/PDF downloaded and read back (`pdftotext`); print sheet isolated by `@media print`; copy uses Clipboard API with selection fallback and a visible failure message
+- [ ] P0 Paid: DOCX and enhanced case documents gated by entitlement — no checkout or entitlement exists; UI states "Paid · not available yet"
+- [x] P0 Download confirmation with receipt/reference — reference + time, no charge or receipt claimed
+- [x] P0 Refund and support links on the confirmation
 - [ ] P1 Email-to-self (only with explicit consent and a real provider)
 
 ### 2.7 Composition engine
-- [ ] P0 Deterministic composer `lib/letter/` — no AI, no inferred facts
-- [ ] P0 Per-category section ordering and headings
-- [ ] P0 Numbered requests where appropriate
-- [ ] P0 Sender/recipient/date/subject block formatting
-- [ ] P0 Store template version and legal-source version used per generated document
-- [ ] P0 Unit tests: golden-file snapshots for each category
-- [ ] P1 Locale/date formatting rules (US English, `Month D, YYYY`)
-- [ ] P1 Handle missing optional facts without awkward placeholders
+- [x] P0 Deterministic composer `lib/letter/` — no AI, no inferred facts
+- [x] P0 Per-category section ordering and headings
+- [x] P0 Numbered requests where appropriate — "What I am asking for" list; composer test
+- [x] P0 Sender/recipient/date/subject block formatting
+- [x] P0 Store template version and legal-source version used per generated document — `TEMPLATE_VERSION`, `LEGAL_SOURCE_VERSION = "none"`, shown on export
+- [x] P0 Unit tests: golden-file snapshots for each category — three snapshots in `lib/letter/__snapshots__/`
+- [x] P1 Locale/date formatting rules (US English, `Month D, YYYY`) — `formatDate` tests
+- [x] P1 Handle missing optional facts without awkward placeholders — composer test asserts no bracketed placeholders
 
 ---
 
 ## Phase 3 — Readiness score, templates and content
 
 ### 3.1 Document Readiness Score (§9)
-- [ ] P0 Deterministic scoring module with documented weights
-- [ ] P0 Default weights: parties 10, resolution 15, dates 20, amounts 15, evidence 20, prior contact 10, response/deadline 10
-- [ ] P0 Category-specific weight overrides, documented in code
-- [ ] P0 "Not applicable" handling — no penalty for irrelevant fields
-- [ ] P0 Per-factor explanation and improvement hint
-- [ ] P0 Unit tests including boundary and N/A cases
-- [ ] P0 UI copy never implies legal merit or predicted outcome
+- [x] P0 Deterministic scoring module with documented weights — `lib/letter/readiness.ts`
+- [x] P0 Default weights: parties 10, resolution 15, dates 20, amounts 15, evidence 20, prior contact 10, response/deadline 10
+- [x] P0 Category-specific weight overrides, documented in code — invoice amounts 20/evidence 15; refund dates 15/evidence 25
+- [x] P0 "Not applicable" handling — no penalty for irrelevant fields; prior-contact N/A test
+- [x] P0 Per-factor explanation and improvement hint — each factor carries explanation + hint/field/stage
+- [x] P0 Unit tests including boundary and N/A cases — `lib/letter/readiness.test.ts`
+- [x] P0 UI copy never implies legal merit or predicted outcome — `READINESS_NOTE`, asserted by test
 - [ ] P1 Settlement-readiness checklist (§9.3)
 
 ### 3.2 Templates
@@ -228,14 +229,14 @@
 ## Phase 4 — Export pipeline (§17)
 
 ### 4.1 PDF
-- [ ] P0 US Letter layout, correct margins and page breaks
-- [ ] P0 Sender/recipient block, date, subject, numbered requests
-- [ ] P0 Page numbers for multi-page documents
-- [ ] P0 Evidence checklist as attachment list
-- [ ] P0 Footer: generated date + general-information disclaimer
-- [ ] P0 No sensitive content in PDF metadata
-- [ ] P0 Fixtures: long names, long addresses, Unicode, 10+ pages
-- [ ] P1 Accessible PDF (tagged) or documented limitation
+- [x] P0 US Letter layout, correct margins and page breaks — 612×792 pt, 72 pt side margins, 45 lines/page
+- [x] P0 Sender/recipient block, date, subject, numbered requests
+- [x] P0 Page numbers for multi-page documents — footer "Page 1 of 12" verified by test
+- [x] P0 Evidence checklist as attachment list — evidence renders as a bulleted in-letter list
+- [x] P0 Footer: generated date + general-information disclaimer — "Generated YYYY-MM-DD. General information only - not legal advice."
+- [x] P0 No sensitive content in PDF metadata — only `/Title` and `/Producer`; asserted by test
+- [x] P0 Fixtures: long names, long addresses, Unicode, 10+ pages — 12-page fixture, long-name wrap, WinAnsi mapping tests
+- [ ] P1 Accessible PDF (tagged) or documented limitation — PDF is untagged; limitation is not yet documented in the UI
 - [ ] P1 Server-side generation with a 15 s p95 budget
 
 ### 4.2 DOCX
@@ -246,9 +247,9 @@
 - [ ] P1 Table of evidence that does not overflow
 
 ### 4.3 Print and TXT
-- [ ] P0 `@media print` hides nav, buttons, ads and editor chrome
-- [ ] P0 Print output contains only the document
-- [ ] P1 TXT export with consistent line wrapping
+- [x] P0 `@media print` hides nav, buttons, ads and editor chrome — print stylesheet inspected in the browser; chrome hidden with `visibility`
+- [x] P0 Print output contains only the document — hidden `.print-sheet` holds the letter at screen and is the only visible element in print
+- [ ] P1 TXT export with consistent line wrapping — TXT preserves the composer's paragraph wrapping
 
 ---
 
@@ -326,14 +327,14 @@
 ## Phase 8 — Testing and QA (§25)
 
 ### 8.1 Unit
-- [ ] P0 Test runner configured (Vitest) + `npm test`
-- [ ] P0 Category schema validation
-- [ ] P0 Letter composition golden files (3 categories)
-- [ ] P0 Date and amount arithmetic
-- [ ] P0 Readiness score
-- [ ] P0 Draft store: save, load, version mismatch, corrupt data
-- [ ] P0 Export filename generation
-- [ ] P1 Legal rule selection and jurisdiction filtering
+- [x] P0 Test runner configured (Vitest) + `npm test` — `vitest.config.mts`; 7 files, 63 tests
+- [x] P0 Category schema validation — `lib/letter/schema.test.ts`
+- [x] P0 Letter composition golden files (3 categories) — `lib/letter/__snapshots__/compose.test.ts.snap`
+- [x] P0 Date and amount arithmetic — format + schema tests
+- [x] P0 Readiness score — `lib/letter/readiness.test.ts`
+- [x] P0 Draft store: save, load, version mismatch, corrupt data — `lib/drafts.test.ts`
+- [x] P0 Export filename generation — `lib/export/export.test.ts`
+- [ ] P1 Legal rule selection and jurisdiction filtering — no state rules ship in the launch build (`LEGAL_SOURCE_VERSION = "none"`)
 - [ ] P1 Entitlement decisions
 
 ### 8.2 Integration
@@ -518,8 +519,8 @@ Every row starts `NOT TESTED`. PASS requires attached evidence: test run, review
 |---|---|---|---|---|
 | R01 | US legal eligibility, templates and marketing approved | Legal reviewer | `[ ]` | |
 | R02 | All advertised category/jurisdiction paths verified | Content + legal | `[ ]` | |
-| R03 | Generator facts, validation and exports correct | QA | `[ ]` | |
-| R04 | Free PDF and premium entitlement paths tested | QA | `[ ]` | |
+| R03 | Generator facts, validation and exports correct | QA | `[ ]` | Partial (3 Dec 2026): 63 unit tests pass; manual Chrome 1000×700 run of all five stages, reload restore, TXT/PDF read-back. Independent QA sign-off outstanding. |
+| R04 | Free PDF and premium entitlement paths tested | QA | `[ ]` | Partial (3 Dec 2026): free PDF/TXT verified locally; no entitlement exists, so the premium path is untested and hidden. |
 | R05 | Payment approval, live purchase, refund, reconciliation | Finance + eng | `[ ]` | |
 | R06 | Subscription consent, renewal, cancellation, quotas | Billing owner | `[ ]` | |
 | R07 | Tenant isolation, MFA, access, security review | Security | `[ ]` | |

@@ -1,0 +1,132 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`deterministic composition > matches the golden letter for refund-demand 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request for a refund - Adjustable standing desk
+
+Dear Jordan Patel,
+
+I am writing to formally request a refund for Adjustable standing desk, purchased on January 5, 2026.
+I purchased Adjustable standing desk on January 5, 2026 for $549.99 under order ORD-5512.
+The motor stopped raising the desk after three weeks of normal use.
+The return or refund policy I was given states: The product page described a 30-day return window for faulty items.
+I have contacted you about this before:
+- February 10, 2026 by Support chat: Reported the fault and asked for a refund
+I have kept the following supporting documents:
+- Order confirmation ORD-5512 (January 5, 2026)
+- Photos of the fault (February 9, 2026)
+
+What I am asking for
+1. Provide a refund of $549.99 for Adjustable standing desk.
+2. Confirm the refund date in writing.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with DemandLetterKit on March 10, 2026. General information only - not legal advice."
+`;
+
+exports[`deterministic composition > matches the golden letter for security-deposit 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request for return of security deposit - 42 Elm Street, Unit 3, Springfield, IL 62704
+
+Dear Jordan Patel,
+
+I am writing to formally request the return of the remaining balance of my security deposit for the rental property at 42 Elm Street, Unit 3, Springfield, IL 62704.
+The lease began on April 1, 2025 and ended on February 28, 2026.
+I moved out on February 28, 2026. I returned the keys on March 1, 2026. I paid a security deposit of $1,800.00 on April 1, 2025.
+$200.00 has been returned on March 5, 2026. I received an itemized statement of deductions on March 5, 2026. I provided my forwarding address on February 27, 2026 by email.
+I have contacted you about this before:
+- March 6, 2026 by Email: Asked for the remaining balance and a copy of the deductions
+I have kept the following supporting documents:
+- Move-in inspection photos (March 30, 2025)
+- Move-out inspection report (February 28, 2026)
+
+What I am asking for
+1. Return $1,600.00 of the security deposit.
+2. Confirm in writing that no further deductions are claimed.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with DemandLetterKit on March 10, 2026. General information only - not legal advice."
+`;
+
+exports[`deterministic composition > matches the golden letter for unpaid-invoice 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request for payment of an unpaid invoice - Invoice INV-1042
+
+Dear Jordan Patel,
+
+I am writing to formally request payment of invoice INV-1042.
+Invoice INV-1042 was issued on January 15, 2026 and was due on February 14, 2026.
+The invoice amount was $2,400.00. $400.00 has been paid. $100.00 in credits was issued. The outstanding balance is $1,900.00.
+Delivered the complete brand identity package described in the statement of work.
+Freelance design work under a written agreement.
+The work was provided under SOW-2026-03.
+I have contacted you about this before:
+- February 20, 2026 by Email: Sent a reminder with a copy of the invoice
+I have kept the following supporting documents:
+- Signed statement of work (January 5, 2026)
+- Invoice INV-1042 (January 15, 2026)
+
+What I am asking for
+1. Pay the outstanding balance of $1,900.00 for invoice INV-1042.
+2. Confirm the payment date in writing.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with DemandLetterKit on March 10, 2026. General information only - not legal advice."
+`;

@@ -1,0 +1,333 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Download,
+  FileText,
+  Lock,
+  Mail,
+  Printer,
+  ShieldCheck,
+} from "lucide-react";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { getCategory } from "@/lib/categories";
+import { composeLetter } from "@/lib/letter/compose";
+import type { LaunchCategorySlug } from "@/lib/letter/types";
+import { scoreReadiness } from "@/lib/letter/readiness";
+import { letterFilename } from "@/lib/export/filename";
+import { buildLetterPdf } from "@/lib/export/pdf";
+import { copyText, downloadFile } from "@/lib/export/download";
+import type { Draft } from "@/lib/drafts";
+import { flushDraft } from "@/lib/use-draft";
+
+type Confirmation = {
+  format: string;
+  reference: string;
+  at: string;
+};
+
+export function ExportStep({
+  draft,
+  categorySlug,
+  jurisdictionName,
+  onBack,
+}: {
+  draft: Draft;
+  categorySlug: LaunchCategorySlug;
+  jurisdictionName?: string;
+  onBack: () => void;
+}) {
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
+    "idle",
+  );
+
+  const category = getCategory(categorySlug);
+  const letter = composeLetter({
+    categorySlug,
+    data: draft.data,
+    today: new Date(),
+    draftId: draft.id,
+    jurisdictionName,
+  });
+  const readiness = scoreReadiness(categorySlug, draft.data);
+
+  function confirm(format: string) {
+    flushDraft();
+    setConfirmation({
+      format,
+      reference: letter.reference,
+      at: new Date().toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    });
+  }
+
+  function downloadTxt() {
+    downloadFile(
+      letterFilename(categorySlug, letter.reference, "txt"),
+      "text/plain;charset=utf-8",
+      [letter.text],
+    );
+    confirm("TXT");
+  }
+
+  function downloadPdf() {
+    const pdf = buildLetterPdf(letter.text, {
+      reference: letter.reference,
+      generatedOn: new Date().toISOString().slice(0, 10),
+    });
+    downloadFile(
+      letterFilename(categorySlug, letter.reference, "pdf"),
+      "application/pdf",
+      [pdf],
+    );
+    confirm("PDF");
+  }
+
+  async function copy() {
+    const ok = await copyText(letter.text);
+    setCopyState(ok ? "copied" : "failed");
+  }
+
+  function print() {
+    flushDraft();
+    confirm("Print");
+    window.print();
+  }
+
+  return (
+    <div className="space-y-6">
+      <section className="glass-panel rounded-glass p-5 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[0.6875rem] font-semibold tracking-[0.16em] text-royal uppercase">
+              Export
+            </p>
+            <h2 className="mt-1 text-xl font-semibold text-navy">
+              {category?.name ?? "Your demand letter"}
+            </h2>
+            <p className="mt-1 text-sm text-ink/65">
+              Free copies are complete and unwatermarked. No account is needed.
+            </p>
+          </div>
+          <Badge tone="mist">Readiness {readiness.score}/100</Badge>
+        </div>
+
+        <dl className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-ink/8 bg-white/55 px-3 py-2.5">
+            <dt className="text-[0.6875rem] font-semibold tracking-wide text-ink/50 uppercase">
+              Reference
+            </dt>
+            <dd className="mt-0.5 font-mono text-sm text-navy">
+              {letter.reference}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-ink/8 bg-white/55 px-3 py-2.5">
+            <dt className="text-[0.6875rem] font-semibold tracking-wide text-ink/50 uppercase">
+              Template
+            </dt>
+            <dd className="mt-0.5 font-mono text-sm text-navy">
+              {letter.templateVersion}
+            </dd>
+          </div>
+          <div className="rounded-xl border border-ink/8 bg-white/55 px-3 py-2.5">
+            <dt className="text-[0.6875rem] font-semibold tracking-wide text-ink/50 uppercase">
+              Legal sources
+            </dt>
+            <dd className="mt-0.5 font-mono text-sm text-navy">
+              {letter.legalSourceVersion}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ExportCard
+          icon={<Copy aria-hidden="true" className="size-5" />}
+          title="Copy text"
+          description="Paste into email or a word processor."
+          action={
+            <Button type="button" variant="outline" onClick={copy}>
+              <Copy aria-hidden="true" className="size-4" />
+              {copyState === "copied"
+                ? "Copied"
+                : copyState === "failed"
+                  ? "Copy failed"
+                  : "Copy letter"}
+            </Button>
+          }
+        />
+        <ExportCard
+          icon={<Printer aria-hidden="true" className="size-5" />}
+          title="Print"
+          description="Opens your browser print dialog. Choose Save as PDF for a PDF."
+          action={
+            <Button type="button" variant="outline" onClick={print}>
+              <Printer aria-hidden="true" className="size-4" />
+              Print letter
+            </Button>
+          }
+        />
+        <ExportCard
+          icon={<FileText aria-hidden="true" className="size-5" />}
+          title="Plain text (.txt)"
+          description="Keeps every word and works in any editor."
+          action={
+            <Button type="button" variant="outline" onClick={downloadTxt}>
+              <Download aria-hidden="true" className="size-4" />
+              Download TXT
+            </Button>
+          }
+        />
+        <ExportCard
+          icon={<FileText aria-hidden="true" className="size-5" />}
+          title="Basic PDF (.pdf)"
+          description="US Letter pages with page numbers and a general-information footer. Characters outside Latin-1 become ? — TXT keeps the original text."
+          action={
+            <Button type="button" variant="outline" onClick={downloadPdf}>
+              <Download aria-hidden="true" className="size-4" />
+              Download PDF
+            </Button>
+          }
+        />
+      </div>
+
+      {copyState === "failed" ? (
+        <p role="status" className="rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-ink/75">
+          Copying was blocked by the browser. Select the text in the preview and
+          copy it manually, or download the TXT file.
+        </p>
+      ) : null}
+
+      {confirmation ? (
+        <section
+          role="status"
+          className="rounded-glass border border-royal/20 bg-[linear-gradient(155deg,rgba(228,236,252,0.75),rgba(255,255,255,0.85))] p-5 backdrop-blur-md"
+        >
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-navy">
+            <Check aria-hidden="true" className="size-4 text-royal" />
+            {confirmation.format === "Print"
+              ? "Print dialog opened"
+              : `${confirmation.format} download started`}
+          </h2>
+          <p className="mt-1 text-sm text-ink/70">
+            Reference <span className="font-mono">{confirmation.reference}</span>{" "}
+            · {confirmation.at}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-ink/55">
+            Keep the reference if you contact support. This free export has no
+            receipt or charge.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <Link
+              href="/refund-policy"
+              className="font-semibold text-royal hover:underline"
+            >
+              Refund policy
+            </Link>
+            <Link
+              href="/contact"
+              className="font-semibold text-royal hover:underline"
+            >
+              Contact support
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="rounded-glass border border-ink/10 bg-white/45 p-5 backdrop-blur-md">
+        <div className="flex items-start gap-3">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/70 text-ink/45">
+            <Lock aria-hidden="true" className="size-5" />
+          </span>
+          <div>
+            <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-navy">
+              Editable DOCX and case documents
+              <Badge tone="neutral">Paid · not available yet</Badge>
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-ink/65">
+              This preview build has no checkout or entitlement, so paid exports
+              are not offered. The free TXT, PDF, copy and print options are full
+              copies with no watermark.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="glass rounded-glass p-5">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-navy">
+          <ShieldCheck aria-hidden="true" className="size-4 text-royal" />
+          Before you send
+        </h2>
+        <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-ink/70">
+          <li>Re-read every date and amount against your records.</li>
+          <li>
+            Check any official deadline yourself — this letter does not calculate
+            one.
+          </li>
+          <li>
+            Keep a copy of the letter and proof of sending. See the{" "}
+            <Link href="/guides" className="font-semibold text-royal hover:underline">
+              guides
+            </Link>
+            .
+          </li>
+        </ul>
+        <p className="mt-3 flex items-center gap-2 text-xs text-ink/50">
+          <Mail aria-hidden="true" className="size-3.5" />
+          Email-to-self is not enabled in this build.
+        </p>
+      </section>
+
+      <article className="print-sheet" aria-hidden="true">
+        <pre>{letter.text}</pre>
+      </article>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 no-print">
+        <Button type="button" variant="ghost" onClick={onBack}>
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Back to review
+        </Button>
+        <Button variant="ghost" href="/">
+          Done for now
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function ExportCard({
+  icon,
+  title,
+  description,
+  action,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  action: ReactNode;
+}) {
+  return (
+    <section className="glass flex flex-col justify-between gap-4 rounded-glass p-5">
+      <div className="flex items-start gap-3">
+        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-[linear-gradient(155deg,var(--color-white),var(--color-mist))] text-royal">
+          {icon}
+        </span>
+        <div>
+          <h3 className="text-sm font-semibold text-navy">{title}</h3>
+          <p className="mt-1 text-sm leading-relaxed text-ink/60">
+            {description}
+          </p>
+        </div>
+      </div>
+      <div>{action}</div>
+    </section>
+  );
+}
