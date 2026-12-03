@@ -2,15 +2,12 @@
 
 import { useState, useCallback } from "react";
 import { openCheckout } from "@/lib/paddle/client";
-import { useLicense } from "@/hooks/useLicense";
 
 export type PlanTier = "case-kit" | "case-plus" | "business-pro" | "business-pro-annual";
 
 interface UseCheckoutResult {
   /** Start checkout for a plan */
   checkout: (plan: PlanTier, options?: {
-    email?: string;
-    customData?: Record<string, string>;
     discountCode?: string;
   }) => Promise<void>;
   /** Whether a checkout is in progress */
@@ -21,8 +18,11 @@ interface UseCheckoutResult {
 
 /**
  * Hook for handling Paddle checkout flow.
- * Creates a server-side session (server maps plan → price ID from its own env),
- * then opens the Paddle.js overlay.
+ * Creates a Paddle checkout session client-side via Paddle.js.
+ * The price ID is resolved from the plan tier using env vars
+ * NEXT_PUBLIC_PADDLE_PRICE_CASE_KIT, NEXT_PUBLIC_PADDLE_PRICE_CASE_PLUS,
+ * NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_MONTHLY, NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_ANNUAL.
+ * No server session is created — Paddle.js handles the checkout directly.
  */
 export function useCheckout(): UseCheckoutResult {
   const [loading, setLoading] = useState(false);
@@ -30,43 +30,35 @@ export function useCheckout(): UseCheckoutResult {
 
   const checkout = useCallback(
     async (planTier: PlanTier, options?: {
-      email?: string;
-      customData?: Record<string, string>;
       discountCode?: string;
     }) => {
       setError(null);
       setLoading(true);
 
       try {
-        // Send the plan tier — the server resolves the price ID
-        const body: Record<string, unknown> = {
-          plan: planTier,
-          email: options?.email,
-          customData: options?.customData,
-          successUrl: `${window.location.origin}/checkout/success`,
-          cancelUrl: `${window.location.origin}/checkout/cancelled`,
+        // Resolve price ID from the plan tier using env vars
+        const priceIdMap: Record<string, string> = {
+          "case-kit": process.env.NEXT_PUBLIC_PADDLE_PRICE_CASE_KIT ?? "",
+          "case-plus": process.env.NEXT_PUBLIC_PADDLE_PRICE_CASE_PLUS ?? "",
+          "business-pro": process.env.NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_MONTHLY ?? "",
+          "business-pro-annual": process.env.NEXT_PUBLIC_PADDLE_PRICE_BUSINESS_PRO_ANNUAL ?? "",
         };
 
+        const priceId = priceIdMap[planTier];
+        if (!priceId) throw new Error(`Unknown plan: ${planTier}`);
+
+        // Build options for Paddle.Checkout.open
+        const opts: Record<string, unknown> = { priceId };
         if (options?.discountCode) {
-          body.discountCode = options.discountCode;
+          opts.discountCode = options.discountCode;
         }
 
-        const response = await fetch("/api/v1/checkout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        });
-
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error?.message ?? "Failed to create checkout session");
-        }
-
-        // Open Paddle overlay - discount code applied client-side
-        await openCheckout(data.url, { discountCode: options?.discountCode });
+        // Open Paddle overlay
+        await openCheckout(priceId, { discountCode: options?.discountCode });
 
         // After successful payment, Paddle redirects to successUrl.
-        // The webhook issues the license; the client picks it up on next check.
+        // The webhook will issue the license; or the user enters the key manually.
+        // The client picks up the license on next check via useLicense.
       } catch (e) {
         const message = e instanceof Error ? e.message : "Checkout failed";
         setError(message);
@@ -79,15 +71,4 @@ export function useCheckout(): UseCheckoutResult {
   );
 
   return { checkout, loading, error };
-}
-
-/** Check if user already has access to a plan */
-export function usePlanAccess(requiredPlan: PlanTier): boolean {
-  const { isActive, plan } = useLicense();
-  if (!isActive) return false;
-
-  const tiers = ["free", "case-kit", "case-plus", "business-pro", "business-pro-annual"] as const;
-  const requiredIndex = tiers.indexOf(requiredPlan);
-  const currentIndex = tiers.indexOf(plan as typeof tiers[number]);
-  return currentIndex >= requiredIndex;
 }

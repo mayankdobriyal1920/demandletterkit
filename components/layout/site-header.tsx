@@ -7,7 +7,7 @@ import { primaryNav } from "@/lib/site";
 export function SiteHeader() {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-white/60 bg-white/55 backdrop-blur-xl supports-[backdrop-filter]:bg-white/45">
-      <div className="mx-auto w-full items-center gap-4 px-4 sm:px-6 lg:h-[4.75rem]">
+      <div className="mx-auto flex h-16 w-full items-center gap-4 px-4 sm:px-6 lg:h-[4.75rem]">
         <Logo priority size={38} />
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -29,7 +29,7 @@ export function SiteHeader() {
           <Button
             href="/demand-letter-generator"
             size="sm"
-            className="hidden sm:inline-flex"
+            className="max-sm:hidden"
           >
             Create a Letter
           </Button>

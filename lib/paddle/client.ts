@@ -5,7 +5,7 @@ declare global {
   interface Window {
     Paddle?: {
       Checkout: {
-        open: (options: { override: string; settings?: Record<string, unknown>; discountCode?: string }) => Promise<void>;
+        open: (options: { priceId: string; quantity?: number; discountCode?: string }) => Promise<void>;
       };
       Initialize: (options: { token: string; options?: Record<string, unknown> }) => Promise<void>;
     };
@@ -36,28 +36,19 @@ export async function loadPaddleJS(): Promise<void> {
   });
 }
 
-/** Open Paddle checkout overlay */
-export async function openCheckout(checkoutUrl: string, options?: { discountCode?: string }): Promise<void> {
+/** Open Paddle checkout overlay with price ID */
+export async function openCheckout(priceId: string, options?: { discountCode?: string; quantity?: number }): Promise<void> {
   await loadPaddleJS();
   if (!window.Paddle) throw new Error("Paddle not initialized");
 
-  // Paddle Checkout.open expects the checkout URL from the transaction
-  const checkoutOptions: {
-    override: string;
-    settings?: Record<string, unknown>;
-    discountCode?: string;
-  } = { override: checkoutUrl };
-  if (options?.discountCode) {
-    checkoutOptions.discountCode = options.discountCode;
-  }
-  await window.Paddle.Checkout.open(checkoutOptions);
+  const opts: { priceId: string; discountCode?: string; quantity?: number } = { priceId };
+  if (options?.quantity !== undefined) opts.quantity = options.quantity;
+  if (options?.discountCode) opts.discountCode = options.discountCode;
+  await window.Paddle.Checkout.open(opts);
 }
 
-/** Event types for checkout callbacks */
-export type CheckoutEvent = "success" | "cancel" | "error";
-
 /** Add event listener for checkout completion */
-export function onCheckoutComplete(_callback: (event: CheckoutEvent, data?: unknown) => void): () => void {
+export function onCheckoutComplete(_callback: (event: "success" | "cancel" | "error", data?: unknown) => void): () => void {
   // Paddle.js doesn't have a direct callback API for overlay;
   // we rely on success_url/cancel_url redirects.
   // This is a placeholder for future Paddle.js event support.
