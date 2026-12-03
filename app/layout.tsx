@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
-import Head from "next/head";
 import { site } from "@/lib/site";
 
 const geistSans = Geist({
@@ -51,18 +51,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
-        <Head>
-          <script
-            data-cfastr="true"
-            src="https://www.googletagmanager.com/gtm.js?id=GTM-NVBGDM78"
-          />
-        </Head>
-
-        <script dangerouslySetInnerHTML={{ __html: `
-          window.dataLayer = window.dataLayer || [];
-          function gtag() { dataLayer.push(arguments); }
-          gtag("js", new Date());
-        ` }} />
+        {/* Google tag (GTM-NVBGDM78) — beforeInteractive injects both scripts
+            into the server-rendered <head> so crawlers see them in raw HTML. */}
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NVBGDM78"
+          strategy="beforeInteractive"
+        />
+        <Script id="gtm-init" strategy="beforeInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
 
         <a
           href="#main"
