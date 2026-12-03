@@ -9,6 +9,7 @@ import { getPool } from "@/lib/server/db";
 import { rateLimit } from "@/lib/rate-limit";
 import { logRequest, logError, logSecurityEvent } from "@/lib/logger";
 import { sendPurchaseConfirmation } from "@/lib/email";
+import crypto from "crypto";
 
 const requestSchema = z.object({
   email: z.string().email(),
