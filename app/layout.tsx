@@ -51,19 +51,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
-        {/* Google tag (GTM-NVBGDM78) — beforeInteractive injects both scripts
-            into the server-rendered <head> so crawlers see them in raw HTML. */}
+        {/* Google tag (GTM-NVBGDM78) — beforeInteractive injects the loader
+            into the server-rendered <head>; the inline dataLayer bootstrap is
+            rendered verbatim so crawlers see the full Google tag snippet. */}
         <Script
           src="https://www.googletagmanager.com/gtm.js?id=GTM-NVBGDM78"
           strategy="beforeInteractive"
         />
-        <Script id="gtm-init" strategy="beforeInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-          `}
-        </Script>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
 
         <a
           href="#main"
