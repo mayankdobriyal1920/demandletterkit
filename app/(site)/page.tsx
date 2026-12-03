@@ -225,7 +225,7 @@ export default function HomePage() {
             </p>
           </div>
           <Link
-            href="/demand-letter-generator"
+            href="/legal-letter-generator"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-1 py-1 text-sm font-semibold text-royal transition-colors hover:text-navy"
           >
             See all categories
@@ -339,7 +339,7 @@ export default function HomePage() {
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Button href="/demand-letter-generator" variant="gold" size="lg">
+              <Button href="/legal-letter-generator" variant="gold" size="lg">
                 Start your letter
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Button>

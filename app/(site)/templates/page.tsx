@@ -50,7 +50,7 @@ export default function TemplatesPage() {
             nothing, so unfinished categories stay visibly unavailable.
           </p>
           <Link
-            href="/demand-letter-generator"
+            href="/legal-letter-generator"
             className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:underline"
           >
             Open the generator

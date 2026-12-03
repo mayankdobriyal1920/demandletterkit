@@ -19,7 +19,7 @@ export const site = {
 export const primaryNav = [
   { href: "/legal-letter-generator", label: "Create a Letter" },
   { href: "/templates", label: "Templates" },
-  { href: "/legal-letters/by-state", label: "By State" },
+  { href: "/demand-letters/by-state", label: "By State" },
   { href: "/guides", label: "Guides" },
   { href: "/tools", label: "Tools" },
   { href: "/pricing", label: "Pricing" },
@@ -40,7 +40,7 @@ export const footerNav = [
     heading: "Learn",
     links: [
       { href: "/guides", label: "Guides" },
-      { href: "/legal-letters/by-state", label: "By state" },
+      { href: "/demand-letters/by-state", label: "By state" },
       { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
     ],

@@ -98,7 +98,7 @@ export default function AboutPage() {
         </div>
 
         <Link
-          href="/demand-letter-generator"
+          href="/legal-letter-generator"
           className="mt-10 inline-flex items-center gap-1.5 text-sm font-semibold text-royal hover:underline"
         >
           Try the generator

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
 import { site } from "@/lib/site";
 
 const geistSans = Geist({
@@ -24,6 +25,12 @@ export const metadata: Metadata = {
   description: site.description,
   applicationName: site.name,
   robots: { index: true, follow: true },
+  // Google Search Console ownership verification — set
+  // NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the content value of the
+  // google-site-verification meta tag Search Console offers.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
   openGraph: {
     type: "website",
     siteName: site.name,

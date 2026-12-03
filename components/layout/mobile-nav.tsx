@@ -98,7 +98,7 @@ export function MobileNav() {
         </nav>
 
         <div className="border-t border-ink/8 p-4">
-          <Button href="/demand-letter-generator" className="w-full" size="lg">
+          <Button href="/legal-letter-generator" className="w-full" size="lg">
             Create a Demand Letter
           </Button>
         </div>
