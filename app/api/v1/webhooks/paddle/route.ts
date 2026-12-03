@@ -10,7 +10,7 @@ import {
 } from "@/lib/paddle";
 import { signLicenseToken, generateLicenseKey, hashLicenseKey } from "@/lib/server/license";
 import { getPool } from "@/lib/server/db";
-import { sendEmail, licenseDeliveryEmail } from "@/lib/email";
+import { sendPurchaseConfirmation } from "@/lib/email";
 import { logger, logRequest, logError, logSecurityEvent } from "@/lib/logger";
 
 const noStore = { "cache-control": "no-store" } as const;
@@ -172,9 +172,7 @@ async function handleEvent(
 
       // Email the license key to the buyer (best-effort — never fail the webhook)
       if (customerEmail) {
-        const planName = plan === "case-kit" ? "Premium Case Kit" : plan === "case-plus" ? "Case Plus" : "Business Pro";
-        const mail = licenseDeliveryEmail(licenseKey, planName);
-        void sendEmail({ to: customerEmail, subject: mail.subject, html: mail.html, text: mail.text })
+        void sendPurchaseConfirmation(customerEmail, { licenseKey })
           .catch((e) => logger.warn("License email failed", { requestId, eventId, error: String(e) }));
       }
 
