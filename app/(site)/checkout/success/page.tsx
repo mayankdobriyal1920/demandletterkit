@@ -26,7 +26,7 @@ export default function CheckoutSuccessPage() {
           .
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Button href="/demand-letter-generator">Return to your letter</Button>
+          <Button href="/legal-letter-generator">Return to your letter</Button>
           <Button href="/pricing" variant="outline">
             View pricing
           </Button>

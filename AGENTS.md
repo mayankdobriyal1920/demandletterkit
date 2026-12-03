@@ -8,9 +8,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## DemandLetterKit project rules
+## LegalLetterHub project rules
 
-Read `DemandLetterKit_Production_Ready_SaaS_v2.md` before changing product
+Read `LegalLetterHub_Production_Ready_SaaS_v2.md` before changing product
 behaviour. Section references appear in code comments (`spec §5`, `spec §40`).
 
 - **Honesty gate.** Nothing may be advertised that is not built. Unfinished

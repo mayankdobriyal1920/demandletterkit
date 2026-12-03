@@ -12,7 +12,7 @@ type LogoProps = {
 };
 
 /**
- * Primary brand lockup: the official mark plus the DemandLetterKit wordmark.
+ * Primary brand lockup: the official mark plus the LegalLetterHub wordmark.
  * The mark itself lives in /public/brand/logo-512.png (favicon set is
  * generated from the same artwork in app/icon.png, app/apple-icon.png and
  * app/favicon.ico).
@@ -27,7 +27,7 @@ export function Logo({
   const mark = (
     <Image
       src="/brand/logo-512.png"
-      alt={showWordmark ? "" : "DemandLetterKit"}
+      alt={showWordmark ? "" : "LegalLetterHub"}
       width={size}
       height={size}
       priority={priority}
@@ -41,7 +41,7 @@ export function Logo({
       {mark}
       {showWordmark ? (
         <span className="text-[1.0625rem] leading-none font-semibold tracking-tight text-navy sm:text-lg">
-          Demand<span className="text-royal">LetterKit</span>
+          Legal<span className="text-royal">LetterHub</span>
         </span>
       ) : null}
     </span>
@@ -52,7 +52,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      aria-label="DemandLetterKit home"
+      aria-label="LegalLetterHub home"
       className="rounded-md transition-opacity hover:opacity-90"
     >
       {content}

@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
       updated="December 2, 2026"
     >
       <p>
-        DemandLetterKit handles information about disputes, which is often
+        LegalLetterHub handles information about disputes, which is often
         personal and sometimes sensitive. The default design is that your letter
         stays on your device.
       </p>

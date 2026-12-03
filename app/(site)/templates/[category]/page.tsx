@@ -113,7 +113,7 @@ function TemplateView({ category }: { category: Category }) {
               When this may not be the right document
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-amber-950/85">
-              A demand letter is not a court form, a statutory notice, or a
+              A legal letter is not a court form, a statutory notice, or a
               substitute for an attorney. If a statute or local rule requires a
               specific notice, deadline or form, use that instead — and consider
               speaking with a licensed attorney in your state.
@@ -130,7 +130,7 @@ function TemplateView({ category }: { category: Category }) {
               missing pieces and composes the letter around your own words.
             </p>
             <Button
-              href={`/demand-letter-generator?category=${category.slug}`}
+              href={`/legal-letter-generator?category=${category.slug}`}
               className="mt-4"
             >
               Open this template in the generator

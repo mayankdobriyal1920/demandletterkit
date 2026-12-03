@@ -21,7 +21,7 @@ export default function AccountPage() {
           appear here once account security and billing are verified.
         </p>
         <div className="mt-8 flex justify-center">
-          <Button href="/demand-letter-generator">Use the free generator</Button>
+          <Button href="/legal-letter-generator">Use the free generator</Button>
         </div>
       </div>
     </div>

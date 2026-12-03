@@ -1,6 +1,6 @@
-# DemandLetterKit — Production Readiness Task Tracker
+# LegalLetterHub — Production Readiness Task Tracker
 
-**Source of truth:** [`DemandLetterKit_Production_Ready_SaaS_v2.md`](../DemandLetterKit_Production_Ready_SaaS_v2.md)
+**Source of truth:** [`LegalLetterHub_Production_Ready_SaaS_v2.md`](../LegalLetterHub_Production_Ready_SaaS_v2.md)
 **Created:** 2 December 2026
 **Scope:** every task required to take this build from scaffold to a verified, monetised, legally-defensible production release.
 
@@ -114,7 +114,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ## Phase 2 — Generator and letter engine (G1)
 
 ### 2.1 State and persistence
-- [x] P0 Versioned local draft (`demandletterkit.draft`, v1)
+- [x] P0 Versioned local draft (`legalleterhub.draft`, v1)
 - [x] P0 Category selection persisted across reload
 - [x] P0 Extend draft schema to stages 2–5 with per-category facts — v2 in `lib/drafts.ts`; migration + corrupt + tamper tests in `lib/drafts.test.ts`
 - [x] P0 Autosave debounce (~500 ms) with visible save status — `AUTOSAVE_DELAY_MS = 500`, live region, failure state; `lib/use-draft.test.ts` covers debounce, flush and storage failure

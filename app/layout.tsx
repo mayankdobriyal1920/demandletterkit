@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — Guided demand letter generator`,
+    default: `${site.name} — Guided legal letter generator`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     type: "website",
     siteName: site.name,
     locale: site.locale,
-    title: `${site.name} — Guided demand letter generator`,
+    title: `${site.name} — Guided legal letter generator`,
     description: site.description,
   },
   formatDetection: { telephone: false, address: false, email: false },

@@ -71,4 +71,4 @@ export const triageQuestions: TriageQuestion[] = [
 ];
 
 export const locationWarning =
-  "Free and low-cost help may be available through your state's legal aid office or bar association. DemandLetterKit is not a law firm and cannot advise you on your situation.";
+  "Free and low-cost help may be available through your state's legal aid office or bar association. LegalLetterHub is not a law firm and cannot advise you on your situation.";

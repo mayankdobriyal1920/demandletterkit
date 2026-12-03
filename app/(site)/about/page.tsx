@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Why DemandLetterKit exists, what it does and does not do, and how its content is researched and reviewed.",
+    "Why LegalLetterHub exists, what it does and does not do, and how its content is researched and reviewed.",
   alternates: { canonical: "/about" },
 };
 
@@ -18,7 +18,7 @@ export default function AboutPage() {
       <PageHeader
         eyebrow="About"
         title="A better-organized letter, not a promise"
-        description="Most people who need a demand letter have never written one. They have a folder of receipts, screenshots and dates, and no idea which parts matter."
+        description="Most people who need a legal letter have never written one. They have a folder of receipts, screenshots and dates, and no idea which parts matter."
       >
         <Badge tone="mist">Independent · United States</Badge>
       </PageHeader>

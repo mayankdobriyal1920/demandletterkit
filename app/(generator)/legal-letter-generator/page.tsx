@@ -5,13 +5,13 @@ import { getCategory } from "@/lib/categories";
 import { noindexMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = noindexMetadata(
-  "Create a demand letter",
-  "Guided demand letter generator with a free PDF, TXT, copy and print export. General information, not legal advice.",
+  "Create a legal letter",
+  "Guided legal letter generator with a free PDF, TXT, copy and print export. General information, not legal advice.",
 );
 
 export default function GeneratorPage({
   searchParams,
-}: PageProps<"/demand-letter-generator">) {
+}: PageProps<"/legal-letter-generator">) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
       <Suspense fallback={<GeneratorFallback />}>
@@ -23,7 +23,7 @@ export default function GeneratorPage({
 
 async function StageEntry({
   searchParams,
-}: Pick<PageProps<"/demand-letter-generator">, "searchParams">) {
+}: Pick<PageProps<"/legal-letter-generator">, "searchParams">) {
   const params = await searchParams;
   const requested =
     typeof params.category === "string" ? params.category : undefined;

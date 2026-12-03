@@ -32,7 +32,7 @@ describe("deterministic composition", () => {
     const first = compose("security-deposit");
     const second = compose("security-deposit");
     expect(first.text).toBe(second.text);
-    expect(first.reference).toBe("DLK-D4F1C2AB");
+    expect(first.reference).toBe("LLH-D4F1C2AB");
   });
 
   it("records template and legal-source provenance", () => {

@@ -4,22 +4,22 @@
  */
 
 export const site = {
-  name: "DemandLetterKit",
-  legalName: "DemandLetterKit",
-  tagline: "Prepare a clearer, better-organized demand letter.",
+  name: "LegalLetterHub",
+  legalName: "LegalLetterHub",
+  tagline: "Prepare a clearer, better-organized legal letter.",
   promise:
-    "Prepare a clearer, better-organized demand letter — with practical guidance, editable documents, and state-aware information.",
+    "Prepare a clearer, better-organized legal letter — with practical guidance, editable documents, and state-aware information.",
   description:
-    "A guided demand letter generator with editable templates, a document readiness check, and links to official state resources. General information, not legal advice.",
+    "A guided legal letter generator with editable templates, a document readiness check, and links to official state resources. General information, not legal advice.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  supportEmail: "support@demandletterkit.com",
+  supportEmail: "support@legalletterhub.online",
   locale: "en-US",
 } as const;
 
 export const primaryNav = [
-  { href: "/demand-letter-generator", label: "Create a Letter" },
+  { href: "/legal-letter-generator", label: "Create a Letter" },
   { href: "/templates", label: "Templates" },
-  { href: "/demand-letters/by-state", label: "By State" },
+  { href: "/legal-letters/by-state", label: "By State" },
   { href: "/guides", label: "Guides" },
   { href: "/tools", label: "Tools" },
   { href: "/pricing", label: "Pricing" },
@@ -29,7 +29,7 @@ export const footerNav = [
   {
     heading: "Product",
     links: [
-      { href: "/demand-letter-generator", label: "Demand letter generator" },
+      { href: "/legal-letter-generator", label: "Legal letter generator" },
       { href: "/templates", label: "Templates" },
       { href: "/tools", label: "Tools" },
       { href: "/pricing", label: "Pricing" },
@@ -40,7 +40,7 @@ export const footerNav = [
     heading: "Learn",
     links: [
       { href: "/guides", label: "Guides" },
-      { href: "/demand-letters/by-state", label: "By state" },
+      { href: "/legal-letters/by-state", label: "By state" },
       { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
     ],
@@ -67,4 +67,4 @@ export const footerNav = [
 
 /** Shown on every page. Required by the product specification (§1, §40). */
 export const disclaimer =
-  "DemandLetterKit provides document-preparation assistance and general legal information. It is not a law firm, does not provide legal advice, and does not guarantee any outcome.";
+  "LegalLetterHub provides document-preparation assistance and general legal information. It is not a law firm, does not provide legal advice, and does not guarantee any outcome.";

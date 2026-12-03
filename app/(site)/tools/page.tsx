@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Free document tools",
   description:
-    "Small, focused tools for organizing amounts, dates, evidence and payment history before you send a demand letter.",
+    "Small, focused tools for organizing amounts, dates, evidence and payment history before you send a legal letter.",
   alternates: { canonical: "/tools" },
 };
 

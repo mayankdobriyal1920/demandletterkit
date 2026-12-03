@@ -20,7 +20,7 @@ export default function CheckoutCancelledPage() {
           free PDF export is always available.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Button href="/demand-letter-generator">Back to your letter</Button>
+          <Button href="/legal-letter-generator">Back to your letter</Button>
           <Button href="/pricing" variant="outline">
             Compare plans
           </Button>

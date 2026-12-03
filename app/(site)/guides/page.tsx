@@ -5,7 +5,7 @@ import { noindexMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = noindexMetadata(
   "Guides",
-  "Plain-English guides on demand letters, evidence and dispute resolution. Library in preparation.",
+  "Plain-English guides on legal letters, evidence and dispute resolution. Library in preparation.",
 );
 
 export default function GuidesPage() {

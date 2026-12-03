@@ -24,7 +24,7 @@ export function SiteFooter() {
           <div className="max-w-sm">
             <Link
               href="/"
-              aria-label="DemandLetterKit home"
+              aria-label="LegalLetterHub home"
               className="inline-flex items-center gap-2.5 rounded-lg"
             >
               <span className="rounded-xl bg-white/95 p-1.5 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.6)]">
@@ -37,7 +37,7 @@ export function SiteFooter() {
                 />
               </span>
               <span className="text-lg font-semibold tracking-tight">
-                Demand<span className="text-gold-light">LetterKit</span>
+                Legal<span className="text-gold-light">LetterHub</span>
               </span>
             </Link>
 

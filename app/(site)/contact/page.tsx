@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "How to reach DemandLetterKit for product, billing, privacy, accessibility or content-correction questions.",
+    "How to reach LegalLetterHub for product, billing, privacy, accessibility or content-correction questions.",
   alternates: { canonical: "/contact" },
 };
 

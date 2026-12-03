@@ -63,7 +63,7 @@ export function CategoryGrid({ className }: { className?: string }) {
           <li key={category.slug}>
             {available ? (
               <Link
-                href={`/demand-letter-generator?category=${category.slug}`}
+                href={`/legal-letter-generator?category=${category.slug}`}
                 className="glass group relative flex h-full flex-col overflow-hidden rounded-glass p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_32px_64px_-32px_rgba(1,40,96,0.6)]"
               >
                 <span

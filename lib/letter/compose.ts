@@ -548,7 +548,7 @@ export function composeLetter(input: ComposeInput): ComposedLetter {
   if (sender.entity.trim()) lines.push(sender.entity.trim());
   lines.push("");
   lines.push(
-    `Generated with DemandLetterKit on ${formatDate(today)}. General information only - not legal advice.`,
+    `Generated with LegalLetterHub on ${formatDate(today)}. General information only - not legal advice.`,
   );
 
   const text = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
@@ -558,7 +558,7 @@ export function composeLetter(input: ComposeInput): ComposedLetter {
     text: data.bodyOverride ?? text,
     missing,
     warnings,
-    reference: `DLK-${draftId.slice(0, 8).toUpperCase()}`,
+    reference: `LLH-${draftId.slice(0, 8).toUpperCase()}`,
     templateVersion: TEMPLATE_VERSION,
     legalSourceVersion: LEGAL_SOURCE_VERSION,
     responseDate,

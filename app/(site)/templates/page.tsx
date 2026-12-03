@@ -7,9 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { availableCategories, categories } from "@/lib/categories";
 
 export const metadata: Metadata = {
-  title: "Demand letter templates",
+  title: "Legal letter templates",
   description:
-    "Editable demand letter templates by category, with the required information checklist and jurisdiction notes.",
+    "Editable legal letter templates by category, with the required information checklist and jurisdiction notes.",
   alternates: { canonical: "/templates" },
 };
 
@@ -20,7 +20,7 @@ export default function TemplatesPage() {
     <>
       <PageHeader
         eyebrow="Templates"
-        title="Demand letter templates, written from scratch"
+        title="Legal letter templates, written from scratch"
         description={
           <>
             Every template states who it is for, when it may not fit, and what

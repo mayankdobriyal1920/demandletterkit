@@ -15,7 +15,7 @@ import {
  * deleted or exported by the user at any time.
  */
 
-export const DRAFT_KEY = "demandletterkit.draft";
+export const DRAFT_KEY = "legalleterhub.draft";
 export const DRAFT_VERSION = 2 as const;
 
 export type DraftStage = 1 | 2 | 3 | 4 | 5;

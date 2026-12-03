@@ -22,7 +22,7 @@ export default function NotFound() {
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Button href="/">Back to home</Button>
-          <Button href="/demand-letter-generator" variant="outline">
+          <Button href="/legal-letter-generator" variant="outline">
             Create a letter
           </Button>
         </div>

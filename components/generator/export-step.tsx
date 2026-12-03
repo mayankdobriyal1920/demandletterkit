@@ -111,7 +111,7 @@ export function ExportStep({
               Export
             </p>
             <h2 className="mt-1 text-xl font-semibold text-navy">
-              {category?.name ?? "Your demand letter"}
+              {category?.name ?? "Your legal letter"}
             </h2>
             <p className="mt-1 text-sm text-ink/65">
               Free copies are complete and unwatermarked. No account is needed.

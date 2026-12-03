@@ -8,7 +8,7 @@ export function GET() {
   return NextResponse.json(
     {
       status: "ok",
-      service: "demandletterkit-web",
+      service: "legalleterhub-web",
       time: new Date().toISOString(),
     },
     { headers: { "cache-control": "no-store" } },

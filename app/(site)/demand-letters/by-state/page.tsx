@@ -5,8 +5,8 @@ import { jurisdictions } from "@/lib/jurisdictions";
 import { noindexMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = noindexMetadata(
-  "Demand letters by state",
-  "State directory for demand letter guidance. Content is published only after official-source verification.",
+  "Legal letters by state",
+  "State directory for legal letter guidance. Content is published only after official-source verification.",
 );
 
 export default function ByStatePage() {
@@ -17,7 +17,7 @@ export default function ByStatePage() {
         title="State and local rules, published only when verified"
         description={
           <>
-            Demand letter deadlines, notice requirements and deposit rules come
+            Legal letter deadlines, notice requirements and deposit rules come
             from state law, and they change. We list every jurisdiction we
             track, and mark the ones where guidance is still being researched.
           </>

@@ -11,7 +11,7 @@ export function letterFilename(
   reference: string,
   format: ExportFormat,
 ): string {
-  const category = slugify(categorySlug) || "demand-letter";
+  const category = slugify(categorySlug) || "legal-letter";
   const safeReference = reference.replace(/[^A-Za-z0-9-]/g, "").slice(0, 24);
-  return `demand-letter-${category}${safeReference ? `-${safeReference}` : ""}.${format}`;
+  return `legal-letter-${category}${safeReference ? `-${safeReference}` : ""}.${format}`;
 }

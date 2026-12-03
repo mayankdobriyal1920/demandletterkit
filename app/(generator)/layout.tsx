@@ -31,7 +31,7 @@ export default function GeneratorLayout({ children }: LayoutProps<"/">) {
 
       <footer className="no-print border-t border-white/60 bg-white/40 px-4 py-4 backdrop-blur-md">
         <p className="mx-auto max-w-6xl text-xs leading-relaxed text-ink/55">
-          DemandLetterKit provides document-preparation assistance and general
+          LegalLetterHub provides document-preparation assistance and general
           legal information. It is not a law firm and does not provide legal
           advice.
         </p>

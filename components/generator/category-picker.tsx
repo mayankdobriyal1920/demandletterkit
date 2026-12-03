@@ -258,7 +258,7 @@ export function CategoryPicker({
         <div className="rounded-2xl border border-gold/25 bg-[linear-gradient(155deg,rgba(253,250,244,0.92),rgba(245,162,27,0.10))] p-5 backdrop-blur-md">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-navy">
             <AlertTriangle aria-hidden="true" className="size-4 text-gold-deep" />
-            A demand letter may not be the right step
+            A legal letter may not be the right step
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-ink/70">
             Stop and get advice if you are facing an eviction or court deadline,

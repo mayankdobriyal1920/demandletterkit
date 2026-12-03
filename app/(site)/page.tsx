@@ -16,7 +16,7 @@ import { availableCategories } from "@/lib/categories";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "DemandLetterKit — Prepare a clearer demand letter",
+  title: "LegalLetterHub — Prepare a clearer legal letter",
   description: site.description,
   alternates: { canonical: "/" },
 };
@@ -85,7 +85,7 @@ export default function HomePage() {
               <span className="bg-[linear-gradient(100deg,var(--color-royal)_0%,var(--color-blue)_55%,var(--color-blue-light)_100%)] bg-clip-text text-transparent">
                 better-organized
               </span>{" "}
-              demand letter.
+              legal letter.
             </h1>
 
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink/72">
@@ -95,8 +95,8 @@ export default function HomePage() {
             </p>
 
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Button href="/demand-letter-generator" size="lg">
-                Create a demand letter
+              <Button href="/legal-letter-generator" size="lg">
+                Create a legal letter
                 <ArrowRight
                   aria-hidden="true"
                   className="size-4 transition-transform group-hover/btn:translate-x-0.5"

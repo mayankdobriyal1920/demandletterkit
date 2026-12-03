@@ -5,19 +5,19 @@ import { buildLetterPdf, toWinAnsi, wrapPdfLines } from "@/lib/export/pdf";
 describe("export filenames", () => {
   it("uses only category and opaque reference", () => {
     expect(
-      letterFilename("security-deposit", "DLK-D4F1C2AB", "pdf"),
-    ).toBe("demand-letter-security-deposit-DLK-D4F1C2AB.pdf");
+      letterFilename("security-deposit", "LLH-D4F1C2AB", "pdf"),
+    ).toBe("legal-letter-security-deposit-LLH-D4F1C2AB.pdf");
   });
 
   it("strips unsafe reference characters", () => {
     expect(letterFilename("refund-demand", "../../etc/passwd", "txt")).toBe(
-      "demand-letter-refund-demand-etcpasswd.txt",
+      "legal-letter-refund-demand-etcpasswd.txt",
     );
   });
 
   it("falls back when the category is missing", () => {
-    expect(letterFilename("", "DLK-1", "txt")).toBe(
-      "demand-letter-demand-letter-DLK-1.txt",
+    expect(letterFilename("", "LLH-1", "txt")).toBe(
+      "legal-letter-legal-letter-LLH-1.txt",
     );
   });
 });
@@ -36,15 +36,15 @@ describe("PDF writer", () => {
 
   it("writes a valid-looking PDF with no personal metadata", () => {
     const pdf = buildLetterPdf("Dear Jordan,\n\nThis is a short letter.", {
-      reference: "DLK-D4F1C2AB",
+      reference: "LLH-D4F1C2AB",
       generatedOn: "2026-12-03",
     });
     const text = Buffer.from(pdf).toString("latin1");
 
     expect(text.startsWith("%PDF-1.4")).toBe(true);
     expect(text.trimEnd().endsWith("%%EOF")).toBe(true);
-    expect(text).toContain("/Title (Demand letter)");
-    expect(text).toContain("/Producer (DemandLetterKit)");
+    expect(text).toContain("/Title (Legal letter)");
+    expect(text).toContain("/Producer (LegalLetterHub)");
     expect(text).not.toContain("/Author");
     expect(text).not.toContain("/Subject");
     expect(text).toContain("Generated 2026-12-03.");
@@ -54,7 +54,7 @@ describe("PDF writer", () => {
 
   it("paginates long documents and numbers each page", () => {
     const body = Array.from({ length: 500 }, (_, index) => `Line ${index + 1}`).join("\n");
-    const pdf = buildLetterPdf(body, { reference: "DLK-1" });
+    const pdf = buildLetterPdf(body, { reference: "LLH-1" });
     const text = Buffer.from(pdf).toString("latin1");
 
     expect(text).toContain("/Count 12");

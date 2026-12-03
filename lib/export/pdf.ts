@@ -131,7 +131,7 @@ export function buildLetterPdf(text: string, options: PdfOptions): Uint8Array {
       : "";
     const footer = [
       `1 0 0 1 ${MARGIN_X} ${footerY} Tm (${escapePdf(
-        `DemandLetterKit | ${options.reference} | Page ${index + 1} of ${pageCount}`,
+        `LegalLetterHub | ${options.reference} | Page ${index + 1} of ${pageCount}`,
       )}) Tj`,
       `1 0 0 1 ${MARGIN_X} ${footerY - 12} Tm (${escapePdf(
         `${generatedOn}General information only - not legal advice.`,
@@ -146,7 +146,7 @@ export function buildLetterPdf(text: string, options: PdfOptions): Uint8Array {
 
   const infoId = firstPageId + pages.length * 2;
   objects.push(
-    `<< /Title (Demand letter) /Producer (DemandLetterKit) >>`,
+    `<< /Title (Legal letter) /Producer (LegalLetterHub) >>`,
   );
 
   let pdf = "%PDF-1.4\n";

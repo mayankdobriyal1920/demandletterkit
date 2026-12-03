@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Free demand letter creation and PDF export. Paid case kits add editable DOCX files, an evidence index and a timeline.",
+    "Free legal letter creation and PDF export. Paid case kits add editable DOCX files, an evidence index and a timeline.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -76,7 +76,7 @@ export default function PricingPage() {
         title="Free letter creation. Paid convenience."
         description={
           <>
-            The basic demand letter and its PDF export are free, without a
+            The basic legal letter and its PDF export are free, without a
             watermark. Paid options exist to save time on documents, evidence
             and follow-up — not to unlock information you need to understand
             your situation.

@@ -149,7 +149,7 @@ export function GeneratorFlow({ initialSlug }: { initialSlug?: string }) {
   const stageCopy = {
     1: {
       eyebrow: "Stage 1 of 5",
-      title: "Create a demand letter",
+      title: "Create a legal letter",
       description:
         "Five short stages. Everything is editable, and nothing is sent anywhere until you export it.",
     },

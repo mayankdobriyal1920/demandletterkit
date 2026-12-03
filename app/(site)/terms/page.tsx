@@ -13,7 +13,7 @@ export default function TermsPage() {
     >
       <h2>What this service is</h2>
       <p>
-        DemandLetterKit is a self-help document preparation and general
+        LegalLetterHub is a self-help document preparation and general
         information service. It is not a law firm, it does not practise law, and
         no attorney-client relationship is created by using it.
       </p>

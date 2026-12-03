@@ -40,7 +40,7 @@ Thank you for your prompt attention to this matter.
 Sincerely,
 Avery Chen
 
-Generated with DemandLetterKit on March 10, 2026. General information only - not legal advice."
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
 `;
 
 exports[`deterministic composition > matches the golden letter for security-deposit 1`] = `
@@ -83,7 +83,7 @@ Thank you for your prompt attention to this matter.
 Sincerely,
 Avery Chen
 
-Generated with DemandLetterKit on March 10, 2026. General information only - not legal advice."
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
 `;
 
 exports[`deterministic composition > matches the golden letter for unpaid-invoice 1`] = `
@@ -128,5 +128,5 @@ Thank you for your prompt attention to this matter.
 Sincerely,
 Avery Chen
 
-Generated with DemandLetterKit on March 10, 2026. General information only - not legal advice."
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
 `;

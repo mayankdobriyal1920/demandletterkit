@@ -1,11 +1,11 @@
-# DemandLetterKit
+# LegalLetterHub
 
-Guided demand-letter generator for US consumers and small businesses.
+Guided legal-letter generator for US consumers and small businesses.
 Document-preparation assistance and general legal information — **not a law firm,
 not legal advice, no promised outcomes**.
 
 The authoritative product specification lives at
-[`DemandLetterKit_Production_Ready_SaaS_v2.md`](./DemandLetterKit_Production_Ready_SaaS_v2.md).
+[`LegalLetterHub_Production_Ready_SaaS_v2.md`](./LegalLetterHub_Production_Ready_SaaS_v2.md).
 Read it before changing product behaviour; sections are referenced throughout the
 code comments (for example `spec §5`, `spec §40`).
 
@@ -89,12 +89,12 @@ app/
     templates/               listing + [category]
     pricing/ about/ contact/ tools/
     guides/                  library placeholder (noindex)
-    demand-letters/by-state/ jurisdiction directory (noindex)
+    legal-letters/by-state/ jurisdiction directory (noindex)
     privacy-policy/ terms/ legal-disclaimer/ cookie-policy/
     refund-policy/ editorial-policy/ legal-review-policy/ accessibility/
     account/ checkout/success/ checkout/cancelled/   (noindex)
   (generator)/               focused chrome, no site nav
-    demand-letter-generator/ five-stage flow (?category= pre-select)
+    legal-letter-generator/ five-stage flow (?category= pre-select)
   api/v1/health/             liveness probe
   api/v1/letters/preview/    deterministic preview composition (no logging)
 
@@ -146,7 +146,7 @@ source of truth for identity.
 | iOS home screen | `app/apple-icon.png` (180) |
 | Original artwork | `site-logo.png` (repository root, not served) |
 
-`components/brand/logo.tsx` renders the mark with the DemandLetterKit wordmark
+`components/brand/logo.tsx` renders the mark with the LegalLetterHub wordmark
 (`Demand` in navy, `LetterKit` in royal blue). Icons are generated from a tight
 crop of the artwork on a white rounded tile so the mark stays legible at 16 px.
 

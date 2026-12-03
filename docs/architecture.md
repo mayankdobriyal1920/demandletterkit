@@ -30,7 +30,7 @@ The root layout owns `<html>`, fonts, the skip link and metadata defaults.
 ## State
 
 Anonymous drafts are the only state today. `lib/drafts.ts` owns the shape and
-version (`demandletterkit.draft`, `version: 2`); `lib/use-draft.ts` exposes it to
+version (`legalleterhub.draft`, `version: 2`); `lib/use-draft.ts` exposes it to
 components through `useSyncExternalStore` so reads are hydration-safe and no
 effect calls `setState` during mount.
 
@@ -67,7 +67,7 @@ When accounts arrive, local drafts stay the default and cloud sync is opt-in.
 
 `lib/export/` is browser-only except for the pure PDF writer:
 
-- filenames use only the category and the opaque `DLK-XXXXXXXX` reference;
+- filenames use only the category and the opaque `LLH-XXXXXXXX` reference;
 - the PDF is US Letter with page numbers, a generated date, a
   general-information footer and no author/subject/keyword metadata;
 - PDF text is mapped to WinAnsi, so unsupported characters become `?`; TXT keeps
