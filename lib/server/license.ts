@@ -1,6 +1,12 @@
 // lib/server/license.ts — server-side license key hashing & Ed25519 token signing
 import crypto from "crypto";
 
+// @noble/ed25519 v2: sync ops (getPublicKey) need etc.sha512Sync configured.
+// Async ops (signAsync/verifyAsync) work out of the box via WebCrypto.
+import { sha512 } from "@noble/hashes/sha2.js";
+import * as ed from "@noble/ed25519";
+ed.etc.sha512Sync = (...m: Uint8Array[]) => sha512(ed.etc.concatBytes(...m));
+
 /** Generate a new license key: LLH-XXXX-XXXX-XXXX-XXXX */
 export function generateLicenseKey(): string {
   const bytes = crypto.randomBytes(20);
@@ -39,7 +45,7 @@ interface SignLicensePayload {
 }
 
 export async function signLicenseToken(payload: SignLicensePayload): Promise<string> {
-  const { signAsync } = await import("@noble/ed25519");
+  const { signAsync } = ed;
   const privB64 = process.env.ED25519_PRIVATE_KEY || "";
   const privBytes = Buffer.from(privB64, "base64");
   if (privBytes.length !== 32) throw new Error("ED25519_PRIVATE_KEY must be base64 of 32 raw bytes");
@@ -68,10 +74,9 @@ export async function signLicenseToken(payload: SignLicensePayload): Promise<str
 /** Derive public key from private seed at runtime (server only) */
 export async function getPublicKeyBase64(): Promise<string> {
   // Dynamic import to avoid bundling issues
-  const mod = await import("@noble/ed25519");
   const privB64 = process.env.ED25519_PRIVATE_KEY || "";
   const privBytes = Buffer.from(privB64, "base64");
-  const pub = mod.getPublicKey(privBytes);
+  const pub = ed.getPublicKey(privBytes);
   return Buffer.from(pub).toString("base64");
 }
 
@@ -109,7 +114,7 @@ export async function verifyLicenseToken(
   token: string
 ): Promise<{ valid: boolean; payload: import("@/lib/license").LicensePayload | null; reason?: string }> {
   try {
-    const { verifyAsync } = await import("@noble/ed25519");
+    const { verifyAsync } = ed;
     const parts = token.split(".");
     if (parts.length !== 3) return { valid: false, payload: null, reason: "malformed" };
     const [h, b, s] = parts;

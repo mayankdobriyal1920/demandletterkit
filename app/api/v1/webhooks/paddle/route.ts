@@ -8,7 +8,9 @@ import {
   extractEntitlementFromTransaction,
   priceIdToEntitlement,
 } from "@/lib/paddle";
-import { signLicenseToken } from "@/lib/server/license";
+import { signLicenseToken, generateLicenseKey, hashLicenseKey } from "@/lib/server/license";
+import { getPool } from "@/lib/server/db";
+import { sendEmail, licenseDeliveryEmail } from "@/lib/email";
 import { logger, logRequest, logError, logSecurityEvent } from "@/lib/logger";
 
 const noStore = { "cache-control": "no-store" } as const;
@@ -104,7 +106,44 @@ async function handleEvent(
 
       const { plan, interval, caseExpSeconds } = mapped;
 
-      // Build license payload
+      // Pooltechtools flow: generate key → store hash in Neon → email key
+      const licenseKey = generateLicenseKey();
+      const keyHash = hashLicenseKey(licenseKey);
+      const maxActivations = interval === "month" || interval === "year" ? 3 : 1;
+
+      const pool = getPool();
+      const client = await pool.connect();
+      try {
+        await client.query(
+          `INSERT INTO licenses
+             (license_key_hash, plan, status, max_activations,
+              paddle_transaction_id, paddle_customer_id, paddle_subscription_id, customer_email)
+           VALUES ($1, $2, 'active', $3, $4, $5, $6, $7)
+           ON CONFLICT (license_key_hash) DO UPDATE
+             SET status = 'active', updated_at = NOW()`,
+          [
+            keyHash,
+            plan,
+            maxActivations,
+            (data.id as string) ?? null,
+            (data.customer_id as string) ?? null,
+            subscriptionId,
+            customerEmail,
+          ]
+        );
+      } finally {
+        client.release();
+      }
+
+      // Email the license key to the buyer (best-effort — never fail the webhook)
+      if (customerEmail) {
+        const planName = plan === "case-kit" ? "Premium Case Kit" : plan === "case-plus" ? "Case Plus" : "Business Pro";
+        const mail = licenseDeliveryEmail(licenseKey, planName);
+        void sendEmail({ to: customerEmail, subject: mail.subject, html: mail.html, text: mail.text })
+          .catch((e) => logger.warn("License email failed", { requestId, eventId, error: String(e) }));
+      }
+
+      // Sign JWT for future client pickup
       const payload = {
         sub: customerEmail ?? `paddle_${subscriptionId ?? "unknown"}`,
         plan,
@@ -112,11 +151,8 @@ async function handleEvent(
         seats: interval === "month" || interval === "year" ? 1 : undefined,
         customData,
       };
-
-      // Sign JWT
       await signLicenseToken(payload);
 
-      // Cache in IndexedDB (via client sync later) — for now log
       const handleStart = Date.now();
       logRequest(requestId, "POST", "/api/v1/webhooks/paddle", 200, Date.now() - handleStart, {
         requestId,
@@ -125,6 +161,7 @@ async function handleEvent(
         interval,
         customerEmail: customerEmail ?? "unknown",
         subscriptionId: subscriptionId ?? "none",
+        licenseStored: true,
       });
 
       // In a full implementation, we'd push this to the client via SSE or

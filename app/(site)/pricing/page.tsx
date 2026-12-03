@@ -66,7 +66,7 @@ export default function PricingPage() {
         </div>
 
         {/* Comparison */}
-        <div className="glass-panel mt-12 overflow-x-auto rounded-glass p-2">
+        <div className="glass-panel relative mt-12 overflow-x-auto rounded-glass p-2">
           <table className="w-full min-w-[36rem] border-collapse text-sm">
             <caption className="sr-only">
               Feature comparison across plans

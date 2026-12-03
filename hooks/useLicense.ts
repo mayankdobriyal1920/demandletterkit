@@ -102,6 +102,44 @@ export async function activateLicense(
 }
 
 /**
+ * Activate a license KEY (LLH-XXXXX-...) via the server API.
+ * Pooltechtools flow: key → server validates against Neon → signed JWT back.
+ * The JWT is stored in IndexedDB on success.
+ */
+export async function activateLicenseKey(
+  licenseKey: string
+): Promise<{ success: boolean; plan?: string; reason?: string }> {
+  try {
+    const res = await fetch("/api/v1/license/activate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ licenseKey: licenseKey.trim().toUpperCase() }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.token) {
+      return { success: false, reason: data.error?.message ?? "Activation failed" };
+    }
+
+    // Verify + store the returned JWT
+    const { valid, payload, reason } = await verifyLicenseToken(data.token);
+    if (!valid || !payload) {
+      return { success: false, reason: reason ?? "Invalid token from server" };
+    }
+
+    await setLicenseCache({
+      token: data.token,
+      payload,
+      lastSeenAt: new Date().toISOString(),
+    });
+
+    return { success: true, plan: payload.plan };
+  } catch {
+    return { success: false, reason: "Network error — try again" };
+  }
+}
+
+/**
  * Deactivate the current license (clear from IndexedDB).
  */
 export async function deactivateLicense(): Promise<void> {

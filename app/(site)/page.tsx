@@ -125,7 +125,7 @@ export default function HomePage() {
           </div>
 
           {/* Document preview — sample facts are fictional. */}
-          <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+          <div className="relative mx-auto w-full max-w-md overflow-x-clip lg:max-w-none">
             <div
               aria-hidden="true"
               className="absolute -inset-6 rounded-[2.75rem] bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.9),transparent_60%)]"

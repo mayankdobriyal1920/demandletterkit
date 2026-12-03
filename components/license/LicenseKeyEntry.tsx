@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Key, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/generator/form-controls";
-import { activateLicense, deactivateLicense, useLicense } from "@/hooks/useLicense";
+import { activateLicenseKey, deactivateLicense, useLicense } from "@/hooks/useLicense";
 import { CheckoutButton } from "@/components/checkout/CheckoutButton";
 import { cn } from "@/lib/utils";
 import type { PlanTier } from "@/lib/license";
@@ -33,7 +33,8 @@ export function LicenseKeyEntry({ onSuccess, onDeactivate, compact = false, clas
     setSuccess(null);
     setActivating(true);
 
-    const { success, reason } = await activateLicense(key.trim().toUpperCase());
+    const result = await activateLicenseKey(key.trim().toUpperCase());
+    const { success, reason } = result;
     setActivating(false);
 
     if (success) {
