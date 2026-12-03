@@ -84,8 +84,9 @@ export async function createCheckoutSession(params: {
 
 /**
  * Verify a Paddle webhook signature.
- * Paddle uses HMAC-SHA256 with the webhook secret.
- * The signature is in the `paddle-signature` header.
+ * Paddle Billing format: "ts=<timestamp>;h1=<hmac>" (semicolon-separated).
+ * The HMAC-SHA256 is computed over `${timestamp}:${rawBody}` with the
+ * destination's signing secret as the key.
  */
 export function verifyWebhookSignature(
   rawBody: string,
@@ -94,28 +95,31 @@ export function verifyWebhookSignature(
   const secret = process.env.PADDLE_WEBHOOK_SECRET;
   if (!secret) throw new Error("PADDLE_WEBHOOK_SECRET not configured");
 
-  // Paddle signature format: "ts=<timestamp>,h=<hmac>"
-  const parts = signatureHeader.split(",").reduce((acc, part) => {
-    const [k, v] = part.split("=");
-    acc[k] = v;
-    return acc;
-  }, {} as Record<string, string>);
+  const trimmedSecret = secret.trim();
+  const parts = signatureHeader.split(";").map((p) => p.trim());
+  const tsPart = parts.find((p) => p.startsWith("ts="));
+  const h1Part = parts.find((p) => p.startsWith("h1="));
+  if (!tsPart || !h1Part) return false;
 
-  const timestamp = parts.ts;
-  const hmac = parts.h;
+  const ts = tsPart.slice(3);
+  const h1 = h1Part.slice(3);
 
-  if (!timestamp || !hmac) return false;
-
-  // Prevent replay attacks: reject signatures older than 5 minutes
+  // Optional replay protection: Paddle retries with fresh signatures,
+  // so a 5-minute window is safe for live traffic.
   const now = Math.floor(Date.now() / 1000);
-  if (now - parseInt(timestamp, 10) > 300) return false;
+  const tsNum = parseInt(ts, 10);
+  if (!Number.isFinite(tsNum) || now - tsNum > 300) return false;
 
-  const expectedHmac = crypto
-    .createHmac("sha256", secret)
-    .update(`${timestamp}.${rawBody}`)
+  const signedPayload = `${ts}:${rawBody}`;
+  const expected = crypto
+    .createHmac("sha256", trimmedSecret)
+    .update(signedPayload)
     .digest("hex");
 
-  return crypto.timingSafeEqual(Buffer.from(hmac), Buffer.from(expectedHmac));
+  const expectedBuf = Buffer.from(expected, "hex");
+  const h1Buf = Buffer.from(h1, "hex");
+  if (expectedBuf.length !== h1Buf.length) return false;
+  return crypto.timingSafeEqual(expectedBuf, h1Buf);
 }
 
 /**
