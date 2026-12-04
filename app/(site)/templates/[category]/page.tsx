@@ -9,7 +9,12 @@ import { Button } from "@/components/ui/button";
 import { AdSenseAd } from "@/components/ads/adsense-ad";
 import { availableCategories, getCategory } from "@/lib/categories";
 import type { Category } from "@/lib/categories";
+import { getGuide } from "@/lib/guides/data";
 import { getTemplateContent } from "@/lib/templates/content";
+import {
+  relatedGuidesForTemplate,
+  relatedTemplatesForTemplate,
+} from "@/lib/templates/related";
 import { TemplateActions } from "@/components/marketing/template-actions";
 
 type Props = PageProps<"/templates/[category]">;
@@ -198,6 +203,52 @@ function TemplateView({
               you can document. Delivery is not proof that a recipient accepted
               your letter.
             </p>
+          </div>
+
+          <div className="glass rounded-glass p-5">
+            <h2 className="text-sm font-semibold text-navy">Related</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/70">
+              Explore nearby guidance and templates — nothing here is legal
+              advice, and none of it predicts an outcome.
+            </p>
+            <ul className="mt-3 space-y-2">
+              {relatedGuidesForTemplate(category.slug).map((guideSlug) => {
+                const guide = getGuide(guideSlug);
+                if (!guide) return null;
+                return (
+                  <li key={guideSlug}>
+                    <Link
+                      href={`/guides/${guide.slug}`}
+                      className="text-sm font-semibold text-royal hover:underline"
+                    >
+                      {guide.title}
+                    </Link>
+                  </li>
+                );
+              })}
+              {relatedTemplatesForTemplate(category.slug).map(
+                (templateSlug) => {
+                  const relatedCategory = getCategory(templateSlug);
+                  if (!relatedCategory) return null;
+                  return (
+                    <li key={templateSlug}>
+                      <Link
+                        href={`/templates/${templateSlug}`}
+                        className="text-sm font-semibold text-royal hover:underline"
+                      >
+                        {relatedCategory.name}
+                      </Link>
+                    </li>
+                  );
+                },
+              )}
+              {(relatedGuidesForTemplate(category.slug).length === 0 &&
+                relatedTemplatesForTemplate(category.slug).length === 0) && (
+                <li className="text-xs text-ink/50">
+                  No related guides or templates yet.
+                </li>
+              )}
+            </ul>
           </div>
         </aside>
       </section>

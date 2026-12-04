@@ -194,7 +194,7 @@
 - [X]  P0 Last-reviewed date, author and reviewer fields
 - [X]  P0 Template version identifier stored with the document
 - [x]  P1 Copy / download / start-from-template actions — ✅ 4 Dec 2026: template pages render a Copy sample letter (clipboard), Download TXT and Start from template in generator (category deep-link) action row; covered by unit-ready client component and Playwright (`tests/e2e/template-actions.spec.ts`)
-- [ ]  P1 Related guides and related templates
+- [x]  P1 Related guides and related templates — ✅ 4 Dec 2026: `lib/templates/related.ts` derives related guides from the guides' own related links plus curated same-domain related templates; template pages render a Related section; unit tests in `lib/templates/related.test.ts` assert no self-links and valid guide slugs
 
 ### 3.3 Editorial library (§11)
 
