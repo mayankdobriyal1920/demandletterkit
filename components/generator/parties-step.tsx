@@ -129,9 +129,10 @@ export function PartiesStep({
       <p className="flex items-start gap-2 rounded-2xl border border-royal/15 bg-mist/35 px-4 py-3 text-xs leading-relaxed text-ink/65">
         <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-royal" />
         <span>
-          We check the format of ZIP codes and email addresses only. No address
-          lookup service is connected, so please re-read the address before you
-          send. Details stay in this browser and are not uploaded.
+          Only ZIP-code and email formats are checked; addresses are not
+          verified. No address lookup service is connected, so please re-read
+          the address before you send. Details stay in this browser and are not
+          uploaded.
         </span>
       </p>
 

@@ -121,7 +121,7 @@
 - [X]  P0 Sender: name, address, email, phone (optional fields clearly marked)
 - [X]  P0 Recipient: name, address
 - [X]  P0 Field-level "appears in the letter" indicator — `Field` marks "In the letter" or "Draft only"
-- [ ]  P0 Address validation with fallback when the provider is unavailable — only format checks ship; no provider is wired
+- [-]  P0 Address validation with fallback when the provider is unavailable — local format checks and a not-verified notice are tested; provider lookup is blocked until an approved first-party service exists
 - [ ]  P1 Optional business/entity name and multiple recipients — entity name exists; multiple recipients do not
 - [ ]  P1 Remember sender profile locally for repeat use
 
