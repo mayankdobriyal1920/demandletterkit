@@ -127,16 +127,23 @@ export function LicenseKeyEntry({ onSuccess, onDeactivate, compact = false, clas
   // Active: green Pro card — no activation form, no buy buttons
   if (isActive && compact) {
     return (
-      <div className={cn("flex items-center gap-3 rounded-xl border border-success/30 bg-success-soft px-4 py-3", className)}>
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-xl border border-success/30 bg-success-soft px-4 py-3 text-left",
+          className,
+        )}
+      >
         <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-success" />
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-success">
             Pro user
             <span className="rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success/90">
               {planLabel(plan)}
             </span>
           </p>
-          <p className="text-xs text-ink/55">Expires {formatExpiry(expiresAt) || "—"}</p>
+          <p className="text-xs text-ink/55">
+            Expires <span className="whitespace-nowrap">{formatExpiry(expiresAt) || "—"}</span>
+          </p>
         </div>
         <Button variant="ghost" size="sm" onClick={handleDeactivate}>
           Remove
@@ -147,35 +154,58 @@ export function LicenseKeyEntry({ onSuccess, onDeactivate, compact = false, clas
 
   if (isActive) {
     return (
-      <div className={cn("rounded-xl border border-success/30 bg-success-soft p-5", className)}>
-        <div className="flex items-start gap-3">
-          <div className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-success/25 bg-white/70 text-success">
-            <CheckCircle2 aria-hidden="true" className="size-6" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-success px-3 py-1 text-xs font-bold text-white">
-                <CheckCircle2 aria-hidden="true" className="size-3.5" />
-                Pro user
-              </span>
-              <span className="text-sm font-medium text-success/90">{planLabel(plan)}</span>
-            </p>
-            <h3 className="mt-2 text-lg font-semibold text-navy">License active</h3>
-            <p className="mt-1 text-sm text-ink/65">
-              Expires <span className="font-mono">{formatExpiry(expiresAt) || "—"}</span>
-            </p>
-            {reason && <p className="mt-1 text-xs text-gold-deep">{reason}</p>}
-            <p className="mt-3 text-xs text-ink/55">
-              Need to manage devices or recover a lost key?{" "}
-              <a href="/activate" className="font-semibold text-royal hover:underline">
-                Go to activation
-              </a>
+      <div
+        className={cn(
+          "rounded-xl border border-success/30 bg-success-soft p-5 text-left sm:p-6",
+          className,
+        )}
+      >
+        {/* Header row: icon · badge/plan · action */}
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-success/25 bg-white/80 text-success">
+            <CheckCircle2 aria-hidden="true" className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success px-2.5 py-1 text-xs font-bold text-white">
+              <CheckCircle2 aria-hidden="true" className="size-3.5" />
+              Pro user
+            </span>
+            <p className="mt-1 truncate text-sm font-medium text-success/90">
+              {planLabel(plan)}
             </p>
           </div>
-          <Button variant="ghost" size="sm" onClick={handleDeactivate}>
+          <Button variant="ghost" size="sm" onClick={handleDeactivate} className="shrink-0">
             Remove license
           </Button>
         </div>
+
+        {/* Detail grid */}
+        <dl className="mt-5 space-y-2.5 border-t border-success/20 pt-4 text-sm">
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="shrink-0 text-ink/55">Status</dt>
+            <dd className="text-right font-semibold text-success">License active</dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="shrink-0 text-ink/55">Expires</dt>
+            <dd className="text-right font-medium text-navy">
+              <span className="whitespace-nowrap">{formatExpiry(expiresAt) || "—"}</span>
+            </dd>
+          </div>
+          {reason && (
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="shrink-0 text-ink/55">Note</dt>
+              <dd className="text-right text-xs text-gold-deep">{reason}</dd>
+            </div>
+          )}
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="shrink-0 text-ink/55">Devices</dt>
+            <dd className="text-right">
+              <a href="/activate" className="font-semibold text-royal hover:underline">
+                Manage on the activation page →
+              </a>
+            </dd>
+          </div>
+        </dl>
       </div>
     );
   }
