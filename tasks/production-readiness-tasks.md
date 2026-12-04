@@ -260,7 +260,7 @@
 - [X]  P0 Paddle.js overlay with success/cancel handling — `lib/paddle/client.ts` using Paddle.js v2 `Checkout.open({ items: [{ priceId, quantity: 1 }] })`
 - [X]  P0 Webhook endpoint verifying signature on the **raw** body — `app/api/v1/webhooks/paddle/route.ts` uses `verifyWebhookSignature` with HMAC-SHA256 over `timestamp:body`
 - [X]  P0 Validate price ID, plan, status and amount paid — `priceIdForPlan()` maps price ID to plan
-- [ ]  P0 Idempotent processing keyed by provider event ID
+- [x]  P0 Idempotent processing keyed by provider event ID — ✅ 4 Dec 2026: Paddle events require `meta.event_id`; `processed_webhook_events` has a provider/event composite key, and its insert shares a transaction with license creation. Duplicate deliveries acknowledge without repeating license or email work; failures roll back for retry. Covered by parser, transaction-helper and route tests; apply migration `003_create_processed_webhook_events.sql` before deployment.
 - [X]  P0 Never unlock from a browser redirect
 - [ ]  P0 Entitlement writes transactional with payment events
 - [ ]  P0 Handle duplicate, delayed, retried and out-of-order events
