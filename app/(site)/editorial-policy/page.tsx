@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
 import { LegalDocument } from "@/components/legal/legal-document";
-import { noindexMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = noindexMetadata("Editorial policy");
+export const metadata: Metadata = {
+  title: "Editorial policy",
+  description:
+    "How LegalLetterHub guides, templates and state notes are written, checked and retired.",
+  alternates: { canonical: "/editorial-policy" },
+  openGraph: {
+    title: "Editorial policy — LegalLetterHub",
+    description:
+      "How LegalLetterHub guides, templates and state notes are written, checked and retired.",
+    type: "website",
+  },
+};
 
 export default function EditorialPolicyPage() {
   return (
     <LegalDocument
       title="Editorial policy"
       summary="How guides, templates and state notes are written, checked and retired."
-      updated="December 2, 2026"
-      draft={false}
+      updated="December 4, 2026"
     >
       <h2>One question per page</h2>
       <p>

@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import { LegalDocument } from "@/components/legal/legal-document";
-import { noindexMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = noindexMetadata("Terms of service");
+export const metadata: Metadata = {
+  title: "Terms of service",
+  description:
+    "The rules for using LegalLetterHub, what you are buying, and the limits of what we provide.",
+  alternates: { canonical: "/terms" },
+  openGraph: {
+    title: "Terms of service — LegalLetterHub",
+    description:
+      "The rules for using LegalLetterHub, what you are buying, and the limits of what we provide.",
+    type: "website",
+  },
+};
 
 export default function TermsPage() {
   return (
     <LegalDocument
       title="Terms of service"
       summary="The rules for using the product, what you are buying, and the limits of what we provide."
-      updated="December 2, 2026"
+      updated="December 4, 2026"
     >
       <h2>What this service is</h2>
       <p>

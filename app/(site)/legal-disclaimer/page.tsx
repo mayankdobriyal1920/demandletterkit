@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import { LegalDocument } from "@/components/legal/legal-document";
-import { noindexMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = noindexMetadata("Legal disclaimer");
+export const metadata: Metadata = {
+  title: "Legal disclaimer",
+  description:
+    "Read this before you rely on anything on this site. LegalLetterHub is not legal advice.",
+  alternates: { canonical: "/legal-disclaimer" },
+  openGraph: {
+    title: "Legal disclaimer — LegalLetterHub",
+    description:
+      "Read this before you rely on anything on this site. LegalLetterHub is not legal advice.",
+    type: "website",
+  },
+};
 
 export default function LegalDisclaimerPage() {
   return (
     <LegalDocument
       title="Legal disclaimer"
       summary="Read this before you rely on anything on this site."
-      updated="December 2, 2026"
+      updated="December 4, 2026"
     >
       <h2>General information only</h2>
       <p>

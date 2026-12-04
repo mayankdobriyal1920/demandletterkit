@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import { LegalDocument } from "@/components/legal/legal-document";
-import { noindexMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = noindexMetadata("Privacy policy");
+export const metadata: Metadata = {
+  title: "Privacy policy",
+  description:
+    "What LegalLetterHub collects, where it is stored, and what we will never do with your dispute information.",
+  alternates: { canonical: "/privacy-policy" },
+  openGraph: {
+    title: "Privacy policy — LegalLetterHub",
+    description:
+      "What LegalLetterHub collects, where it is stored, and what we will never do with your dispute information.",
+    type: "website",
+  },
+};
 
 export default function PrivacyPolicyPage() {
   return (
     <LegalDocument
       title="Privacy policy"
       summary="What we collect, where it is stored, and what we will never do with your dispute information."
-      updated="December 2, 2026"
+      updated="December 4, 2026"
     >
       <p>
         LegalLetterHub handles information about disputes, which is often

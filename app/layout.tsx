@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { CookieConsentBanner } from "@/components/legal/cookie-consent";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
@@ -111,6 +112,7 @@ gtag('js', new Date());`,
           Skip to main content
         </a>
         {children}
+        <CookieConsentBanner />
       </body>
     </html>
   );

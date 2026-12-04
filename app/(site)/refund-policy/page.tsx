@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import { LegalDocument } from "@/components/legal/legal-document";
-import { noindexMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = noindexMetadata("Refund policy");
+export const metadata: Metadata = {
+  title: "Refund policy",
+  description:
+    "What is refundable, what is not, and why mailing costs are treated separately.",
+  alternates: { canonical: "/refund-policy" },
+  openGraph: {
+    title: "Refund policy — LegalLetterHub",
+    description:
+      "What is refundable, what is not, and why mailing costs are treated separately.",
+    type: "website",
+  },
+};
 
 export default function RefundPolicyPage() {
   return (
     <LegalDocument
       title="Refund policy"
       summary="What is refundable, what is not, and why mailing costs are treated separately."
-      updated="December 2, 2026"
+      updated="December 4, 2026"
     >
       <h2>Digital case kits</h2>
       <p>

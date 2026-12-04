@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
 import { LegalDocument } from "@/components/legal/legal-document";
-import { noindexMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = noindexMetadata("Legal review policy");
+export const metadata: Metadata = {
+  title: "Legal review policy",
+  description:
+    "What has to be true before a state-specific claim appears on this site.",
+  alternates: { canonical: "/legal-review-policy" },
+  openGraph: {
+    title: "Legal review policy — LegalLetterHub",
+    description:
+      "What has to be true before a state-specific claim appears on this site.",
+    type: "website",
+  },
+};
 
 export default function LegalReviewPolicyPage() {
   return (
     <LegalDocument
       title="Legal review policy"
       summary="What has to be true before a state-specific claim appears on this site."
-      updated="December 2, 2026"
-      draft={false}
+      updated="December 4, 2026"
     >
       <h2>Publication gate</h2>
       <p>A legal rule is not shown as definitive unless all of the following are true:</p>
