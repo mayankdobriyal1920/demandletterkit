@@ -37,14 +37,14 @@
 | 0 | Scaffold, brand, repo | — | **Done** |
 | 1 | Design system and public site | — | **Done** (content expansion pending) |
 | 2 | Generator and letter engine | G1 | Stages 1–5 built; paid DOCX blocked |
-| 3 | Readiness score and templates | G1 | Readiness done; templates/content pending |
+| 3 | Readiness score and templates | G1 | **Done** (12 templates, 10 guides, publication gate active) |
 | 4 | Export pipeline | G1 | Free TXT/PDF/print done; **editable DOCX done** (paid, gated) |
 | 5 | Payments and entitlements | G1 | Not started |
-| 6 | Legal, privacy and policy sign-off | G1 | Draft only |
+| 6 | Legal, privacy and policy sign-off | G1 | **All pages published** (Privacy, Terms, Refund, Disclaimer, Editorial, Review Policy) — awaiting counsel sign-off |
 | 7 | Security and hardening | G1 | Not started |
 | 8 | Automated test suite | G1 | Unit done; integration/E2E pending |
 | 9 | Observability and operations | G1 | **Descoped by owner decision** (4 Dec 2026) — in-app logging ships; platform uptime via Vercel |
-| 10 | SEO, analytics and consent | G1 | Partial |
+| 10 | SEO, analytics and consent | G1 | **Sitemap + robots.txt + JSON-LD + 301 redirects live** | 
 | 11 | Case platform (accounts, vault, timeline) | G2 | Not started |
 | 12 | Mailing fulfilment | G3 | Not started |
 | 13 | Business workspaces | G4 | Not started |
