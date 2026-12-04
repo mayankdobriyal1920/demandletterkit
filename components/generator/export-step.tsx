@@ -30,6 +30,7 @@ import { copyText, downloadFile } from "@/lib/export/download";
 import type { Draft } from "@/lib/drafts";
 import { flushDraft } from "@/lib/use-draft";
 import { LicenseKeyEntry } from "@/components/license/LicenseKeyEntry";
+import { PrintPreviewStep } from "./print-preview-step";
 
 type Confirmation = {
   format: string;
@@ -53,6 +54,7 @@ export function ExportStep({
     "idle",
   );
   const [docxState, setDocxState] = useState<"idle" | "building" | "done" | "failed">("idle");
+  const [previewingPrint, setPreviewingPrint] = useState(false);
   const { isActive, plan } = useLicense();
   const licensed = isActive && plan !== "free";
 
@@ -177,56 +179,66 @@ export function ExportStep({
         </dl>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <ExportCard
-          icon={<Copy aria-hidden="true" className="size-5" />}
-          title="Copy text"
-          description="Paste into email or a word processor."
-          action={
-            <Button type="button" variant="outline" onClick={copy}>
-              <Copy aria-hidden="true" className="size-4" />
-              {copyState === "copied"
-                ? "Copied"
-                : copyState === "failed"
-                  ? "Copy failed"
-                  : "Copy letter"}
-            </Button>
-          }
+      {previewingPrint ? (
+        <PrintPreviewStep
+          categorySlug={categorySlug}
+          jurisdictionName={jurisdictionName}
+          letter={letter}
+          onPrint={print}
+          onClose={() => setPreviewingPrint(false)}
         />
-        <ExportCard
-          icon={<Printer aria-hidden="true" className="size-5" />}
-          title="Print"
-          description="Opens your browser print dialog. Choose Save as PDF for a PDF."
-          action={
-            <Button type="button" variant="outline" onClick={print}>
-              <Printer aria-hidden="true" className="size-4" />
-              Print letter
-            </Button>
-          }
-        />
-        <ExportCard
-          icon={<FileText aria-hidden="true" className="size-5" />}
-          title="Plain text (.txt)"
-          description="Keeps every word and works in any editor."
-          action={
-            <Button type="button" variant="outline" onClick={downloadTxt}>
-              <Download aria-hidden="true" className="size-4" />
-              Download TXT
-            </Button>
-          }
-        />
-        <ExportCard
-          icon={<FileText aria-hidden="true" className="size-5" />}
-          title="Basic PDF (.pdf)"
-          description="US Letter pages with page numbers and a general-information footer. Characters outside Latin-1 become ? — TXT keeps the original text."
-          action={
-            <Button type="button" variant="outline" onClick={downloadPdf}>
-              <Download aria-hidden="true" className="size-4" />
-              Download PDF
-            </Button>
-          }
-        />
-      </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <ExportCard
+            icon={<Copy aria-hidden="true" className="size-5" />}
+            title="Copy text"
+            description="Paste into email or a word processor."
+            action={
+              <Button type="button" variant="outline" onClick={copy}>
+                <Copy aria-hidden="true" className="size-4" />
+                {copyState === "copied"
+                  ? "Copied"
+                  : copyState === "failed"
+                    ? "Copy failed"
+                    : "Copy letter"}
+              </Button>
+            }
+          />
+          <ExportCard
+            icon={<Printer aria-hidden="true" className="size-5" />}
+            title="Print"
+            description="Preview how the letter will look on paper, then print."
+            action={
+              <Button type="button" variant="outline" onClick={() => setPreviewingPrint(true)}>
+                <Printer aria-hidden="true" className="size-4" />
+                Preview print
+              </Button>
+            }
+          />
+          <ExportCard
+            icon={<FileText aria-hidden="true" className="size-5" />}
+            title="Plain text (.txt)"
+            description="Keeps every word and works in any editor."
+            action={
+              <Button type="button" variant="outline" onClick={downloadTxt}>
+                <Download aria-hidden="true" className="size-4" />
+                Download TXT
+              </Button>
+            }
+          />
+          <ExportCard
+            icon={<FileText aria-hidden="true" className="size-5" />}
+            title="Basic PDF (.pdf)"
+            description="US Letter pages with page numbers and a general-information footer. Characters outside Latin-1 become ? — TXT keeps the original text."
+            action={
+              <Button type="button" variant="outline" onClick={downloadPdf}>
+                <Download aria-hidden="true" className="size-4" />
+                Download PDF
+              </Button>
+            }
+          />
+        </div>
+      )}
 
       {copyState === "failed" ? (
         <p role="status" className="rounded-xl border border-gold/30 bg-gold/10 px-4 py-3 text-sm text-ink/75">

@@ -149,7 +149,7 @@
 - [X]  P0 Tone selector: neutral / professional / firm (no threatening language) — composer test asserts tone changes add no threats
 - [X]  P0 Legal-information note with links to official sources — USA.gov state consumer offices + FTC
 - [X]  P0 Document Readiness Score with transparent factor breakdown — weights, overrides and N/A handling tested
-- [ ]  P1 Print-preview mode
+- [x]  P1 Print-preview mode — ✅ 4 Dec 2026: PrintPreviewStep renders paginated US Letter pages (margins, reference footer, page numbers) before printing; pure `paginateLetter` util unit-tested; Export Step "Print" now opens preview first with "Print now" / "Close preview"; Playwright coverage in tests/e2e/print-preview.spec.ts; typecheck, lint, build, 144 unit tests and e2e pass
 
 ### 2.6 Stage 5 — Export
 
