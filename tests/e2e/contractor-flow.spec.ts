@@ -1,22 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-test("contractor template page shows its checklist and construction warning", async ({
+test("contractor template card opens the category-specific form", async ({
   page,
 }) => {
   await page.goto("/templates");
-  await page
-    .getByRole("link", { name: /Contractor dispute/ })
-    .click();
+  await page.getByRole("link", { name: /Contractor dispute/ }).click();
 
-  await expect(page).toHaveURL(/\/templates\/contractor-dispute$/);
+  await expect(page).toHaveURL(
+    /\/legal-letter-generator\?category=contractor-dispute$/,
+  );
   await expect(
-    page.getByRole("heading", { name: "Contractor dispute letter" }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(/Construction and licensing requirements vary by state and project/),
-  ).toBeVisible();
-  await expect(
-    page.getByText(/Contract date, project scope, agreed price and any milestones/),
+    page.getByRole("button", { name: "Continue to parties" }),
   ).toBeVisible();
 });
 

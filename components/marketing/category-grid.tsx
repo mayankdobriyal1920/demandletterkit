@@ -8,13 +8,7 @@ import { cn } from "@/lib/utils";
  * Category chooser. Only categories with a completed flow link anywhere;
  * the rest are shown as explicitly unavailable, never as working features.
  */
-export function CategoryGrid({
-  className,
-  destination = "generator",
-}: {
-  className?: string;
-  destination?: "generator" | "template";
-}) {
+export function CategoryGrid({ className }: { className?: string }) {
   return (
     <ul className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", className)}>
       {categories.map((category) => {
@@ -69,11 +63,7 @@ export function CategoryGrid({
           <li key={category.slug}>
             {available ? (
               <Link
-                href={
-                  destination === "template"
-                    ? `/templates/${category.slug}`
-                    : `/legal-letter-generator?category=${category.slug}`
-                }
+                href={`/legal-letter-generator?category=${category.slug}`}
                 className="glass group relative flex h-full flex-col overflow-hidden rounded-glass p-5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_32px_64px_-32px_rgba(1,40,96,0.6)]"
               >
                 <span

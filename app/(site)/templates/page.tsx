@@ -38,7 +38,7 @@ export default function TemplatesPage() {
       </PageHeader>
 
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <CategoryGrid destination="template" />
+        <CategoryGrid />
 
         <AdSlot />
 
