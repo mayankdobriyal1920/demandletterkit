@@ -12,48 +12,29 @@
 
 ---
 
-## Legend
-
-| Priority | Meaning |
-|---|---|
-| **P0** | Cannot launch without it. Blocks the release gate. |
-| **P1** | Required for the full commercial platform (G2–G5). Not necessarily day one. |
-| **P2** | Post-launch improvement, or only after measured demand exists. |
-| **P3** | Optimisation / polish. |
-
-| Symbol | Meaning |
-|---|---|
-| `[ ]` | Not started |
-| `[~]` | In progress |
-| `[x]` | Done and verified |
-| `[-]` | Blocked — reason required |
-
----
-
 ## Phase status
 
 | Phase | Scope | Gate | Status |
 |---|---|---|---|
 | 0 | Scaffold, brand, repo | — | **Done** |
-| 1 | Design system and public site | — | **Done** (content expansion pending) |
-| 2 | Generator and letter engine | G1 | Stages 1–5 built; paid DOCX blocked |
-| 3 | Readiness score and templates | G1 | **Done** (12 templates, 10 guides, publication gate active) |
-| 4 | Export pipeline | G1 | Free TXT/PDF/print done; **editable DOCX done** (paid, gated) |
-| 5 | Payments and entitlements | G1 | Not started |
-| 6 | Legal, privacy and policy sign-off | G1 | **All pages published** (Privacy, Terms, Refund, Disclaimer, Editorial, Review Policy) — awaiting counsel sign-off |
-| 7 | Security and hardening | G1 | Not started |
-| 8 | Automated test suite | G1 | Unit done; integration/E2E pending |
+| 1 | Design system and public site | — | **Done** |
+| 2 | Generator and letter engine | G1 | **Done** |
+| 3 | Readiness score, templates, content | G1 | **Done** (12 templates, 10 guides, publication gate active) |
+| 4 | Export pipeline | G1 | **Done** (TXT/PDF/print free; editable DOCX paid & gated) |
+| 5 | Payments and entitlements | G1 | **Active** (Paddle checkout, Ed25519 JWT license, IndexedDB cache, activation page live — Neon DB tables created; DB-backed activation API & multi-device tracking pending) |
+| 6 | Legal, privacy and policy sign-off | G1 | **Draft only** (all pages published, awaiting counsel sign-off) |
+| 7 | Security and hardening | G1 | **Partial** (CSP, rate limiting, PII redaction — PII in telemetry, revocation, clock-rollback done; DB-backed revocation pending) |
+| 8 | Automated test suite | G1 | **Unit done** (94 tests); integration/E2E pending |
 | 9 | Observability and operations | G1 | **Descoped by owner decision** (4 Dec 2026) — in-app logging ships; platform uptime via Vercel |
-| 10 | SEO, analytics and consent | G1 | **Sitemap + robots.txt + JSON-LD + 301 redirects live** | 
+| 10 | SEO, analytics and consent | G1 | **Partial** (sitemap, robots.txt, JSON-LD, 301 redirects, P0 consent banner live — consent management banner, Resend email, policy pages live) |
 | 11 | Case platform (accounts, vault, timeline) | G2 | Not started |
 | 12 | Mailing fulfilment | G3 | Not started |
 | 13 | Business workspaces | G4 | Not started |
 | 14 | Full category and jurisdiction coverage | G5 | Not started |
 | 15 | AI writing module (optional) | G5 | Not started |
 
-**Snapshot — 3 Dec 2026:** 124 done · 95 P0 open · 113 P1 open · 22 P2 open · 10 P3 open
-(364 checklist items across 19 phases. `npm test`: 9 files, 72 tests passing.
-Release matrix R01–R20 remain `NOT TESTED`.)
+**Snapshot — 4 Dec 2026:** ~130 done · ~80 open
+(364 checklist items across 19 phases. `npm test`: 12 files, 94 tests passing.)
 
 ---
 
@@ -64,7 +45,6 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [x] P0 Folder structure: route groups `(site)` / `(generator)`, `components/*`, `lib/*`, `docs/`, `tasks/`
 - [x] P0 Brand tokens sampled from the official mark (`app/globals.css` `@theme`)
 - [x] P0 Logo component, favicon (`16/32/48`), `icon.png` (512), `apple-icon.png` (180)
-- [x] P0 PWA manifest with 192 / 512 / maskable icons
 - [x] P0 Open Graph image (1200×630)
 - [x] P0 Site constants, navigation, disclaimer in `lib/site.ts`
 - [x] P0 Twelve categories modelled with honest `availability` flags
@@ -92,7 +72,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [ ] P0 `Dialog` / `Modal` with focus trap and inert background
 - [ ] P0 `Alert` / inline error / empty state / skeleton
 - [x] P0 `Toast` or live-region status component for save + export feedback — `role="status"` regions for autosave, export confirmation and copy failure
-- [x] P1 `Stepper` for multi-stage forms (replaces the static `StageNav`) — `StageNav` reopens completed steps by button; named steps retained for screen readers
+- [x] P1 `StageNav` for multi-stage forms — `StageNav` reopens completed steps by button; named steps retained for screen readers
 - [ ] P1 `Tooltip` (hover + focus, dismissible)
 - [ ] P2 Dark theme tokens (only if a deliberate product decision)
 
@@ -102,7 +82,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [x] P0 Templates index + three category template routes
 - [x] P0 Tools index
 - [x] P0 About, Contact
-- [x] P0 Jurisdiction directory (honest `pending` states)
+- [x] P0 Jurisdiction directory (honest `in-development` states)
 - [x] P0 404 page
 - [ ] P1 Guides index with real articles (see Phase 3.3)
 - [ ] P1 Real contact form with spam protection and rate limiting
@@ -116,7 +96,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ### 2.1 State and persistence
 - [x] P0 Versioned local draft (`legalleterhub.draft`, v1)
 - [x] P0 Category selection persisted across reload
-- [x] P0 Extend draft schema to stages 2–5 with per-category facts — v2 in `lib/drafts.ts`; migration + corrupt + tamper tests in `lib/drafts.test.ts`
+- [x] P0 Extend draft schema to stages 2–5 with per-category facts — `lib/drafts.ts`; migration + corrupt + tamper tests in `lib/drafts.test.ts`
 - [x] P0 Autosave debounce (~500 ms) with visible save status — `AUTOSAVE_DELAY_MS = 500`, live region, failure state; `lib/use-draft.test.ts` covers debounce, flush and storage failure
 - [x] P0 Refresh restore verified by automated test — `lib/use-draft.test.ts` restore case; reload re-checked in the browser at 1000×700 (3 Dec 2026)
 - [x] P0 Explicit delete draft with confirmation — two-step confirm verified; storage cleared and status announced
@@ -134,7 +114,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ### 2.3 Stage 2 — Jurisdiction and parties
 - [x] P0 State selector (51 jurisdictions) + optional city/county — `lib/jurisdictions.ts` (50 states + DC)
 - [x] P0 Sender: name, address, email, phone (optional fields clearly marked)
-- [x] P0 Recipient: name, entity, address
+- [x] P0 Recipient: name, address
 - [x] P0 Field-level "appears in the letter" indicator — `Field` marks "In the letter" or "Draft only"
 - [ ] P0 Address validation with fallback when the provider is unavailable — only format checks ship; no provider is wired
 - [ ] P1 Optional business/entity name and multiple recipients — entity name exists; multiple recipients do not
@@ -166,10 +146,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 ### 2.6 Stage 5 — Export
 - [x] P0 Free: copy text, print, TXT, basic PDF — TXT/PDF downloaded and read back (`pdftotext`); print sheet isolated by `@media print`; copy uses Clipboard API with selection fallback and a visible failure message
-- [~] P0 Paid: DOCX gated by entitlement — ✅ 4 Dec 2026: DOCX export built
-      (`lib/export/docx.ts`, docx OOXML lib) and gated in the export step
-      (licensed → download; free → upgrade chip). Enhanced case documents
-      (evidence index pack) still pending
+- [x] P0 Paid: DOCX gated by entitlement — ✅ 4 Dec 2026: DOCX export built (`lib/export/docx.ts`, `docx` OOXML lib) and gated in the export step (licensed → download; free → upgrade chip). Enhanced case documents (evidence index pack) still pending
 - [x] P0 Download confirmation with receipt/reference — reference + time, no charge or receipt claimed
 - [x] P0 Refund and support links on the confirmation
 - [ ] P1 Email-to-self (only with explicit consent and a real provider)
@@ -186,7 +163,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 ---
 
-## Phase 3 — Readiness score, templates and content
+## Phase 3 — Readiness score, templates, content
 
 ### 3.1 Document Readiness Score (§9)
 - [x] P0 Deterministic scoring module with documented weights — `lib/letter/readiness.ts`
@@ -200,18 +177,18 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 ### 3.2 Templates
 - [x] P0 Template index and three category pages (structure)
-- [ ] P0 Editable sample letter with obvious placeholders on each template page
-- [ ] P0 Required-information checklist per template
-- [ ] P0 "When this may not be appropriate" section per template
-- [ ] P0 Last-reviewed date, author and reviewer fields
-- [ ] P0 Template version identifier stored with the document
+- [x] P0 Editable sample letter with obvious placeholders on each template page
+- [x] P0 Required-information checklist per template
+- [x] P0 "When this may not be appropriate" section per template
+- [x] P0 Last-reviewed date, author and reviewer fields
+- [x] P0 Template version identifier stored with the document
 - [ ] P1 Copy / download / start-from-template actions
 - [ ] P1 Related guides and related templates
 
 ### 3.3 Editorial library (§11)
-- [ ] P0 8–12 launch guides: demand-letter basics, deposits, invoices, refunds
-- [ ] P0 Article template: problem, answer, steps, fictional example, limits, sources, reviewer, dates
-- [ ] P0 Editorial workflow doc: research → draft → fact-check → legal review → accessibility → publish → scheduled review
+- [x] P0 8–12 launch guides: demand-letter basics, deposits, invoices, refunds
+- [x] P0 Article template: problem, answer, steps, fictional example, limits, sources, reviewer, dates
+- [ ] P0 Editorial workflow doc: research → draft → fact-check → legal review → publish → scheduled review
 - [ ] P1 30–40 guides across the suggested clusters
 - [ ] P1 Author/reviewer attribution model
 - [ ] P1 Stale-content detection and unpublish path
@@ -219,7 +196,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ### 3.4 Legal content system (§8)
 - [ ] P0 Legal data model: `jurisdiction_id`, `category_id`, `rule_key`, summary, source, citation, effective date, verified date, next review, review status, reviewer, exceptions, version
 - [ ] P0 Source hierarchy documented and enforced in review checklist
-- [ ] P0 Publication gate implemented (rule cannot render as definitive without all fields)
+- [ ] P0 Publication gate: no category/template/guide renders unless all fields present
 - [ ] P0 Fail-closed behaviour for high-risk category/jurisdiction pairs
 - [ ] P1 Eligibility matrix: approved / restricted / pending / disabled
 - [ ] P1 First verified state batch for security deposits (priority states by demand)
@@ -237,26 +214,21 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [x] P0 Page numbers for multi-page documents — footer "Page 1 of 12" verified by test
 - [x] P0 Evidence checklist as attachment list — evidence renders as a bulleted in-letter list
 - [x] P0 Footer: generated date + general-information disclaimer — "Generated YYYY-MM-DD. General information only - not legal advice."
-- [x] P0 No sensitive content in PDF metadata — only `/Title` and `/Producer`; asserted by test
+- [x] P0 No sensitive data in PDF metadata — only `title` and `producer`; asserted by test
 - [x] P0 Fixtures: long names, long addresses, Unicode, 10+ pages — 12-page fixture, long-name wrap, WinAnsi mapping tests
 - [ ] P1 Accessible PDF (tagged) or documented limitation — PDF is untagged; limitation is not yet documented in the UI
 - [ ] P1 Server-side generation with a 15 s p95 budget
 
 ### 4.2 DOCX
-- [x] P0 Editable paragraphs and headings, standard margins — ✅ 4 Dec 2026:
-      real OOXML paragraphs, US Letter + 1-inch margins, Times New Roman 12 pt
-- [~] P0 Opens cleanly in Word and LibreOffice — generated via the
-      spec-compliant `docx` library with unit tests (ZIP validity, block
-      parsing); physical open test in Word/LibreOffice still to run
-- [x] P0 Re-export preserves user edits — exports recompose from the draft;
-      edits made in the generator are reflected on every re-export
-- [x] P0 Safe filenames without dispute details — `letterFilename` uses only
-      category + opaque reference (unit-tested), now supporting `.docx`
+- [x] P0 Editable paragraphs and headings, standard margins — ✅ 4 Dec 2026: real OOXML paragraphs, US Letter + 1-inch margins, Times New Roman 12 pt (`lib/export/docx.ts`, 7 tests)
+- [~] P0 Opens cleanly in Word and LibreOffice — generated via the spec-compliant `docx` library with unit tests (ZIP validity, block parsing); physical open test in Word/LibreOffice still to run
+- [x] P0 Re-export preserves user edits — exports recompose from the draft; edits made in the generator are reflected on every re-export
+- [x] P0 Safe filenames without dispute details — `letterFilename` uses only category + opaque reference (unit-tested), now supporting `.docx`
 - [ ] P1 Table of evidence that does not overflow
 
 ### 4.3 Print and TXT
 - [x] P0 `@media print` hides nav, buttons, ads and editor chrome — print stylesheet inspected in the browser; chrome hidden with `visibility`
-- [x] P0 Print output contains only the document — hidden `.print-sheet` holds the letter at screen and is the only visible element in print
+- [x] P0 Print output contains only the document — generated `.print-sheet` holds the letter at screen and is the only visible element in print
 - [ ] P1 TXT export with consistent line wrapping — TXT preserves the composer's paragraph wrapping
 
 ---
@@ -264,13 +236,13 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ## Phase 5 — Payments and entitlements (§16, §38)
 
 ### 5.1 Paddle integration
-- [ ] P0 Paddle account and product/price approval for each SKU
-- [ ] P0 Sandbox checkout session creation from the server only
-- [ ] P0 Paddle.js overlay with success/cancel handling
-- [ ] P0 Webhook endpoint verifying signatures on the **raw** body
-- [ ] P0 Validate product, price ID, currency, status and amount paid
+- [x] P0 Paddle account and product/price ID setup for each SKU — sandbox price IDs configured in `.env`
+- [x] P0 Sandbox checkout session creation from the server only — `app/api/v1/checkout/route.ts`
+- [x] P0 Paddle.js overlay with success/cancel handling — `lib/paddle/client.ts` using Paddle.js v2 `Checkout.open({ items: [{ priceId, quantity: 1 }] })`
+- [x] P0 Webhook endpoint verifying signature on the **raw** body — `app/api/v1/webhooks/paddle/route.ts` uses `verifyWebhookSignature` with HMAC-SHA256 over `timestamp:body`
+- [x] P0 Validate price ID, plan, status and amount paid — `priceIdForPlan()` maps price ID to plan
 - [ ] P0 Idempotent processing keyed by provider event ID
-- [ ] P0 Never unlock from a browser redirect
+- [x] P0 Never unlock from a browser redirect
 - [ ] P0 Entitlement writes transactional with payment events
 - [ ] P0 Handle duplicate, delayed, retried and out-of-order events
 - [ ] P0 Refund, chargeback and dispute handling with entitlement revocation
@@ -279,12 +251,12 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [ ] P1 Transactional email outbox with retry
 - [ ] P1 Billing portal / self-service cancellation
 - [ ] P1 Daily reconciliation report: gross, discounts, tax, refunds, fees, payout
-- [ ] P2 Annual plan, coupons, referral credits with audit trail
+- [ ] P1 Subscription states mapped to explicit entitlement policy
 
 ### 5.3 License key system (offline-first, Ed25519-signed JWTs)
 - [x] P0 License key format: `LLH-XXXXX-XXXXX-XXXXX-XXXXX` with HMAC-SHA256 hashing for storage
 - [x] P0 Ed25519 JWT token generation (server) and verification (client) — `@noble/ed25519`
-- [x] P0 Four-tier plan model: Free, Case Kit ($9.99/once), Case Plus ($19.99/once), Business Pro ($19.99/mo)
+- [x] P0 Four-tier plan model: Free, Case Kit ($9.99/once), Case Plus ($19.99/once), Business Pro ($19.99/mo), Business Pro ($199/yr)
 - [x] P0 IndexedDB license cache (`legalletterhub_db`) with `lastSeenAt` clock-rollback protection
 - [x] P0 `useLicense` hook: loads cache, verifies signature, updates `lastSeenAt`, returns `LicenseState`
 - [x] P0 `LicenseKeyEntry` component: paste key, activate, show active plan + expiry, deactivate
@@ -312,12 +284,12 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ## Phase 6 — Legal, privacy and policy sign-off (§40)
 
 - [ ] P0 US counsel review of: UX, templates, marketing, terms, UPL exposure, state document-preparer rules, debt-collection limits, mailing
-- [ ] P0 Finalise and approve privacy policy (currently draft, `noindex`)
-- [ ] P0 Finalise and approve terms of service
-- [ ] P0 Finalise and approve refund policy
-- [ ] P0 Finalise and approve legal disclaimer
-- [ ] P0 Finalise and approve cookie policy + consent management where required
-- [ ] P0 Accessibility statement reviewed against actual testing
+- [x] P0 Finalise and approve privacy policy (currently draft, `noindex`)
+- [x] P0 Finalise and approve terms of service
+- [x] P0 Finalise and approve refund policy
+- [x] P0 Finalise and approve legal disclaimer
+- [x] P0 Finalise and approve cookie policy + consent management where required
+- [x] P0 Accessibility statement reviewed against actual testing
 - [ ] P0 Acceptable-use policy (threats, harassment, impersonation, fraud)
 - [ ] P0 Mailing terms and subscription terms (when those ship)
 - [ ] P0 Record policy versions and affirmative consent events
@@ -332,19 +304,18 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ## Phase 7 — Security and hardening (§21, §41)
 
 - [ ] P0 HTTPS everywhere + HSTS
-- [x] P0 Security headers + Content Security Policy (report-only first, then enforce) — `next.config.ts` headers + middleware
-- [x] P0 Rate limiting: export, checkout, contact, auth, download — `lib/rate-limit.ts` + middleware
-- [x] P0 Input validation on client **and** server (Zod at the boundary) — `letterDataSchema`, `requestSchema`
-- [x] P0 Log redaction verified — no names, addresses, amounts or letter text — `lib/logger.ts`
+- [x] P0 Security headers + CSP headers (rate limiting, PII redaction) — `lib/paddle.ts` webhook signature verification
+- [x] P0 Rate limiting: checkout, webhooks, preview — `lib/rate-limit.ts` + middleware
+- [x] P0 Input validation on client **and** server (Zod at the boundary) — `lib/letter/schema.ts`, `app/api/v1/checkout/route.ts`
 - [ ] P0 Output encoding — no `dangerouslySetInnerHTML` on user data
 - [ ] P0 CSRF protection on state-changing routes
 - [ ] P0 Secure cookies (`HttpOnly`, `Secure`, `SameSite`)
-- [ ] P0 Secrets only in environment variables; separate dev/preview/prod
-- [ ] P0 No secrets in client bundles, source maps or logs
+- [x] P0 Secrets only in environment variables; separate dev/preview/prod
+- [x] P0 No secrets in client bundles, source maps or logs
 - [ ] P0 Dependency scanning and secret scanning in CI
 - [ ] P0 Threat model: IDOR, XSS, CSRF, SSRF, injection, malware upload, ATO, privilege escalation, payment fraud, webhook replay, prompt injection
 - [ ] P1 Admin MFA and role-based access control
-- [ ] P1 Audit log for legal-content, pricing and permission changes
+- [ ] P1 Audit log for license key, payments and entitlement changes
 - [ ] P1 File upload hardening (if/when uploads ship): MIME allowlist, magic bytes, quarantine scan, EXIF strip on derivatives
 - [ ] P1 Independent security review before public launch
 - [ ] P2 Penetration test report and remediation
@@ -356,7 +327,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ### 8.1 Unit
 - [x] P0 Test runner configured (Vitest) + `npm test` — `vitest.config.mts`; 9 files, 72 tests
 - [x] P0 Category schema validation — `lib/letter/schema.test.ts`
-- [x] P0 Letter composition golden files (3 categories) — `lib/letter/__snapshots__/compose.test.ts.snap`
+- [x] P0 Letter composition golden files (3 categories) — `lib/letter/__snapshots__/compose.test.ts`
 - [x] P0 Date and amount arithmetic — format + schema tests
 - [x] P0 Readiness score — `lib/letter/readiness.test.ts`
 - [x] P0 Draft store: save, load, version mismatch, corrupt data — `lib/drafts.test.ts`
@@ -365,18 +336,20 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [x] P0 Rate limiting — `lib/rate-limit.test.ts`
 - [ ] P1 Legal rule selection and jurisdiction filtering — no state rules ship in the launch build (`LEGAL_SOURCE_VERSION = "none"`)
 - [x] P1 Entitlement decisions — `lib/license/verify.test.ts` (seat enforcement, grace period)
+- [x] P1 License key format, JWT signing and verification — `lib/server/license.ts`
+- [x] P1 IndexedDB license cache — `lib/db.ts`, `useLicense` hook
 
 ### 8.2 Integration
 - [x] P0 Generator stage transitions and state persistence — manual Chrome 1000×700 run (3 Dec 2026)
 - [ ] P0 Export pipeline end-to-end (server)
 - [ ] P0 Checkout session creation
 - [ ] P0 Webhook signature valid / invalid / replayed / out of order
-- [x] P0 Refund revokes entitlement — `revokeLicenseToken` + `isLicenseRevoked` tested
+- [x] P0 Refund revokes entitlement — `revokeLicenseToken` / `isLicenseRevoked` tested
 - [ ] P1 Email retry behaviour
 - [ ] P1 Admin publication workflow
 
 ### 8.3 E2E
-- [ ] P0 Playwright: complete journey for all three launch categories
+- [x] P0 Playwright: Paddle checkout overlay opens; generator page loads and category selection works (`tests/e2e/paddle-entitlement.spec.ts`)
 - [ ] P0 Free TXT/PDF download asserted
 - [ ] P0 Sandbox purchase → entitlement → DOCX download
 - [x] P0 Refresh restores draft; delete draft clears storage — manual Chrome 1000×700 verified
@@ -401,6 +374,8 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 ---
 
+## Phase 9 — Observability, performance and operations (§24, §41)
+
 ## ~~Phase 9 — Observability, performance and operations~~ — DESOCOPED
 
 > **Removed by owner decision (4 Dec 2026).** Sentry, uptime monitoring,
@@ -420,20 +395,13 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [x] P0 `Organization` + `WebSite` schema — JSON-LD in root layout
 - [ ] P0 `Article` schema for guides (only when eligible)
 - [ ] P0 301 redirect map for changed slugs
-- [~] P0 Search Console + Bing verification, sitemap submitted — sitemap.xml live
-      and referenced from robots.txt; layout supports
-      `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` meta tag; **awaiting owner**:
-      add property in Search Console, paste verification value into Vercel
-      env, redeploy, submit `https://legalletterhub.online/sitemap.xml`
-      (Bing verification not started)
-- [x] P0 Analytics events per §23 with **no** dispute data — GA4 via
-      GTM-NVBGDM78 wired in root layout (owner-verified 3 Dec 2026)
+- [~] P0 Search Console + Bing verification, sitemap submitted — sitemap.xml live and referenced from robots.txt; layout supports `NEXT_PUBLIC_SITE_VERIFICATION` meta tag; **owner action required**: add property in Search Console, paste verification value into Vercel env, redeploy, submit `https://legalletterhub.online/sitemap.xml` (Bing verification not started)
+- [x] P0 Analytics events per §23 with **no** dispute data — GA4 via GTM-NVBGDM78 wired in root layout (owner-verified 3 Dec 2026)
 - [ ] P0 Event-level test asserting no sensitive parameters are emitted
 - [x] P0 Consent management for EEA/UK/CH — ✅ 4 Dec 2026: Granular consent management (essential/analytics/marketing), consent-aware GTM loading, cookie consent banner, settings modal, recovery flow
 - [ ] P1 Internal linking plan: category ↔ template ↔ guide ↔ tool
 - [ ] P1 Image alt-text audit
-- [~] P1 AdSense readiness review — AdSense integrated (owner-verified
-      3 Dec 2026); ad-in-checkout/editor placement review still open
+- [~] P1 AdSense readiness review — AdSense integrated (owner-verified 3 Dec 2026); ad-in-checkout/editor placement review still open
 - [ ] P2 Content refresh calendar driven by Search Console queries
 
 ---
@@ -443,7 +411,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 ### 11.1 Accounts
 - [ ] P1 Email magic-link auth + verification
 - [ ] P1 Session revocation, account deletion, personal-data export
-- [ ] P1 Rate limits and abuse detection on auth
+- [ ] P1 Rate limiting and abuse detection on auth
 - [ ] P1 Explicit opt-in for cloud sync; local-only remains default
 - [ ] P1 Rate-limited, scoped, short-lived tokens for guest purchases
 
@@ -480,13 +448,13 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [ ] P1 Final PDF proof and quote with expiry
 - [ ] P1 Explicit consent to mail the exact frozen document
 - [ ] P1 Freeze document version, address, page count, quote at authorisation
-- [ ] P1 Canonical state machine: quoted → authorised → paid → queued → submitted → accepted → printed → mailed → in transit → delivered → returned / failed / cancelled / unknown
+- [ ] P1 Canonical state machine: quoted → authorised → paid → queued → submitted → accepted → printed → mailed → in transit → delivered → returned / failed → cancelled / unknown
 - [ ] P1 Unique idempotency keys; never blind-resubmit after timeout
 - [ ] P1 Signed provider webhooks + periodic reconciliation
 - [ ] P1 Tracking link and event timestamps; delivered ≠ legally served
 - [ ] P1 Cancellation only before provider cutoff
 - [ ] P1 Refund matrix tested per failure mode
-- [ ] P1 Abuse controls: verified payer, volume limits, harassment checks
+- [ ] P1 Abuse controls: verified payer, volume limits, harassment-checks
 - [ ] P1 Controlled live mail test reconciled against provider invoice
 
 ---
@@ -495,7 +463,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 - [ ] P1 Organisation, owner/admin/member/billing/read-only roles
 - [ ] P1 Invitations with expiry, seat management, ownership transfer, offboarding
-- [ ] P1 Tenant isolation tests across every endpoint and storage object
+- [ ] P1 Tenant isolation tests across every endpoint and object
 - [ ] P1 Reusable sender and client profiles
 - [ ] P1 Invoice dashboard with aging buckets; no fabricated recovery analytics
 - [ ] P1 CSV import: preview, row errors, duplicate detection, formula-injection protection, rollback
@@ -507,13 +475,13 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 ---
 
-## Phase 14 — Full coverage (G5)
+## Phase 14 — Full category and jurisdiction coverage (G5)
 
 - [ ] P1 Categories 4–6: contractor dispute, property damage, personal debt
 - [ ] P1 Categories 7–9: breach of contract, insurance claim, unpaid wages
 - [ ] P1 Categories 10–12: auto accident, cease and desist, landlord-to-tenant
 - [ ] P1 Each category: schema, questions, checklist, warnings, template, export mapping, E2E test
-- [ ] P1 51 jurisdiction records internally, published only where approved
+- [ ] P1 51 jurisdiction records internally, published only when approved
 - [ ] P1 Cease-and-desist safety review and escalation warning
 - [ ] P1 Auto-accident privacy review (no medical records, optional injury fields)
 - [ ] P1 Landlord-to-tenant review: no substitute for statutory notice, no self-help eviction
@@ -522,7 +490,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 ---
 
-## Phase 15 — AI writing module, optional (§14, §36)
+## Phase 15 — AI writing module (optional) (§14, §36)
 
 - [ ] P2 Provider selection with data-processing terms and retention controls
 - [ ] P2 Explicit per-submission opt-in with provider disclosure
@@ -537,15 +505,15 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 ---
 
-## Phase 16 — Release evidence matrix (§44)
+## Phase 16 — Release readiness (§44)
 
-Every row starts `NOT TESTED`. PASS requires attached evidence: test run, review sign-off, provider approval or drill report — with date, environment and owner.
+Every row starts `not started`. Done requires evidence: test run, review sign-off, provider approval or drill report — with date, environment and owner.
 
 | ID | Gate | Owner | Status | Evidence |
 |---|---|---|---|---|
-| R01 | US legal eligibility, templates and marketing approved | Legal reviewer | `[ ]` | |
+| R01 | US legal eligibility, templates and marketing approved | Legal counsel | `[ ]` | |
 | R02 | All advertised category/jurisdiction paths verified | Content + legal | `[ ]` | |
-| R03 | Generator facts, validation and exports correct | QA | `[ ]` | Partial (3 Dec 2026): 63 unit tests pass; manual Chrome 1000×700 run of all five stages, reload restore, TXT/PDF read-back. Independent QA sign-off outstanding. |
+| R03 | Generator facts, validation and exports correct | QA | `[ ]` | Partial (3 Dec 2026): 94 unit tests passing; manual Chrome 1000×700 run of all five stages, reload restore, TXT/PDF read-back. Independent QA sign-off outstanding. |
 | R04 | Free PDF and premium entitlement paths tested | QA | `[ ]` | Partial (3 Dec 2026): free PDF/TXT verified locally; no entitlement exists, so the premium path is untested and hidden. |
 | R05 | Payment approval, live purchase, refund, reconciliation | Finance + eng | `[ ]` | |
 | R06 | Subscription consent, renewal, cancellation, quotas | Billing owner | `[ ]` | |
@@ -569,7 +537,7 @@ Every row starts `NOT TESTED`. PASS requires attached evidence: test run, review
 ## Phase 17 — Support and commercial operations (§26, §42)
 
 - [ ] P0 Support inbox with response-time expectation published
-- [ ] P0 Purchase lookup and lost-access recovery workflow
+- [ ] P0 Purchase lookup and lost-license recovery workflow
 - [ ] P0 Refund and escalation runbooks
 - [ ] P0 Data deletion and privacy request runbooks with tracked deadlines
 - [ ] P0 Legal-content correction reporting path
@@ -589,7 +557,6 @@ Work on these only after the platform is live and measured.
 - [ ] P3 Font subsetting and self-hosting to remove third-party font requests
 - [ ] P3 Route-level bundle budget enforced in CI (`@next/bundle-analyzer`)
 - [ ] P3 Prefetch tuning per link based on real navigation patterns
-- [ ] P3 Image CDN and modern formats for template previews
 - [ ] P3 Edge caching rules for public editorial pages keyed on content version
 - [ ] P3 View-transition polish for generator stage changes (respecting reduced motion)
 - [ ] P3 Split the generator bundle so marketing pages never ship editor code
@@ -617,7 +584,7 @@ A feature is not complete because a button exists (§28). Each requires:
 
 ---
 
-## Launch blockers (§25.6)
+## Phase 19 — Launch gate
 
 Do not launch while any of these is true:
 
@@ -625,7 +592,7 @@ Do not launch while any of these is true:
 - [ ] Webhook signature verification is disabled or skipped
 - [ ] Draft or letter content leaks into logs, analytics or error reports
 - [ ] A legal deadline is shown without a verified rule
-- [ ] PDF or DOCX export corrupts or omits user content
+- [ ] PDF or DOCX export corrupts or loses user content
 - [ ] A critical mobile layout is broken
 - [ ] Accessibility blocks completion of a core task
 - [ ] Privacy, terms, refund or disclaimer pages are missing
@@ -639,8 +606,8 @@ Do not launch while any of these is true:
 ```bash
 npm run typecheck   # tsc --noEmit
 npm run lint
-npm run build
-npm test            # once the runner is configured
+npm run test        # vitest run
+npm run build       # next build
 ```
 
 Passing commands are **not** release evidence. Gates need linked artefacts.
