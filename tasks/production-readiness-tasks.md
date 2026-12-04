@@ -104,7 +104,7 @@
 - [X]  P0 Refresh restore verified by automated test — `lib/use-draft.test.ts` restore case; reload re-checked in the browser at 1000×700 (3 Dec 2026)
 - [X]  P0 Explicit delete draft with confirmation — two-step confirm verified; storage cleared and status announced
 - [X]  P0 Leave-page warning when unsaved changes cannot be preserved — `beforeunload` guard while a save is pending; autosave persists every other change
-- [ ]  P1 Draft export/backup as a JSON file, and import
+- [x]  P1 Draft export/backup as a JSON file, and import — local-only backup, validated import with a 5 MB cap and overwrite confirmation; warns that files contain sensitive details; unit and Playwright coverage
 - [ ]  P1 Multi-draft support with a draft list
 
 ### 2.2 Stage 1 — Choose dispute
