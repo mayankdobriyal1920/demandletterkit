@@ -417,7 +417,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [x] P0 `noindex` on drafts, generator, account, checkout, thin pages
 - [x] P0 Open Graph + Twitter metadata
 - [ ] P0 Breadcrumbs with `BreadcrumbList` structured data
-- [ ] P0 `Organization` + `WebSite` schema
+- [x] P0 `Organization` + `WebSite` schema — JSON-LD in root layout
 - [ ] P0 `Article` schema for guides (only when eligible)
 - [ ] P0 301 redirect map for changed slugs
 - [~] P0 Search Console + Bing verification, sitemap submitted — sitemap.xml live
@@ -429,7 +429,7 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [x] P0 Analytics events per §23 with **no** dispute data — GA4 via
       GTM-NVBGDM78 wired in root layout (owner-verified 3 Dec 2026)
 - [ ] P0 Event-level test asserting no sensitive parameters are emitted
-- [ ] P0 Consent management for EEA/UK/CH where required
+- [x] P0 Consent management for EEA/UK/CH — ✅ 4 Dec 2026: Granular consent management (essential/analytics/marketing), consent-aware GTM loading, cookie consent banner, settings modal, recovery flow
 - [ ] P1 Internal linking plan: category ↔ template ↔ guide ↔ tool
 - [ ] P1 Image alt-text audit
 - [~] P1 AdSense readiness review — AdSense integrated (owner-verified
