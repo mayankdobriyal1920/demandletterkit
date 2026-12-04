@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { GeneratorFlow } from "@/components/generator/generator-flow";
+import { FAQSchema } from "@/components/legal/faq-schema";
 import { getCategory } from "@/lib/categories";
 import { noindexMetadata } from "@/lib/metadata";
 
@@ -17,6 +18,7 @@ export default function GeneratorPage({
       <Suspense fallback={<GeneratorFallback />}>
         <StageEntry searchParams={searchParams} />
       </Suspense>
+      <FAQSchema />
     </div>
   );
 }
