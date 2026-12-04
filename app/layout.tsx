@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { CookieConsentBanner } from "@/components/legal/cookie-consent";
+import { ConsentManager } from "@/components/legal/consent-manager";
+import { GtagLoader } from "@/components/legal/gtag-loader";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
@@ -90,20 +91,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
 
-        {/* Google tag (GTM-NVBGDM78) — beforeInteractive injects the loader
-            into the server-rendered <head>; the inline dataLayer bootstrap is
-            rendered verbatim so crawlers see the full Google tag snippet. */}
-        <Script
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-NVBGDM78"
-          strategy="beforeInteractive"
-        />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`,
-          }}
-        />
+        <ConsentManager />
+        <GtagLoader />
 
         <a
           href="#main"
@@ -112,7 +101,6 @@ gtag('js', new Date());`,
           Skip to main content
         </a>
         {children}
-        <CookieConsentBanner />
       </body>
     </html>
   );
