@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# neon CLI link (local machine only)
+.neon
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
