@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { ConsentManager } from "@/components/legal/consent-manager";
 import { GtagLoader } from "@/components/legal/gtag-loader";
+import { BreadcrumbListJsonLd } from "@/components/layout/breadcrumb-list";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { site } from "@/lib/site";
@@ -93,6 +94,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <ConsentManager />
         <GtagLoader />
+        <BreadcrumbListJsonLd />
 
         <a
           href="#main"
