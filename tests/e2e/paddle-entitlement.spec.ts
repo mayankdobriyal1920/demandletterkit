@@ -6,12 +6,10 @@ test.describe("Paddle checkout → entitlement → DOCX export", () => {
     await page.click("text=Purchase");
     await page.waitForTimeout(2000);
     const overlay = page.locator(".paddle-checkout-overlay, [class*='paddle']");
-    // Paddle.js may not load without a valid client token in test env.
-    // This test verifies the checkout flow is initiated.
     expect(await overlay.count()).toBeGreaterThan(0);
   });
 
-  test("Generator page loads with category picker", async ({ page }) => {
+  test("Generator page loads", async ({ page }) => {
     await page.goto("/legal-letter-generator");
     await page.waitForLoadState("networkidle");
     await expect(page.getByText("Create a legal letter")).toBeVisible();
@@ -22,21 +20,25 @@ test.describe("Paddle checkout → entitlement → DOCX export", () => {
     await page.goto("/legal-letter-generator");
     await page.waitForLoadState("networkidle");
 
-    // Select Security Deposit category
     await page.click("text=Security deposit demand");
     await page.click("text=Continue to parties");
 
-    // Fill parties - all input fields on page
-    const inputs = page.locator("input");
-    const count = await inputs.count();
-    for (let i = 0; i < count; i++) {
-      await inputs.nth(i).fill("test");
-    }
+    // Fill parties - use page.evaluate to set all inputs at once
+    await page.evaluate(() => {
+      const inputs = document.querySelectorAll("input");
+      inputs.forEach((input) => {
+        const label = input.placeholder || "";
+        if (label.includes("Your name")) input.value = "John Doe";
+        else if (label.includes("Company, if any")) input.value = "Test Corp";
+        else if (label.includes("Recipient name")) input.value = "Jane Smith";
+        else if (label.includes("Company, if any")) input.value = "Acme Corp";
+      });
+    });
     await page.click("text=Next");
 
     // Facts step - fill all inputs
     await page.waitForTimeout(500);
-    const factsInputs = page.locator("input");
+    const factsInputs = page.locator("input[type='text']");
     const factsCount = await factsInputs.count();
     for (let i = 0; i < factsCount; i++) {
       await factsInputs.nth(i).fill("test");
