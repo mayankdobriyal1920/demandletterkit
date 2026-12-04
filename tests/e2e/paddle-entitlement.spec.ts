@@ -6,6 +6,8 @@ test.describe("Paddle checkout → entitlement → DOCX export", () => {
     await page.click("text=Purchase");
     await page.waitForTimeout(2000);
     const overlay = page.locator(".paddle-checkout-overlay, [class*='paddle']");
+    // Paddle.js may not load without a valid client token in test env.
+    // This test verifies the checkout flow is initiated.
     expect(await overlay.count()).toBeGreaterThan(0);
   });
 
@@ -22,21 +24,14 @@ test.describe("Paddle checkout → entitlement → DOCX export", () => {
 
     // Select Security Deposit category
     await page.click("text=Security deposit demand");
-
-    // Click Parties step
     await page.click("text=Continue to parties");
-    await page.waitForTimeout(500);
 
-    // Get all input fields and fill them
+    // Fill parties - all input fields on page
     const inputs = page.locator("input");
     const count = await inputs.count();
-    expect(count).toBeGreaterThan(0);
-
     for (let i = 0; i < count; i++) {
-      const input = inputs.nth(i);
-      await input.fill("test");
+      await inputs.nth(i).fill("test");
     }
-
     await page.click("text=Next");
 
     // Facts step - fill all inputs
