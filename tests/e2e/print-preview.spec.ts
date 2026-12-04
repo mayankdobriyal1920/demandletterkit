@@ -32,6 +32,9 @@ test("print preview renders paginated pages and prints on request", async ({
   await page.locator('[id="field-outcome"]').selectOption("full-return");
   await page.getByRole("button", { name: "Review the letter" }).click();
   await page.getByRole("button", { name: "Continue to export" }).click();
+  await expect(
+    page.getByText(/This PDF is not tagged for screen readers/),
+  ).toBeVisible();
 
   // Open print preview.
   await page.getByRole("button", { name: "Preview print" }).click();

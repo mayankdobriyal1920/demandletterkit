@@ -10,7 +10,7 @@ export default function AccessibilityPage() {
     <LegalDocument
       title="Accessibility"
       summary="Our target, what we have tested, and how to ask for help."
-      updated="December 2, 2026"
+      updated="December 4, 2026"
       draft={false}
     >
       <h2>Target</h2>
@@ -24,8 +24,9 @@ export default function AccessibilityPage() {
       <h2>Known limitations</h2>
       <ul>
         <li>
-          Generated PDF accessibility depends on the rendering library; we
-          provide TXT and DOCX alternatives and say so on the export screen.
+          The basic PDF is not tagged for screen readers. The export screen
+          notes this limitation and provides a plain-text download as an
+          alternative.
         </li>
         <li>
           Automated checks cannot confirm everything. Keyboard and screen-reader

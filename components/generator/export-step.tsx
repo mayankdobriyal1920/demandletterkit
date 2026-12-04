@@ -23,10 +23,11 @@ import { getCategory } from "@/lib/categories";
 import { composeLetter } from "@/lib/letter/compose";
 import type { LaunchCategorySlug } from "@/lib/letter/types";
 import { scoreReadiness } from "@/lib/letter/readiness";
-import { letterFilename } from "@/lib/export/filename";
-import { buildLetterPdf } from "@/lib/export/pdf";
 import { buildLetterDocx } from "@/lib/export/docx";
 import { copyText, downloadFile } from "@/lib/export/download";
+import { letterFilename } from "@/lib/export/filename";
+import { buildLetterPdf } from "@/lib/export/pdf";
+import { buildLetterTxt } from "@/lib/export/txt";
 import type { Draft } from "@/lib/drafts";
 import { flushDraft } from "@/lib/use-draft";
 import { LicenseKeyEntry } from "@/components/license/LicenseKeyEntry";
@@ -85,10 +86,11 @@ export function ExportStep({
   }
 
   function downloadTxt() {
+    const txt = buildLetterTxt(letter.text);
     downloadFile(
       letterFilename(categorySlug, letter.reference, "txt"),
       "text/plain;charset=utf-8",
-      [letter.text],
+      [txt],
     );
     confirm("TXT");
   }
@@ -268,7 +270,7 @@ export function ExportStep({
           <ExportCard
             icon={<FileText aria-hidden="true" className="size-5" />}
             title="Basic PDF (.pdf)"
-            description="US Letter pages with page numbers and a general-information footer. Characters outside Latin-1 become ? — TXT keeps the original text."
+            description="US Letter pages with page numbers and a general-information footer. Characters outside Latin-1 become ? — TXT keeps the original text. This PDF is not tagged for screen readers; download TXT for a text alternative."
             action={
               <Button type="button" variant="outline" onClick={downloadPdf}>
                 <Download aria-hidden="true" className="size-4" />

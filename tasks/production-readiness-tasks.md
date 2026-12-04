@@ -230,7 +230,7 @@
 - [X]  P0 Footer: generated date + general-information disclaimer — `Generated YYYY-MM-DD. General information only - not legal advice.`
 - [X]  P0 No sensitive data in PDF metadata — only `title` and `producer`; asserted by test
 - [X]  P0 Fixtures: long names, long addresses, Unicode, 10+ pages — 12-page fixture, long-name wrap, WinAnsi mapping tests
-- [ ]  P1 Accessible PDF (tagged) or documented limitation — PDF is untagged; limitation is not yet documented in the UI
+- [x]  P1 Accessible PDF (tagged) or documented limitation — ✅ 4 Dec 2026: export card discloses the PDF is untagged and points to TXT as an alternative; accessibility page updated; Playwright asserts the notice on Stage 5
 - [ ]  P1 Server-side generation with a 15 s p95 budget
 
 ### 4.2 DOCX
@@ -247,7 +247,7 @@
 
 - [X]  P0 `@media print` hides nav, buttons, ads and editor chrome — print stylesheet inspected in the browser; chrome hidden with `visibility`
 - [X]  P0 Print output contains only the document — generated `.print-sheet` holds the letter at screen and is the only visible element in print
-- [ ]  P1 TXT export with consistent line wrapping — TXT preserves the composer's paragraph wrapping
+- [x]  P1 TXT export with consistent line wrapping — ✅ 4 Dec 2026: `lib/export/txt.ts` with `wrapTxtLines` (word-boundary wrapping to a consistent 80-char width, blank-line paragraph breaks preserved, overlong words forcibly broken) and `buildLetterTxt`; `downloadTxt` in export-step now wraps before downloading; unit tests in `lib/export/txt.test.ts`
 
 ---
 
