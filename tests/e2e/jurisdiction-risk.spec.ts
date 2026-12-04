@@ -33,7 +33,7 @@ test("high-risk category blocks continuation without a verified jurisdiction", a
   // Should remain on the parties step with a jurisdiction error.
   await expect(page.getByRole("heading", { name: "Where did this happen?" })).toBeVisible();
   await expect(
-    page.getByText(/has not been verified for this jurisdiction/i),
+    page.getByText(/is not verified for this jurisdiction/i),
   ).toBeVisible();
 });
 

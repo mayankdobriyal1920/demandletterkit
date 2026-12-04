@@ -6,7 +6,7 @@ test("guides index links to complete editorial articles", async ({ page }) => {
   const guideCards = page.locator('a[href^="/guides/"]');
   const guideCount = await guideCards.count();
   expect(guideCount).toBeGreaterThanOrEqual(8);
-  expect(guideCount).toBeLessThanOrEqual(12);
+  expect(guideCount).toBeGreaterThanOrEqual(12);
 
   await guideCards.first().click();
   await expect(page.getByRole("heading", { name: "Short answer" })).toBeVisible();

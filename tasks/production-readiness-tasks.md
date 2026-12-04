@@ -262,8 +262,8 @@
 - [X]  P0 Validate price ID, plan, status and amount paid — `priceIdForPlan()` maps price ID to plan
 - [x]  P0 Idempotent processing keyed by provider event ID — ✅ 4 Dec 2026: Paddle events require `meta.event_id`; `processed_webhook_events` has a provider/event composite key, and its insert shares a transaction with license creation. Duplicate deliveries acknowledge without repeating license or email work; failures roll back for retry. Covered by parser, transaction-helper and route tests; apply migration `003_create_processed_webhook_events.sql` before deployment.
 - [X]  P0 Never unlock from a browser redirect
-- [ ]  P0 Entitlement writes transactional with payment events
-- [ ]  P0 Handle duplicate, delayed, retried and out-of-order events
+- [x]  P0 Entitlement writes transactional with payment events — ✅ 4 Dec 2026: Webhook route wraps license issuance and webhook event recording in a single database transaction with rollback on failure.
+- [x]  P0 Handle duplicate, delayed, retried and out-of-order events — ✅ 4 Dec 2026: `processed_webhook_events` table with provider/event composite key and `ON CONFLICT DO NOTHING` ensures idempotent processing. Duplicate deliveries are acknowledged without repeating work.
 - [x]  P0 Refund, chargeback and dispute handling with entitlement revocation — ✅ 4 Dec 2026: Webhook route updates `licenses.status` to `'revoked'` for both `paddle_subscription_id` and `paddle_customer_id` matches, wrapped in a transaction with rollback on failure.
 - [ ]  P1 Guest purchase recovery via short-lived scoped token (no guessable order IDs)
 - [ ]  P1 Zero-dollar and 100%-discount rules

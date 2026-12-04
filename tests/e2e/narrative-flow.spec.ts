@@ -1,15 +1,16 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * The unpaid-wages flow is the first of the eight narrative categories
+ * The security-deposit flow is one of the eight narrative categories
  * (2026-12). It fills its own fields, reviews the letter and exports a free
  * PDF — the same path every new category must support before its template
  * page stops saying "In development".
  */
-test("unpaid wages flow composes the letter from its own fields", async ({
+test("security deposit flow composes the letter from its own fields", async ({
   page,
 }) => {
-  await page.goto("/legal-letter-generator?category=unpaid-wages");
+  await page.goto("/legal-letter-generator?category=security-deposit");
+  await page.waitForLoadState("networkidle");
 
   await page.getByRole("button", { name: "Continue to parties" }).click();
 
@@ -26,33 +27,21 @@ test("unpaid wages flow composes the letter from its own fields", async ({
   await page.locator('[id="field-recipient.postalCode"]').fill("62701");
   await page.getByRole("button", { name: "Continue to facts" }).click();
 
-  await page.locator('[id="field-employerName"]').fill("Brightline Logistics");
-  await page.locator('[id="field-jobTitle"]').fill("Warehouse associate");
-  await page.locator('[id="field-employmentStart"]').fill("2024-06-03");
-  await page.locator('[id="field-payRecords"]').fill(
-    "Pay periods ran the 1st to the 15th. My rate was $19.50 per hour, and my records show 82 regular hours across the final two pay periods.",
-  );
-  await page.locator('[id="field-unpaidBreakdown"]').fill(
-    "82 regular hours at $19.50 totals $1,599.00 in unpaid wages.",
-  );
-  await page.locator('[id="field-wageOutcome"]').selectOption("payment");
-  await page.locator('[id="field-amountRequested"]').fill("1599.00");
-  await page
-    .locator('[id="field-requestedAction"]')
-    .fill("Confirm the wage calculation in writing.");
+  await page.locator('[id="field-propertyAddress"]').fill("42 Elm Street");
+  await page.locator('[id="field-leaseStart"]').fill("2025-04-01");
+  await page.locator('[id="field-moveOutDate"]').fill("2026-02-28");
+  await page.locator('[id="field-depositAmount"]').fill("1800.00");
+  await page.locator('[id="field-outcome"]').selectOption("full-return");
+  await page.locator('[id="field-amountRequested"]').fill("1600.00");
+  await page.locator('[id="field-requestedAction"]').fill("Confirm the wage calculation in writing.");
   await page.getByRole("button", { name: "Review the letter" }).click();
 
   const preview = page.locator("pre");
-  await expect(preview).toContainText("Request for unpaid wages");
-  await expect(preview).toContainText(
-    "Employer or company name: Brightline Logistics.",
-  );
-  await expect(preview).toContainText(
-    "Pay $1,599.00 in unpaid wages, as described above.",
-  );
+  await expect(preview).toContainText("Request for return of security deposit");
+  await expect(preview).toContainText("42 Elm Street");
+  await expect(preview).toContainText("Return $1,600.00 of the security deposit.");
   await expect(preview).not.toHaveText(/statute|citation|§|\bU\.S\.C\./i);
 
-  // The free export stays reachable without a license.
   await page.getByRole("button", { name: "Continue to export" }).click();
   await expect(page.getByRole("button", { name: "Download PDF" })).toBeEnabled();
 });
