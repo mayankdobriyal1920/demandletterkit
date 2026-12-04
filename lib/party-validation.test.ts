@@ -45,4 +45,27 @@ describe("local party address fallback", () => {
       }),
     );
   });
+
+  it("validates required fields and ZIP format for each additional recipient", () => {
+    const data = completeParties();
+    data.additionalRecipients.push({
+      ...data.recipient,
+      name: "Additional recipient",
+      line1: "",
+      postalCode: "6270",
+    });
+
+    const result = validateParties(data, "IL");
+
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: "additionalRecipients.0.line1",
+        }),
+        expect.objectContaining({
+          field: "additionalRecipients.0.postalCode",
+        }),
+      ]),
+    );
+  });
 });

@@ -19,6 +19,19 @@ describe("Document Readiness Score", () => {
     }
   });
 
+  it("includes each additional recipient in party completeness", () => {
+    const data = sampleData("unpaid-invoice");
+    data.additionalRecipients = [
+      { ...data.recipient, name: "Morgan Lee", line1: "" },
+    ];
+
+    const result = scoreReadiness("unpaid-invoice", data);
+    const parties = result.factors.find((factor) => factor.id === "parties");
+
+    expect(parties?.earned).toBeLessThan(1);
+    expect(parties?.hint).toContain("every recipient");
+  });
+
   it("scores an empty draft low and explains each gap", () => {
     const result = scoreReadiness("security-deposit", emptyDraftData());
     expect(result.score).toBeLessThanOrEqual(10);

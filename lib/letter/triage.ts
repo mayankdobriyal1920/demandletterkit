@@ -38,11 +38,10 @@ export const triageQuestions: TriageQuestion[] = [
   {
     id: "wages",
     label: "Unpaid wages or a final paycheck",
-    tone: "warning",
+    tone: "info",
+    route: "unpaid-wages",
     message:
-      "The unpaid-wages letter is still being built. Official wage-claim information is available from your state labor office and the U.S. Department of Labor.",
-    href: "https://www.dol.gov/agencies/whd",
-    hrefLabel: "U.S. Department of Labor",
+      "The unpaid-wages letter helps organize pay periods, hours and records before you request the pay you say is missing. It does not calculate wages or overtime and states no state-specific deadline.",
   },
   {
     id: "contractor",

@@ -1,5 +1,142 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`deterministic composition > matches the golden letter for auto-accident 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request following a motor vehicle accident
+
+Dear Jordan Patel,
+
+I am writing to formally request payment for the costs of the collision described below.
+Date of the accident: February 7, 2026.
+Time of the accident: 8:15 am.
+Where it happened: the intersection of 5th Street and Washington Street, Springfield, IL.
+What happened: Your vehicle struck the rear of my vehicle while I was stopped at the intersection waiting for the light to change.
+Damage to your vehicle or property: The rear bumper and tailgate are damaged, and the trunk no longer closes flush.
+The other vehicle's plate: IL ABC-1234.
+Police report number: SPD-2026-0214.
+Why you believe the other driver was responsible: The police report states my vehicle was stopped when the collision occurred, and the officer noted damage consistent with a rear-end collision.
+I have contacted you about this before:
+- February 24, 2026 by Email: Sent the repair estimate and the police report number
+I have kept the following supporting documents:
+- Photos of the vehicle damage (February 7, 2026)
+- Written repair estimate (February 12, 2026)
+
+What I am asking for
+1. Pay $2,460.00 for the costs described above.
+2. Confirm the payment date in writing.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
+`;
+
+exports[`deterministic composition > matches the golden letter for breach-of-contract 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request to address a breach of contract
+
+Dear Jordan Patel,
+
+I am writing to formally request that you address the breach of the agreement described below.
+What the agreement was for: Website design services.
+Date of the agreement: November 5, 2025.
+What the agreement covers: I agreed to design and launch a five-page website, and the client agreed to pay $3,000.00 in two installments.
+The obligation that was not met: The second installment of $1,500.00 was due on delivery and has not been paid.
+What happened, with dates: The website was delivered on January 20, 2026. The first installment was paid on November 5, 2025; the second has not been paid despite reminders on January 27 and February 10, 2026.
+Earlier reminders: I sent reminders by email on January 27, 2026 and February 10, 2026.
+I have contacted you about this before:
+- February 10, 2026 by Email: Sent a second reminder for the final installment
+I have kept the following supporting documents:
+- Signed design agreement (November 5, 2025)
+- Delivery confirmation email (January 20, 2026)
+
+What I am asking for
+1. Pay the $1,500.00 owed under the agreement, as described above.
+2. Confirm the payment date in writing.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
+`;
+
+exports[`deterministic composition > matches the golden letter for cease-and-desist 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request to cease and desist
+
+Dear Jordan Patel,
+
+I am writing to formally request that you stop the activity described below.
+The activity you want stopped: using my photograph on your website.
+What has happened, with dates: The photograph has appeared on your website since at least January 12, 2026, and it was still posted when I checked again on February 20, 2026.
+Why it concerns you: I took the photograph, and I did not give permission for it to be copied or used.
+Where the material appears: your website.
+I have not contacted you about this before.
+I have kept the following supporting documents:
+- Dated screenshots of the photograph on the website (February 20, 2026)
+- The original image file with its creation date (August 11, 2025)
+
+What I am asking for
+1. Stop using my photograph on your website and remove the material I identify above from your website.
+2. Remove the photograph and confirm in writing that it will not be used again.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
+`;
+
 exports[`deterministic composition > matches the golden letter for contractor-dispute 1`] = `
 "March 10, 2026
 
@@ -36,6 +173,193 @@ I have kept the following supporting documents:
 What I am asking for
 1. Address the items I identified as incomplete or needing correction.
 2. Please send a proposed schedule for addressing these items.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
+`;
+
+exports[`deterministic composition > matches the golden letter for insurance-claim 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request regarding an insurance claim
+
+Dear Jordan Patel,
+
+I am writing to formally request a response to the insurance claim described below.
+Policy number: HO-4471902.
+Claim number: CLM-88213.
+Date of the loss: January 9, 2026.
+Location of the loss: my home at 74 Maple Court, Springfield, IL.
+What happened: A pipe burst under the kitchen sink, and water damaged the flooring and the cabinets below it.
+Date you filed the claim: January 12, 2026.
+The insurer's response, if any: An adjuster inspected on January 22, 2026. I have not received a coverage decision or any payment.
+Amount claimed: $5,400.00.
+I have contacted you about this before:
+- February 5, 2026 by Phone: Called the claims line and asked for a status update
+I have kept the following supporting documents:
+- Photos of the water damage (January 9, 2026)
+- Plumber's invoice for the burst pipe (January 10, 2026)
+
+What I am asking for
+1. Pay $5,400.00 for the claim described above.
+2. Confirm the payment date and the claim reference in writing.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
+`;
+
+exports[`deterministic composition > matches the golden letter for landlord-tenant 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request to address a lease issue
+
+Dear Jordan Patel,
+
+I am writing to formally request that you address the lease issue described below.
+Rental property address: 128 Ridgeway Avenue, Springfield, IL.
+Unit number: 2B.
+Your tenancy: I have rented unit 2B under a written lease since January 2025.
+The issue, with dates: The heating system has not heated the unit since February 2, 2026, despite my written request on February 3, 2026.
+How it has affected you: Indoor temperatures have stayed in the low 60s, and the unit has been uncomfortable to live in.
+Earlier requests you made: I emailed the property manager on February 3, 2026 and followed up on February 17, 2026. No repair has been scheduled.
+Lease clause, if any: The lease states the landlord will keep the heating system in working order.
+I have contacted you about this before:
+- February 3, 2026 by Email: Asked the property manager to schedule a heating repair
+I have kept the following supporting documents:
+- Photos of the thermostat readings (February 18, 2026)
+- Email to the property manager (February 3, 2026)
+
+What I am asking for
+1. Correct the issue described above.
+2. Schedule and complete the heating repair, and confirm the date in writing.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
+`;
+
+exports[`deterministic composition > matches the golden letter for personal-loan 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request for loan repayment
+
+Dear Jordan Patel,
+
+I am writing to formally request repayment of the loan I made to you.
+Date the loan was made: September 15, 2025.
+Amount loaned: $2,000.00.
+Repayment terms agreed: We agreed the loan would be repaid in full by March 1, 2026.
+Repayments received: $400.00.
+Date of the last repayment: November 10, 2025.
+Balance still owed: $1,600.00.
+I have contacted you about this before:
+- March 1, 2026 by Text message: Asked about the missed repayment date and the remaining balance
+I have kept the following supporting documents:
+- Bank transfer record for the loan (September 15, 2025)
+- Text messages agreeing the repayment date (September 16, 2025)
+
+What I am asking for
+1. Repay the outstanding balance of $1,600.00, as described above.
+2. Confirm the repayment date in writing.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
+`;
+
+exports[`deterministic composition > matches the golden letter for property-damage 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request for payment for property damage
+
+Dear Jordan Patel,
+
+I am writing to formally request payment for the damage to my property.
+Date of the incident: January 24, 2026.
+Time of the incident: Around 4:30 pm.
+Where it happened: 415 Walnut Street, Springfield, IL.
+What happened: Water from a downspout on the adjacent property ran onto my side of the shared fence line during a storm and pooled against my garage wall.
+What was damaged: The garage wall framing is saturated and the drywall is stained and soft along the bottom two feet.
+Repair estimates or quotes: A written estimate from a local contractor totals $3,180.00 for framing and drywall repair.
+I have contacted you about this before:
+- February 4, 2026 by Email: Sent the repair estimate and asked how the damage would be resolved
+I have kept the following supporting documents:
+- Photos of the damaged wall (January 25, 2026)
+- Written repair estimate (January 30, 2026)
+
+What I am asking for
+1. Pay $3,180.00 for the damage described above.
+2. Confirm the payment date in writing.
 
 I would appreciate a response by March 24, 2026 by email.
 
@@ -167,6 +491,53 @@ I have kept the following supporting documents:
 What I am asking for
 1. Pay the outstanding balance of $1,900.00 for invoice INV-1042.
 2. Confirm the payment date in writing.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
+`;
+
+exports[`deterministic composition > matches the golden letter for unpaid-wages 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request for unpaid wages
+
+Dear Jordan Patel,
+
+I am writing to formally request payment of the wages I say are still owed to me.
+Employer or company name: Brightline Logistics.
+Work location: Springfield, IL.
+Your job title: Warehouse associate.
+Employment start date: June 3, 2024.
+Employment end date: February 27, 2026.
+Pay periods, hours and rates: Pay periods ran the 1st to the 15th and the 16th to month end. My rate was $19.50 per hour. My records show 82 regular hours and 6 overtime hours across the final two pay periods.
+What remains unpaid: 82 regular hours at $19.50 is $1,599.00, and 6 overtime hours at $29.25 is $175.50, which totals $1,774.50 in unpaid wages.
+I have contacted you about this before:
+- March 2, 2026 by Email: Asked payroll for the unpaid hours on the final two pay periods
+I have kept the following supporting documents:
+- Pay stubs through February 2026 (March 1, 2026)
+- Time-clock records (February 28, 2026)
+
+What I am asking for
+1. Pay $1,774.50 in unpaid wages, as described above.
+2. Confirm the wage calculation in writing and the date the payment will be made.
 
 I would appreciate a response by March 24, 2026 by email.
 

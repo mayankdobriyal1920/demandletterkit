@@ -235,25 +235,27 @@ export function CategoryPicker({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-ink/8 bg-white/45 p-5 backdrop-blur-md">
-          <h2 className="text-sm font-semibold text-navy">
-            Categories being built ({pending.length})
-          </h2>
-          <p className="mt-1.5 text-sm text-ink/60">
-            These do not open a generator yet. They will appear here when their
-            question flow and evidence checklist are complete.
-          </p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {pending.map((category) => (
-              <li
-                key={category.slug}
-                className="rounded-full border border-white/80 bg-white/60 px-3 py-1 text-xs text-ink/62"
-              >
-                {category.shortName}
-              </li>
-            ))}
-          </ul>
-        </div>
+        {pending.length > 0 ? (
+          <div className="rounded-2xl border border-ink/8 bg-white/45 p-5 backdrop-blur-md">
+            <h2 className="text-sm font-semibold text-navy">
+              Categories being built ({pending.length})
+            </h2>
+            <p className="mt-1.5 text-sm text-ink/60">
+              These do not open a generator yet. They will appear here when
+              their question flow and evidence checklist are complete.
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {pending.map((category) => (
+                <li
+                  key={category.slug}
+                  className="rounded-full border border-white/80 bg-white/60 px-3 py-1 text-xs text-ink/62"
+                >
+                  {category.shortName}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         <div className="rounded-2xl border border-gold/25 bg-[linear-gradient(155deg,rgba(253,250,244,0.92),rgba(245,162,27,0.10))] p-5 backdrop-blur-md">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-navy">

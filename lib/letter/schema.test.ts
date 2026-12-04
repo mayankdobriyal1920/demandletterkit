@@ -7,24 +7,40 @@ import {
   validateFacts,
 } from "@/lib/letter/schema";
 import type {
+  CategoryFacts,
   ContractorFacts,
   InvoiceFacts,
   RefundFacts,
   SecurityDepositFacts,
 } from "@/lib/letter/types";
-import { fixedToday, sampleFacts } from "../../tests/sample-letter";
+import { fixedToday, sampleFacts, sampleSlugs } from "../../tests/sample-letter";
 
 describe("category schema validation", () => {
   it("accepts a complete fact set for each launch category", () => {
-    for (const slug of [
-      "security-deposit",
-      "unpaid-invoice",
-      "refund-demand",
-      "contractor-dispute",
-    ] as const) {
+    for (const slug of sampleSlugs()) {
       const facts = sampleFacts(slug);
       expect(categoryFactsSchema.safeParse(facts).success).toBe(true);
       expect(validateFacts(slug, facts, fixedToday).ok).toBe(true);
+    }
+  });
+
+  it("requires each narrative category's own core facts", () => {
+    for (const slug of [
+      "unpaid-wages",
+      "property-damage",
+      "cease-and-desist",
+      "personal-loan",
+      "landlord-tenant",
+      "auto-accident",
+      "breach-of-contract",
+      "insurance-claim",
+    ] as const) {
+      const facts = sampleFacts(slug) as unknown as Record<string, unknown>;
+      const cleared = Object.fromEntries(
+        Object.keys(facts).map((key) => [key, ""]),
+      ) as unknown as CategoryFacts;
+      const result = validateFacts(slug, cleared, fixedToday);
+      expect(result.ok).toBe(false);
     }
   });
 
@@ -183,14 +199,24 @@ describe("category schema validation", () => {
   });
 
   it("start values are empty but valid shapes", () => {
-    for (const slug of [
-      "security-deposit",
-      "unpaid-invoice",
-      "refund-demand",
-      "contractor-dispute",
-    ] as const) {
+    for (const slug of sampleSlugs()) {
       expect(categoryFactsSchema.safeParse(emptyFacts(slug)).success).toBe(true);
     }
+  });
+
+  it("requires the requested amount when the outcome is monetary", () => {
+    const wages = sampleFacts("unpaid-wages") as unknown as Record<string, string>;
+    const result = validateFacts(
+      "unpaid-wages",
+      { ...wages, amountRequested: "" } as Parameters<typeof validateFacts>[1],
+      fixedToday,
+    );
+    expect(result.errors.map((error) => error.field)).toContain("amountRequested");
+  });
+
+  it("accepts a cease-and-desist request with no amount", () => {
+    const desist = sampleFacts("cease-and-desist");
+    expect(validateFacts("cease-and-desist", desist, fixedToday).ok).toBe(true);
   });
 });
 

@@ -3,6 +3,7 @@ import { categoryFactsSchema } from "@/lib/letter/schema";
 import {
   emptyParty,
   launchCategorySlugs,
+  MAX_RECIPIENTS,
   type LetterDraftData,
   type Tone,
 } from "@/lib/letter/types";
@@ -52,6 +53,10 @@ export const letterDataSchema = z.object({
   cityCounty: z.string(),
   sender: partySchema,
   recipient: partySchema,
+  additionalRecipients: z
+    .array(partySchema)
+    .max(MAX_RECIPIENTS - 1)
+    .default([]),
   facts: categoryFactsSchema.nullable(),
   tone: z.enum(["neutral", "professional", "firm"]),
   bodyOverride: z.string().nullable(),
@@ -81,6 +86,7 @@ export function emptyDraftData(): LetterDraftData {
     cityCounty: "",
     sender: emptyParty(),
     recipient: emptyParty(),
+    additionalRecipients: [],
     facts: null,
     tone: "professional",
     bodyOverride: null,

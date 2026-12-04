@@ -7,14 +7,17 @@ import {
   parseAmount,
   todayIso,
 } from "@/lib/letter/format";
-import { categoryFields } from "@/lib/letter/fields";
 import {
   balanceForInvoice,
+  isNarrativeCategory,
   reviewWarnings,
   validateFacts,
   type FieldProblem,
+  type NarrativeCategorySlug,
 } from "@/lib/letter/schema";
+import { categoryFields, categoryOutcomeField } from "@/lib/letter/fields";
 import type {
+  CategoryFacts,
   ContractorFacts,
   InvoiceFacts,
   LaunchCategorySlug,
@@ -69,6 +72,14 @@ const subjectByCategory: Record<LaunchCategorySlug, string> = {
   "unpaid-invoice": "Request for payment of an unpaid invoice",
   "refund-demand": "Request for a refund",
   "contractor-dispute": "Request to resolve contractor work concerns",
+  "unpaid-wages": "Request for unpaid wages",
+  "property-damage": "Request for payment for property damage",
+  "cease-and-desist": "Request to cease and desist",
+  "personal-loan": "Request for loan repayment",
+  "landlord-tenant": "Request to address a lease issue",
+  "auto-accident": "Request following a motor vehicle accident",
+  "breach-of-contract": "Request to address a breach of contract",
+  "insurance-claim": "Request regarding an insurance claim",
 };
 
 function isSecurityDeposit(
@@ -91,6 +102,106 @@ function isContractor(
   facts: unknown,
 ): facts is ContractorFacts {
   return slug === "contractor-dispute" && Boolean(facts);
+}
+
+/**
+ * The eight narrative categories compose the same way: the opening line names
+ * the situation, each answered field prints under its own label, and the
+ * chosen outcome becomes the numbered request. Every sentence is a fixed
+ * frame around the writer's own words.
+ */
+
+/** String view of a narrative fact set, keyed by the field ids above. */
+function fieldValues(facts: CategoryFacts): Record<string, string> {
+  return facts as unknown as Record<string, string>;
+}
+
+/**
+ * Opening lines are situational only. The specifics live in the fact
+ * paragraphs below, so nothing is stated twice in one letter.
+ */
+const narrativeOpening: Record<NarrativeCategorySlug, (lead: string) => string> = {
+  "unpaid-wages": (lead) => `${lead} payment of the wages I say are still owed to me.`,
+  "property-damage": (lead) => `${lead} payment for the damage to my property.`,
+  "cease-and-desist": (lead) => `${lead} that you stop the activity described below.`,
+  "personal-loan": (lead) => `${lead} repayment of the loan I made to you.`,
+  "landlord-tenant": (lead) => `${lead} that you address the lease issue described below.`,
+  "auto-accident": (lead) => `${lead} payment for the costs of the collision described below.`,
+  "breach-of-contract": (lead) =>
+    `${lead} that you address the breach of the agreement described below.`,
+  "insurance-claim": (lead) =>
+    `${lead} a response to the insurance claim described below.`,
+};
+
+const narrativeRequests: Record<
+  NarrativeCategorySlug,
+  Record<string, (facts: Record<string, string>) => string>
+> = {
+  "unpaid-wages": {
+    payment: (facts) => `Pay ${formatCurrency(positiveAmount(facts.amountRequested) ?? 0)} in unpaid wages, as described above.`,
+    records: () => "Provide a written breakdown of the hours I worked and the pay I received.",
+  },
+  "property-damage": {
+    payment: (facts) => `Pay ${formatCurrency(positiveAmount(facts.amountRequested) ?? 0)} for the damage described above.`,
+    repair: () => "Contact me to arrange repair of the damage described above.",
+  },
+  "cease-and-desist": {
+    stop: (facts) => `Stop ${facts.activityDescription}.`,
+    "stop-and-remove": (facts) =>
+      `Stop ${facts.activityDescription} and remove the material I identify above${
+        facts.removalLocation.trim() ? ` from ${facts.removalLocation.trim()}` : ""
+      }.`,
+  },
+  "personal-loan": {
+    "full-payment": (facts) => `Repay the outstanding balance of ${formatCurrency(positiveAmount(facts.amountRequested) ?? 0)}, as described above.`,
+    plan: () => "Contact me to agree a written repayment plan for the balance described above.",
+  },
+  "landlord-tenant": {
+    repair: () => "Correct the issue described above.",
+    confirmation: () => "Confirm in writing what will be done about the issue described above.",
+  },
+  "auto-accident": {
+    payment: (facts) => `Pay ${formatCurrency(positiveAmount(facts.amountRequested) ?? 0)} for the costs described above.`,
+    insurance: () => "Have your insurance company contact me about the costs described above.",
+  },
+  "breach-of-contract": {
+    performance: () => "Carry out the obligation described above.",
+    payment: (facts) => `Pay the ${formatCurrency(positiveAmount(facts.amountRequested) ?? 0)} owed under the agreement, as described above.`,
+  },
+  "insurance-claim": {
+    payment: (facts) => `Pay ${formatCurrency(positiveAmount(facts.amountRequested) ?? 0)} for the claim described above.`,
+    explanation: () => "Provide a written explanation of the status of my claim.",
+  },
+};
+
+function narrativeFactsParagraphs(slug: NarrativeCategorySlug, facts: CategoryFacts): string[] {
+  const values = fieldValues(facts);
+  const paragraphs: string[] = [];
+  for (const field of categoryFields[slug]) {
+    if (field.inLetter === false) continue;
+    const value = (values[field.id] ?? "").trim();
+    if (!value) continue;
+    if (field.kind === "select") continue; // the outcome becomes a request below
+    if (field.kind === "date" && isValidIsoDate(value)) {
+      paragraphs.push(`${field.label}: ${formatIsoDate(value)}.`);
+      continue;
+    }
+    if (field.kind === "currency") {
+      const amount = parseAmount(value);
+      paragraphs.push(`${field.label}: ${amount !== null ? formatCurrency(amount) : value}.`);
+      continue;
+    }
+    paragraphs.push(sentence(`${field.label}: ${value}`));
+  }
+  return paragraphs;
+}
+
+function narrativeRequestLines(slug: NarrativeCategorySlug, facts: CategoryFacts): string[] {
+  const values = fieldValues(facts);
+  const outcomeField = categoryOutcomeField[slug];
+  const outcome = outcomeField ? (values[outcomeField] ?? "") : "";
+  const line = outcome ? narrativeRequests[slug][outcome] : undefined;
+  return line ? [line(values)] : [];
 }
 
 function outcomeRequest(facts: SecurityDepositFacts): string {
@@ -133,6 +244,16 @@ function partyLines(party: ReturnType<typeof emptyParty>): string[] {
     party.line2,
     cityLine,
   ]);
+}
+
+function joinRecipientNames(names: string[]): string {
+  return names.reduce((joined, name, index) => {
+    if (index === 0) return name;
+    if (index === names.length - 1) {
+      return names.length > 2 ? `${joined}, and ${name}` : `${joined} and ${name}`;
+    }
+    return `${joined}, ${name}`;
+  }, "");
 }
 
 function sentence(value: string): string {
@@ -345,11 +466,16 @@ function evidenceParagraphs(facts: {
   return lines;
 }
 
-function requestLines(
-  slug: LaunchCategorySlug,
-  facts: SecurityDepositFacts | InvoiceFacts | RefundFacts | ContractorFacts,
-): string[] {
+function requestLines(slug: LaunchCategorySlug, facts: CategoryFacts): string[] {
   const requests: string[] = [];
+
+  if (isNarrativeCategory(slug)) {
+    requests.push(...narrativeRequestLines(slug, facts));
+    if (facts.requestedAction.trim()) {
+      requests.push(sentence(facts.requestedAction));
+    }
+    return requests;
+  }
 
   if (isSecurityDeposit(slug, facts)) {
     const amount = positiveAmount(facts.amountRequested);
@@ -421,7 +547,7 @@ function requestLines(
 
 function openingLine(
   slug: LaunchCategorySlug,
-  facts: SecurityDepositFacts | InvoiceFacts | RefundFacts | ContractorFacts,
+  facts: CategoryFacts,
   tone: Tone,
 ): string {
   const lead =
@@ -444,6 +570,9 @@ function openingLine(
   }
   if (isContractor(slug, facts)) {
     return `${lead} a resolution about the contractor work for ${facts.projectDescription}.`;
+  }
+  if (isNarrativeCategory(slug)) {
+    return narrativeOpening[slug](lead);
   }
   return lead;
 }
@@ -478,7 +607,9 @@ function missingPartyItems(data: LetterDraftData): MissingItem[] {
     }
   }
 
-  const recipientChecks: Array<[keyof LetterDraftData["recipient"], string, string]> = [
+  const recipientChecks: Array<
+    [keyof LetterDraftData["recipient"], string, string]
+  > = [
     ["name", "recipient.name", "Recipient name"],
     ["line1", "recipient.line1", "Recipient street address"],
     ["city", "recipient.city", "Recipient city"],
@@ -493,6 +624,23 @@ function missingPartyItems(data: LetterDraftData): MissingItem[] {
         stage: 2,
         message: `${label} is needed for the letter.`,
       });
+    }
+  }
+
+  for (const [index, recipient] of data.additionalRecipients.entries()) {
+    for (const [key, , label] of recipientChecks) {
+      if (!recipient[key].trim()) {
+        const recipientLabel = label.replace(
+          /^Recipient/,
+          `Recipient ${index + 2}`,
+        );
+        missing.push({
+          field: `additionalRecipients.${index}.${key}`,
+          label: recipientLabel,
+          stage: 2,
+          message: `${recipientLabel} is needed for the letter.`,
+        });
+      }
     }
   }
 
@@ -514,7 +662,12 @@ export function composeLetter(input: ComposeInput): ComposedLetter {
   const { categorySlug, data, today, draftId, jurisdictionName } = input;
   const facts = data.facts;
   const sender = data.sender;
-  const recipient = data.recipient;
+  const recipients = [
+    data.recipient,
+    ...data.additionalRecipients.filter((party) =>
+      partyLines(party).some((line) => line.trim()),
+    ),
+  ];
   const todayValue = todayIso(today);
 
   const missing = missingPartyItems(data);
@@ -547,7 +700,11 @@ export function composeLetter(input: ComposeInput): ComposedLetter {
   lines.push("");
   lines.push(...partyLines(sender));
   lines.push("");
-  lines.push(...(partyLines(recipient).length > 0 ? partyLines(recipient) : ["Recipient"]));
+  recipients.forEach((recipient, index) => {
+    const address = partyLines(recipient);
+    lines.push(...(address.length > 0 ? address : ["Recipient"]));
+    if (index < recipients.length - 1) lines.push("");
+  });
   lines.push("");
 
   let subject = subjectByCategory[categorySlug];
@@ -575,9 +732,11 @@ export function composeLetter(input: ComposeInput): ComposedLetter {
     );
   }
   lines.push("");
-  lines.push(
-    recipient.name.trim() ? `Dear ${recipient.name.trim()},` : "Dear Sir or Madam,",
-  );
+  const recipientNames = recipients
+    .map((recipient) => recipient.name.trim())
+    .filter(Boolean);
+  const salutation = joinRecipientNames(recipientNames);
+  lines.push(salutation ? `Dear ${salutation},` : "Dear Sir or Madam,");
   lines.push("");
 
   const body: string[] = [];
@@ -591,6 +750,8 @@ export function composeLetter(input: ComposeInput): ComposedLetter {
       body.push(...refundFactsParagraphs(facts));
     } else if (isContractor(categorySlug, facts)) {
       body.push(...contractorFactsParagraphs(facts));
+    } else if (isNarrativeCategory(categorySlug)) {
+      body.push(...narrativeFactsParagraphs(categorySlug, facts));
     }
     body.push(...priorContactParagraphs(facts));
     body.push(...evidenceParagraphs(facts));

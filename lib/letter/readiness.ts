@@ -1,4 +1,5 @@
 import { isPositiveAmount, parseAmount, sumAmounts } from "@/lib/letter/format";
+import { categoryFields, categoryInvolvesAmount, categoryOutcomeField, categoryPrimaryAmountField } from "@/lib/letter/fields";
 import type {
   CategoryFacts,
   ContractorFacts,
@@ -8,6 +9,7 @@ import type {
   RefundFacts,
   SecurityDepositFacts,
 } from "@/lib/letter/types";
+import { isNarrativeCategory } from "@/lib/letter/schema";
 
 /**
  * Document Readiness Score (spec §9).
@@ -85,6 +87,12 @@ function dateChecks(
   slug: LaunchCategorySlug,
   facts: CategoryFacts,
 ): { label: string; value: string; field: string }[] {
+  if (isNarrativeCategory(slug)) {
+    const values = facts as unknown as Record<string, string>;
+    return categoryFields[slug]
+      .filter((field) => field.kind === "date" && field.required)
+      .map((field) => ({ label: field.label, value: values[field.id] ?? "", field: field.id }));
+  }
   if (slug === "security-deposit") {
     const deposit = facts as SecurityDepositFacts;
     return [
@@ -129,12 +137,18 @@ export function scoreReadiness(
   const factors: ReadinessFactor[] = [];
 
   // 1. Parties
+  const recipients = [
+    data.recipient,
+    ...data.additionalRecipients,
+  ];
   const partyChecks = [
     data.sender.name.trim(),
-    data.recipient.name.trim(),
-    data.recipient.line1.trim(),
-    data.recipient.city.trim(),
-    data.recipient.state.trim(),
+    ...recipients.flatMap((recipient) => [
+      recipient.name.trim(),
+      recipient.line1.trim(),
+      recipient.city.trim(),
+      recipient.state.trim(),
+    ]),
   ];
   const partiesDone = partyChecks.filter(Boolean).length;
   const partiesEarned = ratio(partiesDone, partyChecks.length);
@@ -146,9 +160,9 @@ export function scoreReadiness(
     status: statusFor(partiesEarned),
     explanation:
       partiesDone === partyChecks.length
-        ? "Both parties and the recipient address are complete."
+        ? "All parties and recipient addresses are complete."
         : "Some party or address details are still blank.",
-    hint: "Add your name and the recipient's full name and address.",
+    hint: "Add your name and every recipient's full name and address.",
     field: "recipient.line1",
     stage: 2,
   });
@@ -157,15 +171,12 @@ export function scoreReadiness(
   let resolutionEarned = 0;
   let resolutionHint = "State what you want the recipient to do.";
   if (facts) {
+    const values = facts as unknown as Record<string, string>;
+    const outcomeField = categoryOutcomeField[slug];
     const hasAction = facts.requestedAction.trim().length > 0;
-    const hasCategoryChoice =
-      slug === "security-deposit"
-        ? Boolean((facts as SecurityDepositFacts).outcome)
-        : slug === "refund-demand"
-          ? Boolean((facts as RefundFacts).requestedRemedy)
-          : slug === "contractor-dispute"
-            ? Boolean((facts as ContractorFacts).requestedOutcome)
-            : isPositiveAmount((facts as InvoiceFacts).amountRequested);
+    const hasCategoryChoice = outcomeField
+      ? Boolean(values[outcomeField])
+      : isPositiveAmount(values.amountRequested ?? "");
     resolutionEarned = hasCategoryChoice && hasAction ? 1 : hasCategoryChoice || hasAction ? 0.5 : 0;
     if (hasCategoryChoice && !hasAction) {
       resolutionHint = "Add a short sentence describing the outcome you want.";
@@ -223,7 +234,10 @@ export function scoreReadiness(
   let amountsEarned = 0;
   let amountsExplanation = "Add the amount at issue.";
   let amountsField = "amountRequested";
-  if (facts) {
+  // Categories that never ask for a payment (a cease-and-desist, a written
+  // confirmation) have no amount to score.
+  const amountsApplicable = categoryInvolvesAmount(slug);
+  if (facts && amountsApplicable) {
     if (slug === "unpaid-invoice") {
       const invoice = facts as InvoiceFacts;
       const original = parseAmount(invoice.originalAmount);
@@ -283,6 +297,33 @@ export function scoreReadiness(
           "The agreed price, amount paid, and requested amount are present.";
         amountsField = "amountRequested";
       }
+    } else if (isNarrativeCategory(slug)) {
+      const values = facts as unknown as Record<string, string>;
+      const requested = parseAmount(values.amountRequested ?? "");
+      const primary = categoryPrimaryAmountField[slug];
+      const primaryLabel =
+        categoryFields[slug].find((field) => field.id === primary)?.label.toLowerCase() ??
+        "amount at issue";
+
+      if (primary) {
+        const primaryValue = parseAmount(values[primary] ?? "");
+        amountsEarned = primaryValue !== null && primaryValue > 0 ? 0.5 : 0;
+        amountsExplanation = amountsEarned
+          ? `The ${primaryLabel} is present.`
+          : `Add the ${primaryLabel} from your records.`;
+        amountsField = primary;
+        if (amountsEarned === 0.5 && requested !== null && requested > 0) {
+          amountsEarned = 1;
+          amountsExplanation = `The ${primaryLabel} and the amount requested are present.`;
+          amountsField = "amountRequested";
+        }
+      } else {
+        amountsEarned = requested !== null && requested > 0 ? 1 : 0;
+        amountsExplanation = amountsEarned
+          ? "The amount you are asking for is present."
+          : "Add the amount you are requesting.";
+        amountsField = "amountRequested";
+      }
     } else {
       const refund = facts as RefundFacts;
       amountsEarned = isPositiveAmount(refund.amountPaid) ? 0.5 : 0;
@@ -301,9 +342,13 @@ export function scoreReadiness(
     label: "Amount and calculation clarity",
     weight: weights.amounts,
     earned: amountsEarned,
-    status: statusFor(amountsEarned),
-    explanation: amountsExplanation,
-    hint: "Use the figures on your receipts or statements. Do not estimate.",
+    status: statusFor(amountsEarned, amountsApplicable),
+    explanation: amountsApplicable
+      ? amountsExplanation
+      : "Not applicable: this letter asks the recipient to act, not to pay.",
+    hint: amountsApplicable
+      ? "Use the figures on your receipts or statements. Do not estimate."
+      : "State the action you are asking for instead.",
     field: amountsField,
     stage: 3,
   });

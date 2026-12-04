@@ -1,10 +1,18 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, MapPin, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  MapPin,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/generator/form-controls";
 import { jurisdictions } from "@/lib/jurisdictions";
 import type { FieldProblem } from "@/lib/letter/schema";
+import { emptyParty, MAX_RECIPIENTS } from "@/lib/letter/types";
 import type { Draft } from "@/lib/drafts";
 import { updateDraft } from "@/lib/use-draft";
 
@@ -23,11 +31,13 @@ export function PartiesStep({
   errors,
   onBack,
   onContinue,
+  onClearErrors,
 }: {
   draft: Draft;
   errors: FieldProblem[];
   onBack: () => void;
   onContinue: () => void;
+  onClearErrors: () => void;
 }) {
   function setParty(
     party: "sender" | "recipient",
@@ -47,6 +57,59 @@ export function PartiesStep({
     updateDraft((current) => ({
       ...current,
       data: { ...current.data, [key]: value },
+    }));
+  }
+
+  function setAdditionalRecipient(
+    index: number,
+    key: keyof Draft["data"]["recipient"],
+    value: string,
+  ) {
+    updateDraft((current) => ({
+      ...current,
+      data: {
+        ...current.data,
+        additionalRecipients: current.data.additionalRecipients.map(
+          (recipient, recipientIndex) =>
+            recipientIndex === index
+              ? { ...recipient, [key]: value }
+              : recipient,
+        ),
+      },
+    }));
+  }
+
+  function addRecipient() {
+    if (draft.data.additionalRecipients.length >= MAX_RECIPIENTS - 1) return;
+    updateDraft((current) => ({
+      ...current,
+      data: {
+        ...current.data,
+        additionalRecipients: [
+          ...current.data.additionalRecipients,
+          emptyParty(),
+        ],
+      },
+    }));
+  }
+
+  function removeRecipient(index: number) {
+    if (
+      !window.confirm(
+        `Remove additional recipient ${index + 2} and their entered details?`,
+      )
+    ) {
+      return;
+    }
+    onClearErrors();
+    updateDraft((current) => ({
+      ...current,
+      data: {
+        ...current.data,
+        additionalRecipients: current.data.additionalRecipients.filter(
+          (_, recipientIndex) => recipientIndex !== index,
+        ),
+      },
     }));
   }
 
@@ -112,18 +175,53 @@ export function PartiesStep({
           title="About you"
           eyebrow="Sender"
           party="sender"
+          fieldPrefix="sender"
           data={draft.data.sender}
           errors={errors}
-          onChange={setParty}
+          onChange={(key, value) => setParty("sender", key, value)}
         />
         <PartyPanel
           title="Who is the letter for?"
           eyebrow="Recipient"
           party="recipient"
+          fieldPrefix="recipient"
           data={draft.data.recipient}
           errors={errors}
-          onChange={setParty}
+          onChange={(key, value) => setParty("recipient", key, value)}
         />
+        {draft.data.additionalRecipients.map((recipient, index) => (
+          <PartyPanel
+            key={`additional-recipient-${index}`}
+            title={`Additional recipient ${index + 2}`}
+            eyebrow={`Recipient ${index + 2}`}
+            party="recipient"
+            fieldPrefix={`additionalRecipients.${index}`}
+            data={recipient}
+            errors={errors}
+            onChange={(key, value) =>
+              setAdditionalRecipient(index, key, value)
+            }
+            onRemove={() => removeRecipient(index)}
+          />
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm leading-relaxed text-ink/65">
+          Every recipient you add appears in the letter. Up to {MAX_RECIPIENTS}{" "}
+          total.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={addRecipient}
+          disabled={
+            draft.data.additionalRecipients.length >= MAX_RECIPIENTS - 1
+          }
+        >
+          <UserPlus aria-hidden="true" className="size-4" />
+          Add another recipient
+        </Button>
       </div>
 
       <p className="flex items-start gap-2 rounded-2xl border border-royal/15 bg-mist/35 px-4 py-3 text-xs leading-relaxed text-ink/65">
@@ -154,46 +252,62 @@ function PartyPanel({
   title,
   eyebrow,
   party,
+  fieldPrefix,
   data,
   errors,
   onChange,
+  onRemove,
 }: {
   title: string;
   eyebrow: string;
   party: "sender" | "recipient";
+  fieldPrefix: string;
   data: Draft["data"]["sender"];
   errors: FieldProblem[];
-  onChange: (
-    party: "sender" | "recipient",
-    key: keyof Draft["data"]["sender"],
-    value: string,
-  ) => void;
+  onChange: (key: keyof Draft["data"]["sender"], value: string) => void;
+  onRemove?: () => void;
 }) {
   return (
     <section className="glass rounded-glass p-5 sm:p-6">
-      <p className="text-[0.6875rem] font-semibold tracking-[0.16em] text-royal uppercase">
-        {eyebrow}
-      </p>
-      <h2 className="mt-1 text-lg font-semibold text-navy">{title}</h2>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[0.6875rem] font-semibold tracking-[0.16em] text-royal uppercase">
+            {eyebrow}
+          </p>
+          <h2 className="mt-1 text-lg font-semibold text-navy">{title}</h2>
+        </div>
+        {onRemove ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-label={`Remove ${title.toLowerCase()}`}
+            onClick={onRemove}
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+            Remove
+          </Button>
+        ) : null}
+      </div>
 
       <div className="mt-4 space-y-4">
         <Field
-          id={`field-${party}.name`}
+          id={`field-${fieldPrefix}.name`}
           label={party === "sender" ? "Your full name" : "Recipient name"}
           required
-          error={errorFor(errors, `${party}.name`)}
+          error={errorFor(errors, `${fieldPrefix}.name`)}
         >
           <input
             type="text"
             value={data.name}
             maxLength={120}
             autoComplete={party === "sender" ? "name" : "off"}
-            onChange={(event) => onChange(party, "name", event.target.value)}
+            onChange={(event) => onChange("name", event.target.value)}
           />
         </Field>
 
         <Field
-          id={`field-${party}.entity`}
+          id={`field-${fieldPrefix}.entity`}
           label="Business or entity"
           optional
           help={
@@ -206,27 +320,27 @@ function PartyPanel({
             type="text"
             value={data.entity}
             maxLength={160}
-            onChange={(event) => onChange(party, "entity", event.target.value)}
+            onChange={(event) => onChange("entity", event.target.value)}
           />
         </Field>
 
         <Field
-          id={`field-${party}.line1`}
+          id={`field-${fieldPrefix}.line1`}
           label="Street address"
           required
-          error={errorFor(errors, `${party}.line1`)}
+          error={errorFor(errors, `${fieldPrefix}.line1`)}
         >
           <input
             type="text"
             value={data.line1}
             maxLength={200}
             autoComplete={party === "sender" ? "address-line1" : "off"}
-            onChange={(event) => onChange(party, "line1", event.target.value)}
+            onChange={(event) => onChange("line1", event.target.value)}
           />
         </Field>
 
         <Field
-          id={`field-${party}.line2`}
+          id={`field-${fieldPrefix}.line2`}
           label="Apartment, suite or unit"
           optional
         >
@@ -235,34 +349,34 @@ function PartyPanel({
             value={data.line2}
             maxLength={120}
             autoComplete={party === "sender" ? "address-line2" : "off"}
-            onChange={(event) => onChange(party, "line2", event.target.value)}
+            onChange={(event) => onChange("line2", event.target.value)}
           />
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            id={`field-${party}.city`}
+            id={`field-${fieldPrefix}.city`}
             label="City"
             required
-            error={errorFor(errors, `${party}.city`)}
+            error={errorFor(errors, `${fieldPrefix}.city`)}
           >
             <input
               type="text"
               value={data.city}
               maxLength={120}
               autoComplete={party === "sender" ? "address-level2" : "off"}
-              onChange={(event) => onChange(party, "city", event.target.value)}
+              onChange={(event) => onChange("city", event.target.value)}
             />
           </Field>
           <Field
-            id={`field-${party}.state`}
+            id={`field-${fieldPrefix}.state`}
             label="State"
             required
-            error={errorFor(errors, `${party}.state`)}
+            error={errorFor(errors, `${fieldPrefix}.state`)}
           >
             <select
               value={data.state}
-              onChange={(event) => onChange(party, "state", event.target.value)}
+              onChange={(event) => onChange("state", event.target.value)}
             >
               <option value="">Choose</option>
               {stateOptions}
@@ -272,10 +386,10 @@ function PartyPanel({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
-            id={`field-${party}.postalCode`}
+            id={`field-${fieldPrefix}.postalCode`}
             label="ZIP code"
             required
-            error={errorFor(errors, `${party}.postalCode`)}
+            error={errorFor(errors, `${fieldPrefix}.postalCode`)}
           >
             <input
               type="text"
@@ -284,34 +398,34 @@ function PartyPanel({
               inputMode="numeric"
               autoComplete={party === "sender" ? "postal-code" : "off"}
               onChange={(event) =>
-                onChange(party, "postalCode", event.target.value)
+                onChange("postalCode", event.target.value)
               }
             />
           </Field>
           <Field
-            id={`field-${party}.email`}
+            id={`field-${fieldPrefix}.email`}
             label="Email"
             optional
             help="Used in the letter's contact line."
-            error={errorFor(errors, `${party}.email`)}
+            error={errorFor(errors, `${fieldPrefix}.email`)}
           >
             <input
               type="email"
               value={data.email}
               maxLength={160}
               autoComplete={party === "sender" ? "email" : "off"}
-              onChange={(event) => onChange(party, "email", event.target.value)}
+              onChange={(event) => onChange("email", event.target.value)}
             />
           </Field>
         </div>
 
-        <Field id={`field-${party}.phone`} label="Phone" optional>
+        <Field id={`field-${fieldPrefix}.phone`} label="Phone" optional>
           <input
             type="tel"
             value={data.phone}
             maxLength={40}
             autoComplete={party === "sender" ? "tel" : "off"}
-            onChange={(event) => onChange(party, "phone", event.target.value)}
+            onChange={(event) => onChange("phone", event.target.value)}
           />
         </Field>
       </div>

@@ -409,12 +409,535 @@ const contractorFields: FieldDef[] = [
   },
 ];
 
+const wagesFields: FieldDef[] = [
+  {
+    id: "employerName",
+    label: "Employer or company name",
+    kind: "text",
+    section: "The work",
+    required: true,
+  },
+  {
+    id: "workLocation",
+    label: "Work location",
+    kind: "text",
+    section: "The work",
+    placeholder: "City and state, or the worksite",
+  },
+  {
+    id: "jobTitle",
+    label: "Your job title",
+    kind: "text",
+    section: "The work",
+    required: true,
+  },
+  {
+    id: "employmentStart",
+    label: "Employment start date",
+    kind: "date",
+    section: "The work",
+    required: true,
+  },
+  { id: "employmentEnd", label: "Employment end date", kind: "date", section: "The work" },
+  {
+    id: "payRecords",
+    label: "Pay periods, hours and rates",
+    kind: "textarea",
+    section: "Hours and pay",
+    required: true,
+    placeholder:
+      "List each pay period, the hours you worked, your rate, and the amount you were paid.",
+  },
+  {
+    id: "unpaidBreakdown",
+    label: "What remains unpaid",
+    kind: "textarea",
+    section: "Hours and pay",
+    required: true,
+    placeholder:
+      "Total the hours or amounts you say are still owed, from your own records.",
+    help: "Total your own records. The tool does not calculate wages or overtime.",
+  },
+  {
+    id: "wageOutcome",
+    label: "What are you asking for?",
+    kind: "select",
+    section: "Requested outcome",
+    required: true,
+    options: [
+      { value: "", label: "Choose an outcome" },
+      { value: "payment", label: "Payment of the unpaid amount" },
+      { value: "records", label: "A written breakdown of hours and pay" },
+      { value: "other", label: "Another correction" },
+    ],
+  },
+];
+
+const propertyDamageFields: FieldDef[] = [
+  { id: "incidentDate", label: "Date of the incident", kind: "date", section: "The incident", required: true },
+  { id: "incidentTime", label: "Time of the incident", kind: "text", section: "The incident" },
+  {
+    id: "incidentLocation",
+    label: "Where it happened",
+    kind: "text",
+    section: "The incident",
+    required: true,
+  },
+  {
+    id: "incidentDescription",
+    label: "What happened",
+    kind: "textarea",
+    section: "The incident",
+    required: true,
+    placeholder: "Describe the events as you observed them, with dates.",
+  },
+  {
+    id: "damageDescription",
+    label: "What was damaged",
+    kind: "textarea",
+    section: "The damage",
+    required: true,
+    placeholder: "List each item and describe the damage.",
+  },
+  {
+    id: "repairEstimates",
+    label: "Repair estimates or quotes",
+    kind: "textarea",
+    section: "The damage",
+    placeholder: "Summarize the estimates you have, with the amounts shown.",
+  },
+  {
+    id: "policeReportNumber",
+    label: "Police report number",
+    kind: "text",
+    section: "The damage",
+  },
+  {
+    id: "damageOutcome",
+    label: "What are you asking for?",
+    kind: "select",
+    section: "Requested outcome",
+    required: true,
+    options: [
+      { value: "", label: "Choose an outcome" },
+      { value: "payment", label: "Payment for the damage" },
+      { value: "repair", label: "Repair arranged with you" },
+      { value: "other", label: "Another outcome" },
+    ],
+  },
+];
+
+const ceaseAndDesistFields: FieldDef[] = [
+  {
+    id: "activityDescription",
+    label: "The activity you want stopped",
+    kind: "text",
+    section: "The activity",
+    required: true,
+    placeholder: "Describe the conduct in a few words",
+  },
+  {
+    id: "activityHistory",
+    label: "What has happened, with dates",
+    kind: "textarea",
+    section: "The activity",
+    required: true,
+    placeholder: "Give the dates and factual examples you can document.",
+  },
+  {
+    id: "harmBasis",
+    label: "Why it concerns you",
+    kind: "textarea",
+    section: "The activity",
+    required: true,
+    placeholder: "Describe the impact in your own words.",
+    help: "The letter states your position. It does not decide whether the conduct is unlawful.",
+  },
+  {
+    id: "removalLocation",
+    label: "Where the material appears",
+    kind: "text",
+    section: "Requested outcome",
+    placeholder: "Website, platform or account, if applicable",
+  },
+  {
+    id: "desistOutcome",
+    label: "What are you asking for?",
+    kind: "select",
+    section: "Requested outcome",
+    required: true,
+    options: [
+      { value: "", label: "Choose an outcome" },
+      { value: "stop", label: "Stop the activity" },
+      { value: "stop-and-remove", label: "Stop it and remove the material" },
+      { value: "other", label: "Something else" },
+    ],
+  },
+];
+
+const personalLoanFields: FieldDef[] = [
+  { id: "loanDate", label: "Date the loan was made", kind: "date", section: "The loan", required: true },
+  {
+    id: "loanAmount",
+    label: "Amount loaned",
+    kind: "currency",
+    section: "The loan",
+    required: true,
+  },
+  {
+    id: "loanTerms",
+    label: "Repayment terms agreed",
+    kind: "textarea",
+    section: "The loan",
+    required: true,
+    placeholder:
+      "Quote the terms you agreed — due date, installments, or interest, if any.",
+  },
+  {
+    id: "paymentsReceived",
+    label: "Repayments received",
+    kind: "currency",
+    section: "The balance",
+    help: "Leave blank if nothing has been repaid.",
+  },
+  { id: "lastPaymentDate", label: "Date of the last repayment", kind: "date", section: "The balance" },
+  {
+    id: "balanceOwed",
+    label: "Balance still owed",
+    kind: "currency",
+    section: "The balance",
+    required: true,
+  },
+  {
+    id: "loanOutcome",
+    label: "What are you asking for?",
+    kind: "select",
+    section: "Requested outcome",
+    required: true,
+    options: [
+      { value: "", label: "Choose an outcome" },
+      { value: "full-payment", label: "Repayment of the balance" },
+      { value: "plan", label: "A written repayment plan" },
+      { value: "other", label: "Another arrangement" },
+    ],
+  },
+];
+
+const landlordTenantFields: FieldDef[] = [
+  {
+    id: "propertyAddress",
+    label: "Rental property address",
+    kind: "text",
+    section: "The tenancy",
+    required: true,
+  },
+  { id: "unitNumber", label: "Unit number", kind: "text", section: "The tenancy" },
+  {
+    id: "tenancyDescription",
+    label: "Your tenancy",
+    kind: "textarea",
+    section: "The tenancy",
+    required: true,
+    placeholder: "For example: renting unit 2B since January 2025.",
+  },
+  {
+    id: "issueDescription",
+    label: "The issue, with dates",
+    kind: "textarea",
+    section: "The issue",
+    required: true,
+    placeholder: "Describe the problem and when it started.",
+  },
+  {
+    id: "issueImpact",
+    label: "How it has affected you",
+    kind: "textarea",
+    section: "The issue",
+  },
+  {
+    id: "priorRequests",
+    label: "Earlier requests you made",
+    kind: "textarea",
+    section: "The issue",
+    placeholder: "List the dates you contacted the landlord and any response.",
+  },
+  {
+    id: "leaseClause",
+    label: "Lease clause, if any",
+    kind: "textarea",
+    section: "The issue",
+    help: "Quote or summarize the clause. Do not guess what the lease says.",
+  },
+  {
+    id: "tenantOutcome",
+    label: "What are you asking for?",
+    kind: "select",
+    section: "Requested outcome",
+    required: true,
+    options: [
+      { value: "", label: "Choose an outcome" },
+      { value: "repair", label: "Repair or correct the issue" },
+      { value: "confirmation", label: "Written confirmation of what will be done" },
+      { value: "other", label: "Another step" },
+    ],
+  },
+];
+
+const autoAccidentFields: FieldDef[] = [
+  { id: "accidentDate", label: "Date of the accident", kind: "date", section: "The collision", required: true },
+  { id: "accidentTime", label: "Time of the accident", kind: "text", section: "The collision" },
+  {
+    id: "accidentLocation",
+    label: "Where it happened",
+    kind: "text",
+    section: "The collision",
+    required: true,
+  },
+  {
+    id: "accidentDescription",
+    label: "What happened",
+    kind: "textarea",
+    section: "The collision",
+    required: true,
+    placeholder: "Describe the collision as you observed it.",
+  },
+  {
+    id: "vehicleDamage",
+    label: "Damage to your vehicle or property",
+    kind: "textarea",
+    section: "The damage",
+    required: true,
+    placeholder: "Describe the damage and include injury only if you choose to.",
+  },
+  {
+    id: "otherVehiclePlate",
+    label: "The other vehicle's plate",
+    kind: "text",
+    section: "The damage",
+  },
+  {
+    id: "policeReportNumber",
+    label: "Police report number",
+    kind: "text",
+    section: "The damage",
+  },
+  {
+    id: "faultBasis",
+    label: "Why you believe the other driver was responsible",
+    kind: "textarea",
+    section: "The damage",
+    required: true,
+    placeholder: "Keep to what you observed or what a report states.",
+    help: "The letter states your position. It does not decide fault.",
+  },
+  {
+    id: "accidentOutcome",
+    label: "What are you asking for?",
+    kind: "select",
+    section: "Requested outcome",
+    required: true,
+    options: [
+      { value: "", label: "Choose an outcome" },
+      { value: "payment", label: "Payment for the costs" },
+      { value: "insurance", label: "Your insurer contacts me about the costs" },
+      { value: "other", label: "Another step" },
+    ],
+  },
+];
+
+const breachOfContractFields: FieldDef[] = [
+  {
+    id: "contractName",
+    label: "What the agreement was for",
+    kind: "text",
+    section: "The agreement",
+    required: true,
+    placeholder: "Website design services, equipment lease, supply of goods",
+  },
+  { id: "contractDate", label: "Date of the agreement", kind: "date", section: "The agreement", required: true },
+  {
+    id: "contractDescription",
+    label: "What the agreement covers",
+    kind: "textarea",
+    section: "The agreement",
+    required: true,
+    placeholder: "Summarize what each side agreed to do.",
+  },
+  {
+    id: "breachedObligation",
+    label: "The obligation that was not met",
+    kind: "textarea",
+    section: "The breach",
+    required: true,
+    placeholder: "State the specific term you say was not carried out.",
+  },
+  {
+    id: "breachDetails",
+    label: "What happened, with dates",
+    kind: "textarea",
+    section: "The breach",
+    required: true,
+  },
+  {
+    id: "priorReminders",
+    label: "Earlier reminders",
+    kind: "textarea",
+    section: "The breach",
+    placeholder: "List the dates and how you followed up.",
+  },
+  {
+    id: "contractOutcome",
+    label: "What are you asking for?",
+    kind: "select",
+    section: "Requested outcome",
+    required: true,
+    options: [
+      { value: "", label: "Choose an outcome" },
+      { value: "performance", label: "The obligation carried out" },
+      { value: "payment", label: "Payment of the amount owed" },
+      { value: "other", label: "Another cure" },
+    ],
+  },
+];
+
+const insuranceClaimFields: FieldDef[] = [
+  {
+    id: "policyNumber",
+    label: "Policy number",
+    kind: "text",
+    section: "The policy",
+    required: true,
+  },
+  {
+    id: "claimNumber",
+    label: "Claim number",
+    kind: "text",
+    section: "The policy",
+    required: true,
+  },
+  { id: "lossDate", label: "Date of the loss", kind: "date", section: "The loss", required: true },
+  { id: "lossLocation", label: "Location of the loss", kind: "text", section: "The loss" },
+  {
+    id: "lossDescription",
+    label: "What happened",
+    kind: "textarea",
+    section: "The loss",
+    required: true,
+    placeholder: "Describe the loss and what was damaged.",
+  },
+  {
+    id: "claimFiledDate",
+    label: "Date you filed the claim",
+    kind: "date",
+    section: "The claim",
+  },
+  {
+    id: "insurerResponse",
+    label: "The insurer's response, if any",
+    kind: "textarea",
+    section: "The claim",
+    placeholder: "Summarize any decision, delay or explanation you received.",
+  },
+  {
+    id: "amountClaimed",
+    label: "Amount claimed",
+    kind: "currency",
+    section: "The claim",
+  },
+  {
+    id: "claimOutcome",
+    label: "What are you asking for?",
+    kind: "select",
+    section: "Requested outcome",
+    required: true,
+    options: [
+      { value: "", label: "Choose an outcome" },
+      { value: "payment", label: "Payment of the claim" },
+      { value: "explanation", label: "A written explanation of the delay or denial" },
+      { value: "other", label: "Another response" },
+    ],
+  },
+];
+
 export const categoryFields: Record<LaunchCategorySlug, FieldDef[]> = {
   "security-deposit": securityDepositFields,
   "unpaid-invoice": invoiceFields,
   "refund-demand": refundFields,
   "contractor-dispute": contractorFields,
+  "unpaid-wages": wagesFields,
+  "property-damage": propertyDamageFields,
+  "cease-and-desist": ceaseAndDesistFields,
+  "personal-loan": personalLoanFields,
+  "landlord-tenant": landlordTenantFields,
+  "auto-accident": autoAccidentFields,
+  "breach-of-contract": breachOfContractFields,
+  "insurance-claim": insuranceClaimFields,
 };
+
+/**
+ * The select field that records the writer's chosen outcome for a category.
+ * The four original categories name theirs inline in compose; the narrative
+ * categories added in 2026-12 all follow the same `xxxOutcome` convention.
+ */
+export const categoryOutcomeField: Record<LaunchCategorySlug, string | null> = {
+  "security-deposit": "outcome",
+  "unpaid-invoice": null,
+  "refund-demand": "requestedRemedy",
+  "contractor-dispute": "requestedOutcome",
+  "unpaid-wages": "wageOutcome",
+  "property-damage": "damageOutcome",
+  "cease-and-desist": "desistOutcome",
+  "personal-loan": "loanOutcome",
+  "landlord-tenant": "tenantOutcome",
+  "auto-accident": "accidentOutcome",
+  "breach-of-contract": "contractOutcome",
+  "insurance-claim": "claimOutcome",
+};
+
+/**
+ * The currency field that anchors the "amount at issue" readiness factor,
+ * alongside the shared `amountRequested`. Null for categories where the money
+ * fact is the requested amount itself.
+ */
+export const categoryPrimaryAmountField: Record<LaunchCategorySlug, string | null> = {
+  "security-deposit": "depositAmount",
+  "unpaid-invoice": "originalAmount",
+  "refund-demand": "amountPaid",
+  "contractor-dispute": "contractPrice",
+  "unpaid-wages": null,
+  "property-damage": null,
+  "cease-and-desist": null,
+  "personal-loan": "balanceOwed",
+  "landlord-tenant": null,
+  "auto-accident": null,
+  "breach-of-contract": null,
+  "insurance-claim": "amountClaimed",
+};
+
+/**
+ * Outcome values whose request is monetary, so the writer must state the
+ * amount. A category with no money outcome anywhere (a cease-and-desist, a
+ * written confirmation) never asks for an amount, and its readiness score
+ * does not include the amounts factor.
+ */
+export const categoryAmountOutcomes: Partial<
+  Record<LaunchCategorySlug, readonly string[]>
+> = {
+  "unpaid-wages": ["payment"],
+  "property-damage": ["payment"],
+  "personal-loan": ["full-payment", "plan"],
+  "auto-accident": ["payment"],
+  "breach-of-contract": ["payment"],
+  "insurance-claim": ["payment"],
+};
+
+/** True when the category's flow can ask for a payment at all. */
+export function categoryInvolvesAmount(slug: LaunchCategorySlug): boolean {
+  return (
+    categoryPrimaryAmountField[slug] !== null ||
+    (categoryAmountOutcomes[slug]?.length ?? 0) > 0
+  );
+}
 
 export function isLaunchCategory(slug: string | null): slug is LaunchCategorySlug {
   return (launchCategorySlugs as readonly string[]).includes(slug ?? "");

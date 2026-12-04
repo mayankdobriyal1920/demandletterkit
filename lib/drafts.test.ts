@@ -91,11 +91,11 @@ describe("draft store", () => {
   it("resets a draft whose category no longer ships", () => {
     const raw = JSON.stringify({
       ...createDraft({
-        categorySlug: "landlord-tenant",
+        categorySlug: "retired-category",
         stage: 4,
         data: sampleData("refund-demand"),
       }),
-      categorySlug: "landlord-tenant",
+      categorySlug: "retired-category",
       stage: 4,
     });
     const restored = parseStoredDraft(raw);

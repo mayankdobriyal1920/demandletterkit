@@ -7,6 +7,7 @@ import {
   sumAmounts,
   todayIso,
 } from "@/lib/letter/format";
+import { categoryAmountOutcomes, categoryFields, type FieldDef } from "@/lib/letter/fields";
 import type {
   CategoryFacts,
   ContractorFacts,
@@ -16,7 +17,12 @@ import type {
   RefundFacts,
   SecurityDepositFacts,
 } from "@/lib/letter/types";
-import { emptyEvidence, emptyPriorAttempt, emptyParty } from "@/lib/letter/types";
+import {
+  emptyEvidence,
+  emptyParty,
+  emptyPriorAttempt,
+  MAX_RECIPIENTS,
+} from "@/lib/letter/types";
 
 export type FieldProblem = {
   /** Path within the facts object, e.g. `leaseStart`. */
@@ -121,11 +127,77 @@ export const contractorFactsSchema = demandFactsSchema.extend({
   requestedOutcome: z.string().max(30),
 });
 
+/**
+ * The eight narrative categories (2026-12) describe a situation in the
+ * writer's own words instead of a single structured fact. Their schemas are
+ * generated from the published field definitions, so a field added to
+ * `categoryFields` is validated without a second list to maintain.
+ */
+const narrativeCategorySlugs = [
+  "unpaid-wages",
+  "property-damage",
+  "cease-and-desist",
+  "personal-loan",
+  "landlord-tenant",
+  "auto-accident",
+  "breach-of-contract",
+  "insurance-claim",
+] as const satisfies readonly LaunchCategorySlug[];
+
+export type NarrativeCategorySlug = (typeof narrativeCategorySlugs)[number];
+
+export function isNarrativeCategory(
+  slug: LaunchCategorySlug,
+): slug is NarrativeCategorySlug {
+  return (narrativeCategorySlugs as readonly string[]).includes(slug);
+}
+
+function narrativeSchemaFor(slug: NarrativeCategorySlug) {
+  const shape: Record<string, z.ZodString> = {};
+  for (const field of categoryFields[slug]) {
+    shape[field.id] =
+      field.kind === "date"
+        ? z.string().max(10)
+        : field.kind === "currency"
+          ? z.string().max(40)
+          : field.kind === "textarea"
+            ? longText
+            : shortText;
+  }
+  return demandFactsSchema.extend(shape);
+}
+
+export const wagesFactsSchema = narrativeSchemaFor("unpaid-wages");
+export const propertyDamageFactsSchema = narrativeSchemaFor("property-damage");
+export const ceaseAndDesistFactsSchema = narrativeSchemaFor("cease-and-desist");
+export const personalLoanFactsSchema = narrativeSchemaFor("personal-loan");
+export const landlordTenantFactsSchema = narrativeSchemaFor("landlord-tenant");
+export const autoAccidentFactsSchema = narrativeSchemaFor("auto-accident");
+export const breachOfContractFactsSchema = narrativeSchemaFor("breach-of-contract");
+export const insuranceClaimFactsSchema = narrativeSchemaFor("insurance-claim");
+
+/**
+ * Runtime shapes are generated per category; this list keeps the union's
+ * static type the named `CategoryFacts` union rather than an index-signature
+ * object, which the automated field generation cannot express.
+ */
+const narrativeFactsSchemas = [
+  wagesFactsSchema,
+  propertyDamageFactsSchema,
+  ceaseAndDesistFactsSchema,
+  personalLoanFactsSchema,
+  landlordTenantFactsSchema,
+  autoAccidentFactsSchema,
+  breachOfContractFactsSchema,
+  insuranceClaimFactsSchema,
+] as unknown as ReadonlyArray<z.ZodType<CategoryFacts>>;
+
 export const categoryFactsSchema = z.union([
   securityDepositFactsSchema,
   invoiceFactsSchema,
   refundFactsSchema,
   contractorFactsSchema,
+  ...narrativeFactsSchemas,
 ]);
 
 export function emptyFacts(slug: LaunchCategorySlug): CategoryFacts {
@@ -193,6 +265,10 @@ export function emptyFacts(slug: LaunchCategorySlug): CategoryFacts {
     return facts;
   }
 
+  if (isNarrativeCategory(slug)) {
+    return emptyNarrativeFacts(slug);
+  }
+
   const facts: ContractorFacts = {
     ...demand,
     projectDescription: "",
@@ -215,11 +291,34 @@ export function emptyFacts(slug: LaunchCategorySlug): CategoryFacts {
   return facts;
 }
 
+/** The shared demand facts, blank, with the default response window. */
+function emptyDemandFacts() {
+  return {
+    amountRequested: "",
+    requestedAction: "",
+    responseDays: "14",
+    responseMethod: "email",
+    noPriorContact: false,
+    priorAttempts: [] as Array<ReturnType<typeof emptyPriorAttempt>>,
+    evidence: [] as Array<ReturnType<typeof emptyEvidence>>,
+    additionalDetails: "",
+  };
+}
+
+function emptyNarrativeFacts(slug: NarrativeCategorySlug): CategoryFacts {
+  const values: Record<string, string> = {};
+  for (const field of categoryFields[slug]) values[field.id] = "";
+  // The generated keys are exactly the category's fields; the cast keeps the
+  // named fact type at the boundary.
+  return { ...emptyDemandFacts(), ...values } as unknown as CategoryFacts;
+}
+
 export function emptyDraftData() {
   return {
     cityCounty: "",
     sender: emptyParty(),
     recipient: emptyParty(),
+    additionalRecipients: [],
     facts: null,
     tone: "professional" as const,
     bodyOverride: null,
@@ -600,9 +699,123 @@ export function validateFacts(
     }
   }
 
+  if (isNarrativeCategory(slug)) {
+    validateNarrative(slug, raw, errors, today);
+  }
+
   validateDemand(raw, errors);
 
   return { ok: errors.length === 0, errors, warnings };
+}
+
+/**
+ * Outcome values that make the requested amount the disputed number, so the
+ * writer must state it. Categories whose outcomes are non-monetary (a
+ * cease-and-desist, a written confirmation) never require an amount.
+ */
+const amountRequiredOutcomes = categoryAmountOutcomes;
+
+function selectProblem(
+  errors: FieldProblem[],
+  raw: Record<string, unknown>,
+  field: FieldDef,
+) {
+  const value = raw[field.id];
+  const options = (field.options ?? []).map((option) => option.value).filter(Boolean);
+  if (typeof value !== "string" || !options.includes(value)) {
+    errors.push({ field: field.id, message: `Choose an answer for ${field.label.toLowerCase()}.` });
+  }
+}
+
+function validateNarrative(
+  slug: NarrativeCategorySlug,
+  raw: Record<string, unknown>,
+  errors: FieldProblem[],
+  today?: Date,
+) {
+  const outcomeField = categoryFields[slug].find((field) => field.kind === "select");
+  const outcomeValue = outcomeField ? String(raw[outcomeField.id] ?? "") : "";
+
+  for (const field of categoryFields[slug]) {
+    if (field.kind === "select") continue;
+
+    if (field.kind === "date") {
+      dateProblem(errors, raw, field.id, field.label, field.required, today);
+      continue;
+    }
+
+    if (field.kind === "currency") {
+      amountProblem(
+        errors,
+        raw,
+        field.id,
+        field.label,
+        field.required,
+        // Repayments and claims may legitimately be zero.
+        field.id === "paymentsReceived" || field.id === "amountClaimed",
+      );
+      continue;
+    }
+
+    if (field.required) {
+      requiredProblem(errors, raw, field.id, field.label);
+    }
+  }
+
+  if (outcomeField) selectProblem(errors, raw, outcomeField);
+
+  const requiresAmount = (amountRequiredOutcomes[slug] ?? []).includes(outcomeValue);
+  amountProblem(errors, raw, "amountRequested", "Amount requested", requiresAmount);
+
+  // Date order checks, only between dates the writer actually supplied.
+  const order: Record<
+    NarrativeCategorySlug,
+    Array<{ first: string; firstLabel: string; second: string; secondLabel: string }>
+  > = {
+    "personal-loan": [
+      {
+        first: "loanDate",
+        firstLabel: "Loan date",
+        second: "lastPaymentDate",
+        secondLabel: "Date of the last repayment",
+      },
+    ],
+    "insurance-claim": [
+      {
+        first: "lossDate",
+        firstLabel: "Date of the loss",
+        second: "claimFiledDate",
+        secondLabel: "Date you filed the claim",
+      },
+    ],
+    "unpaid-wages": [
+      {
+        first: "employmentStart",
+        firstLabel: "Employment start date",
+        second: "employmentEnd",
+        secondLabel: "Employment end date",
+      },
+    ],
+    "property-damage": [],
+    "cease-and-desist": [],
+    "landlord-tenant": [],
+    "auto-accident": [],
+    "breach-of-contract": [],
+  };
+  for (const check of order[slug]) {
+    const firstValue = String(raw[check.first] ?? "");
+    const secondValue = String(raw[check.second] ?? "");
+    if (firstValue && secondValue) {
+      orderProblem(
+        errors,
+        firstValue,
+        check.firstLabel,
+        secondValue,
+        check.secondLabel,
+        check.second,
+      );
+    }
+  }
 }
 
 /** Cross-field warnings shown on the review stage (spec §6, stage 4). */
@@ -679,6 +892,23 @@ export function reviewWarnings(
     });
   }
 
+  if (
+    slug === "personal-loan" &&
+    typeof raw.balanceOwed === "string" &&
+    raw.balanceOwed.trim()
+  ) {
+    const loaned = parseAmount(String(raw.loanAmount ?? ""));
+    const repaid = parseAmount(String(raw.paymentsReceived ?? "")) ?? 0;
+    const balance = parseAmount(raw.balanceOwed);
+    if (loaned !== null && balance !== null && balance > loaned - repaid + 0.005) {
+      extra.push({
+        field: "balanceOwed",
+        message:
+          "The balance owed is more than the loan amount minus the repayments you listed. Check the figures.",
+      });
+    }
+  }
+
   return [...warnings, ...extra];
 }
 
@@ -714,12 +944,14 @@ export function validateParties(
     }
   }
 
-  const requiredRecipient: Array<[keyof LetterDraftData["recipient"], string, string]> = [
-    ["name", "recipient.name", "Recipient name"],
-    ["line1", "recipient.line1", "Recipient street address"],
-    ["city", "recipient.city", "Recipient city"],
-    ["state", "recipient.state", "Recipient state"],
-    ["postalCode", "recipient.postalCode", "Recipient ZIP code"],
+  const requiredRecipient: Array<
+    [keyof LetterDraftData["recipient"], string, string, string]
+  > = [
+    ["name", "recipient.name", "Recipient name", "name"],
+    ["line1", "recipient.line1", "Recipient street address", "street address"],
+    ["city", "recipient.city", "Recipient city", "city"],
+    ["state", "recipient.state", "Recipient state", "state"],
+    ["postalCode", "recipient.postalCode", "Recipient ZIP code", "ZIP code"],
   ];
   for (const [key, field, label] of requiredRecipient) {
     if (!data.recipient[key].trim()) {
@@ -727,21 +959,47 @@ export function validateParties(
     }
   }
 
-  for (const party of ["sender", "recipient"] as const) {
-    const postal = data[party].postalCode.trim();
+  for (const [index, recipient] of data.additionalRecipients.entries()) {
+    for (const [key, , , label] of requiredRecipient) {
+      if (!recipient[key].trim()) {
+        errors.push({
+          field: `additionalRecipients.${index}.${key}`,
+          message: `Recipient ${index + 2} ${label} is required.`,
+        });
+      }
+    }
+  }
+
+  const addressedParties = [
+    { path: "sender", party: data.sender },
+    { path: "recipient", party: data.recipient },
+    ...data.additionalRecipients.map((party, index) => ({
+      path: `additionalRecipients.${index}`,
+      party,
+    })),
+  ];
+  for (const { path, party } of addressedParties) {
+    const postal = party.postalCode.trim();
     if (postal && !/^\d{5}(-\d{4})?$/.test(postal)) {
       errors.push({
-        field: `${party}.postalCode`,
+        field: `${path}.postalCode`,
         message: "Use a 5-digit ZIP code, or ZIP+4 like 62704-1234.",
       });
     }
-    const email = data[party].email.trim();
+    const email = party.email.trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       errors.push({
-        field: `${party}.email`,
+        field: `${path}.email`,
         message: "This email address looks incomplete.",
       });
     }
+  }
+
+  if (data.additionalRecipients.length > MAX_RECIPIENTS - 1) {
+    errors.push({
+      field: "additionalRecipients",
+      message: `A letter can have at most ${MAX_RECIPIENTS} recipients.`,
+    });
   }
 
   return { ok: errors.length === 0, errors, warnings: [] };

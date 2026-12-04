@@ -70,6 +70,31 @@ describe("deterministic composition", () => {
     );
   });
 
+  it("lists and greets all recipients", () => {
+    const data = sampleData("refund-demand");
+    data.additionalRecipients = [
+      {
+        ...data.recipient,
+        name: "Morgan Lee",
+        entity: "Northwind Studio",
+        line1: "42 Oak Road",
+        line2: "Suite 4",
+        city: "Madison",
+        state: "WI",
+        postalCode: "53703",
+      },
+    ];
+
+    const letter = compose("refund-demand", {
+      additionalRecipients: data.additionalRecipients,
+    });
+
+    expect(letter.text).toContain(
+      "Morgan Lee\nNorthwind Studio\n42 Oak Road\nSuite 4\nMadison, WI 53703",
+    );
+    expect(letter.text).toContain("Dear Jordan Patel and Morgan Lee,");
+  });
+
   it("composes contractor facts without including the property address by default", () => {
     const letter = compose("contractor-dispute");
 

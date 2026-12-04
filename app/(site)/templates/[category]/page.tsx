@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { AdSenseAd } from "@/components/ads/adsense-ad";
 import { availableCategories, getCategory } from "@/lib/categories";
 import type { Category } from "@/lib/categories";
+import { getTemplateContent } from "@/lib/templates/content";
 
 type Props = PageProps<"/templates/[category]">;
 
@@ -28,42 +29,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const checklists: Record<string, string[]> = {
-  "security-deposit": [
-    "Lease start and end dates, plus the move-out date",
-    "Deposit amount and the date you paid it",
-    "The forwarding address you gave, and when",
-    "Any itemized deductions your landlord sent",
-    "Photos, inspection reports and messages",
-    "What you want: full return, partial return, or a corrected accounting",
-  ],
-  "unpaid-invoice": [
-    "Invoice number, issue date and due date",
-    "Contract or purchase-order reference",
-    "Amount invoiced, payments received and current balance",
-    "Proof the work or goods were delivered",
-    "Copies of reminders you already sent",
-    "The payment date you are requesting",
-  ],
-  "refund-demand": [
-    "Merchant, order number, purchase date and amount",
-    "What you bought and what went wrong",
-    "The return or refund policy you were given",
-    "Your prior contacts with the merchant",
-    "The remedy you want: refund, replacement or repair",
-    "Photos, receipts and delivery records",
-  ],
-  "contractor-dispute": [
-    "Contractor name and business name; license details only if known",
-    "Contract date, project scope, agreed price and any milestones",
-    "Payments made and the dates shown in your records",
-    "Work completed and specific items you believe remain incomplete or need correction",
-    "Any earlier request to address the work and the response",
-    "Change orders, inspection reports, photos, estimates and communications",
-    "The correction, completion, refund discussion or settlement you are requesting",
-  ],
-};
-
 export default function TemplateRoute({ params }: Props) {
   return (
     <Suspense fallback={<TemplateFallback />}>
@@ -76,12 +41,21 @@ async function TemplateContent({ params }: Pick<Props, "params">) {
   const { category: slug } = await params;
   const category = getCategory(slug);
   if (!category || category.availability !== "available") notFound();
+  // The publication gate: a template renders only when its content is complete.
+  const content = getTemplateContent(slug);
+  if (!content) notFound();
 
-  return <TemplateView category={category} />;
+  return <TemplateView category={category} content={content} />;
 }
 
-function TemplateView({ category }: { category: Category }) {
-  const items = checklists[category.slug] ?? [];
+function TemplateView({
+  category,
+  content,
+}: {
+  category: Category;
+  content: NonNullable<ReturnType<typeof getTemplateContent>>;
+}) {
+  const items = content.requiredInfoChecklist;
 
   return (
     <>
@@ -145,6 +119,32 @@ function TemplateView({ category }: { category: Category }) {
               substitute for an attorney. If a statute or local rule requires a
               specific notice, deadline or form, use that instead — and consider
               speaking with a licensed attorney in your state.
+            </p>
+            <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-amber-950/85">
+              {content.whenNotAppropriate.map((note) => (
+                <li key={note} className="flex gap-2">
+                  <span aria-hidden="true">•</span>
+                  {note}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="text-lg font-semibold text-navy">
+              Editable sample letter
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/70">
+              A starting skeleton with obvious placeholders. Replace every
+              bracketed entry with your own facts — nothing here is verified or
+              filled in for you.
+            </p>
+            <pre className="mt-4 overflow-x-auto rounded-2xl border border-ink/10 bg-white/70 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-ink/80">
+              {content.sampleLetter}
+            </pre>
+            <p className="mt-3 text-xs text-ink/55">
+              Reviewed {content.lastReviewed} · Version {content.version} ·
+              Author: {content.author} · Reviewer: {content.reviewer}
             </p>
           </div>
 

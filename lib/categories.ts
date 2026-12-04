@@ -80,7 +80,7 @@ export const categories: Category[] = [
     summary:
       "Organize pay periods, hours and records, then request the pay you say is missing.",
     whoMayFindItUseful: "Workers with missing wages, final pay or overtime concerns.",
-    availability: "in-development",
+    availability: "available",
     icon: Briefcase,
   },
   {
@@ -90,7 +90,7 @@ export const categories: Category[] = [
     summary:
       "Present the incident, the damage, your estimates and the reimbursement you are requesting.",
     whoMayFindItUseful: "Anyone seeking compensation for damage to their property.",
-    availability: "in-development",
+    availability: "available",
     icon: ShieldAlert,
   },
   {
@@ -100,7 +100,7 @@ export const categories: Category[] = [
     summary:
       "Ask someone to stop specific conduct, with dates and factual examples attached.",
     whoMayFindItUseful: "People dealing with repeated unwanted conduct or contact.",
-    availability: "in-development",
+    availability: "available",
     icon: Hand,
   },
   {
@@ -110,7 +110,7 @@ export const categories: Category[] = [
     summary:
       "Document a loan, the repayments received, the balance and your requested arrangement.",
     whoMayFindItUseful: "Individuals owed money under a personal loan agreement.",
-    availability: "in-development",
+    availability: "available",
     icon: HandCoins,
   },
   {
@@ -120,7 +120,7 @@ export const categories: Category[] = [
     summary:
       "Put a lease issue in writing — with a prominent warning about state notice requirements.",
     whoMayFindItUseful: "Landlords and property owners addressing a lease problem.",
-    availability: "in-development",
+    availability: "available",
     icon: Building2,
   },
   {
@@ -130,7 +130,7 @@ export const categories: Category[] = [
     summary:
       "Lay out the collision, the vehicle damage and your documented out-of-pocket costs.",
     whoMayFindItUseful: "Drivers pursuing property-damage costs after a collision.",
-    availability: "in-development",
+    availability: "available",
     icon: Car,
   },
   {
@@ -140,7 +140,7 @@ export const categories: Category[] = [
     summary:
       "Summarize the agreement, what you did, what went wrong, and the cure you are requesting.",
     whoMayFindItUseful: "Small businesses and individuals in a contract dispute.",
-    availability: "in-development",
+    availability: "available",
     icon: FileSignature,
   },
   {
@@ -150,7 +150,7 @@ export const categories: Category[] = [
     summary:
       "Organize the policy, claim, insurer's decision and the review you are asking for.",
     whoMayFindItUseful: "Policyholders whose claim was delayed, denied or underpaid.",
-    availability: "in-development",
+    availability: "available",
     icon: Umbrella,
   },
 ];

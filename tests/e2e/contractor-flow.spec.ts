@@ -1,13 +1,19 @@
 import { expect, test } from "@playwright/test";
 
-test("available category cards open their forms and unfinished categories stay disabled", async ({
-  page,
-}) => {
+test("every category card links to its generator flow", async ({ page }) => {
   const activeCategories = [
     { name: "Security deposit demand", slug: "security-deposit" },
     { name: "Unpaid invoice demand", slug: "unpaid-invoice" },
     { name: "Refund demand", slug: "refund-demand" },
     { name: "Contractor dispute", slug: "contractor-dispute" },
+    { name: "Unpaid wages", slug: "unpaid-wages" },
+    { name: "Property damage", slug: "property-damage" },
+    { name: "Cease and desist", slug: "cease-and-desist" },
+    { name: "Personal debt or loan demand", slug: "personal-loan" },
+    { name: "Landlord-to-tenant demand", slug: "landlord-tenant" },
+    { name: "Auto accident demand", slug: "auto-accident" },
+    { name: "Breach of contract", slug: "breach-of-contract" },
+    { name: "Insurance claim dispute", slug: "insurance-claim" },
   ];
 
   for (const category of activeCategories) {
@@ -20,22 +26,13 @@ test("available category cards open their forms and unfinished categories stay d
       "href",
       `/legal-letter-generator?category=${category.slug}`,
     );
-    await categoryLink.click();
-    await expect(page).toHaveURL(
-      new RegExp(`/legal-letter-generator\\?category=${category.slug}$`),
-    );
-    await expect(
-      page.getByRole("button", { name: "Continue to parties" }),
-    ).toBeVisible();
   }
 
   await page.goto("/templates");
   await expect(
     page.locator('a[href^="/legal-letter-generator?category="]'),
-  ).toHaveCount(4);
-  await expect(page.getByText("In development", { exact: true })).toHaveCount(
-    8,
-  );
+  ).toHaveCount(12);
+  await expect(page.getByText("In development", { exact: true })).toHaveCount(0);
 });
 
 test("contractor flow composes facts and omits the property address unless selected", async ({

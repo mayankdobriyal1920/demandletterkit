@@ -271,6 +271,7 @@ export function GeneratorFlow({ initialSlug }: { initialSlug?: string }) {
             errors={errors}
             onBack={() => goToStage(1)}
             onContinue={continueFromParties}
+            onClearErrors={() => setErrors([])}
           />
         </div>
       ) : stage === 3 ? (

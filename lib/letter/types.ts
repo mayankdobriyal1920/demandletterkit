@@ -1,5 +1,5 @@
 /**
- * Types for the four active categories (spec §5.1–§5.4).
+ * Types for the twelve launch categories (spec §5.1–§5.4).
  *
  * Every user-supplied value is stored as the string they typed. The composer
  * never rewrites a fact; it only places verified inputs into fixed sentences.
@@ -10,11 +10,21 @@ export const launchCategorySlugs = [
   "unpaid-invoice",
   "refund-demand",
   "contractor-dispute",
+  "unpaid-wages",
+  "property-damage",
+  "cease-and-desist",
+  "personal-loan",
+  "landlord-tenant",
+  "auto-accident",
+  "breach-of-contract",
+  "insurance-claim",
 ] as const;
 
 export type LaunchCategorySlug = (typeof launchCategorySlugs)[number];
 
 export type Tone = "neutral" | "professional" | "firm";
+
+export const MAX_RECIPIENTS = 5;
 
 export type Party = {
   name: string;
@@ -138,16 +148,114 @@ export type ContractorFacts = DemandFacts & {
   requestedOutcome: string;
 };
 
+export type WagesFacts = DemandFacts & {
+  employerName: string;
+  workLocation: string;
+  jobTitle: string;
+  employmentStart: string;
+  employmentEnd: string;
+  /** Pay periods, hours worked, rate and amounts paid, as the writer records them. */
+  payRecords: string;
+  /** What the writer says remains unpaid, itemized from their own records. */
+  unpaidBreakdown: string;
+  wageOutcome: string;
+};
+
+export type PropertyDamageFacts = DemandFacts & {
+  incidentDate: string;
+  incidentTime: string;
+  incidentLocation: string;
+  incidentDescription: string;
+  damageDescription: string;
+  repairEstimates: string;
+  policeReportNumber: string;
+  damageOutcome: string;
+};
+
+export type CeaseAndDesistFacts = DemandFacts & {
+  activityDescription: string;
+  activityHistory: string;
+  /** Why the writer says the activity concerns them, in their own words. */
+  harmBasis: string;
+  removalLocation: string;
+  desistOutcome: string;
+};
+
+export type PersonalLoanFacts = DemandFacts & {
+  loanDate: string;
+  loanAmount: string;
+  loanTerms: string;
+  paymentsReceived: string;
+  lastPaymentDate: string;
+  balanceOwed: string;
+  loanOutcome: string;
+};
+
+export type LandlordTenantFacts = DemandFacts & {
+  propertyAddress: string;
+  unitNumber: string;
+  tenancyDescription: string;
+  issueDescription: string;
+  issueImpact: string;
+  priorRequests: string;
+  leaseClause: string;
+  tenantOutcome: string;
+};
+
+export type AutoAccidentFacts = DemandFacts & {
+  accidentDate: string;
+  accidentTime: string;
+  accidentLocation: string;
+  accidentDescription: string;
+  vehicleDamage: string;
+  otherVehiclePlate: string;
+  policeReportNumber: string;
+  /** The writer's factual basis for saying the other driver was responsible. */
+  faultBasis: string;
+  accidentOutcome: string;
+};
+
+export type BreachOfContractFacts = DemandFacts & {
+  contractName: string;
+  contractDate: string;
+  contractDescription: string;
+  breachedObligation: string;
+  breachDetails: string;
+  priorReminders: string;
+  contractOutcome: string;
+};
+
+export type InsuranceClaimFacts = DemandFacts & {
+  policyNumber: string;
+  claimNumber: string;
+  lossDate: string;
+  lossLocation: string;
+  lossDescription: string;
+  claimFiledDate: string;
+  insurerResponse: string;
+  amountClaimed: string;
+  claimOutcome: string;
+};
+
 export type CategoryFacts =
   | SecurityDepositFacts
   | InvoiceFacts
   | RefundFacts
-  | ContractorFacts;
+  | ContractorFacts
+  | WagesFacts
+  | PropertyDamageFacts
+  | CeaseAndDesistFacts
+  | PersonalLoanFacts
+  | LandlordTenantFacts
+  | AutoAccidentFacts
+  | BreachOfContractFacts
+  | InsuranceClaimFacts;
 
 export type LetterDraftData = {
   cityCounty: string;
   sender: Party;
   recipient: Party;
+  additionalRecipients: Party[];
   facts: CategoryFacts | null;
   tone: Tone;
   /** Edited body text, kept alongside the structured facts. */

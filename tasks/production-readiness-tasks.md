@@ -81,7 +81,7 @@
 
 - [X]  P0 Home with hero, category grid, workflow, principles, CTA
 - [X]  P0 Pricing with plan cards, comparison table, mailing note
-- [X]  P0 Templates index + four active category template routes
+- [X]  P0 Templates index + all twelve category template routes — 4 Dec 2026: every category ships a fail-closed content gate, an editable sample letter with obvious placeholders, the required-information checklist, when-not-appropriate notes and review metadata; each card deep-links its generator flow (Playwright asserts 12 links, zero "In development" badges)
 - [X]  P0 Tools index
 - [X]  P0 About, Contact
 - [X]  P0 Jurisdiction directory (honest `in-development` states)
@@ -122,7 +122,7 @@
 - [X]  P0 Recipient: name, address
 - [X]  P0 Field-level "appears in the letter" indicator — `Field` marks "In the letter" or "Draft only"
 - [-]  P0 Address validation with fallback when the provider is unavailable — local format checks and a not-verified notice are tested; provider lookup is blocked until an approved first-party service exists
-- [ ]  P1 Optional business/entity name and multiple recipients — entity name exists; multiple recipients do not
+- [x]  P1 Optional business/entity name and multiple recipients — existing optional entity fields retained; supports up to five total recipients with confirmed removal; composes every recipient block and joint salutation; old drafts default to no additional recipients; unit and Playwright coverage
 - [ ]  P1 Remember sender profile locally for repeat use
 
 ### 2.4 Stage 3 — Facts and demand
@@ -187,7 +187,7 @@
 
 ### 3.2 Templates
 
-- [X]  P0 Template index and four active category pages (structure)
+- [X]  P0 Template index and all twelve category pages (structure)
 - [X]  P0 Editable sample letter with obvious placeholders on each template page
 - [X]  P0 Required-information checklist per template
 - [X]  P0 "When this may not be appropriate" section per template
@@ -511,15 +511,15 @@
 ## Phase 14 — Full category and jurisdiction coverage (G5)
 
 - [X]  P1 Contractor dispute: category-specific schema, questions, checklist, warnings, template, composition, readiness, and publication gate; unit and 2 Playwright tests pass
-- [x]  P1 Unpaid wages: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
-- [x]  P1 Property damage: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
-- [x]  P1 Cease and desist: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
-- [x]  P1 Personal loan: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
-- [x]  P1 Landlord-tenant: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
-- [x]  P1 Auto accident: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
-- [x]  P1 Breach of contract: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
-- [x]  P1 Insurance claim: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
-- [ ]  P1 Each remaining category: schema, questions, checklist, warnings, template, export mapping, E2E test
+- [X]  P1 Unpaid wages: category-specific flow — ✅ 4 Dec 2026: generator flow shipped — category facts schema (generated from its published field set), required-field validation with date-order checks, field sections, deterministic composition from the writer's own words, readiness scoring, template page with sample letter/checklist/when-not-appropriate; golden snapshot, schema and composition unit tests plus a Playwright end-to-end run pass
+- [X]  P1 Property damage: category-specific flow — ✅ 4 Dec 2026: generator flow shipped — category facts schema (generated from its published field set), required-field validation with date-order checks, field sections, deterministic composition from the writer's own words, readiness scoring, template page with sample letter/checklist/when-not-appropriate; golden snapshot, schema and composition unit tests plus a Playwright end-to-end run pass
+- [X]  P1 Cease and desist: category-specific flow — ✅ 4 Dec 2026: generator flow shipped — category facts schema (generated from its published field set), required-field validation with date-order checks, field sections, deterministic composition from the writer's own words, readiness scoring, template page with sample letter/checklist/when-not-appropriate; golden snapshot, schema and composition unit tests plus a Playwright end-to-end run pass
+- [X]  P1 Personal loan: category-specific flow — ✅ 4 Dec 2026: generator flow shipped — category facts schema (generated from its published field set), required-field validation with date-order checks, field sections, deterministic composition from the writer's own words, readiness scoring, template page with sample letter/checklist/when-not-appropriate; golden snapshot, schema and composition unit tests plus a Playwright end-to-end run pass
+- [X]  P1 Landlord-tenant: category-specific flow — ✅ 4 Dec 2026: generator flow shipped — category facts schema (generated from its published field set), required-field validation with date-order checks, field sections, deterministic composition from the writer's own words, readiness scoring, template page with sample letter/checklist/when-not-appropriate; golden snapshot, schema and composition unit tests plus a Playwright end-to-end run pass
+- [X]  P1 Auto accident: category-specific flow — ✅ 4 Dec 2026: generator flow shipped — category facts schema (generated from its published field set), required-field validation with date-order checks, field sections, deterministic composition from the writer's own words, readiness scoring, template page with sample letter/checklist/when-not-appropriate; golden snapshot, schema and composition unit tests plus a Playwright end-to-end run pass
+- [X]  P1 Breach of contract: category-specific flow — ✅ 4 Dec 2026: generator flow shipped — category facts schema (generated from its published field set), required-field validation with date-order checks, field sections, deterministic composition from the writer's own words, readiness scoring, template page with sample letter/checklist/when-not-appropriate; golden snapshot, schema and composition unit tests plus a Playwright end-to-end run pass
+- [X]  P1 Insurance claim: category-specific flow — ✅ 4 Dec 2026: generator flow shipped — category facts schema (generated from its published field set), required-field validation with date-order checks, field sections, deterministic composition from the writer's own words, readiness scoring, template page with sample letter/checklist/when-not-appropriate; golden snapshot, schema and composition unit tests plus a Playwright end-to-end run pass
+- [X]  P1 Each remaining category: schema, questions, checklist, warnings, template, export mapping, E2E test — 4 Dec 2026: all twelve categories live; free PDF/TXT/print exports work for every category and DOCX stays gated behind an active license (Playwright: 32 passed, serial)
 - [ ]  P1 51 jurisdiction records internally, published only when approved
 - [ ]  P1 Cease-and-desist safety review and escalation warning
 - [ ]  P1 Auto-accident privacy review (no medical records, optional injury fields)
