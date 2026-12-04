@@ -43,6 +43,21 @@
     0 24px 56px -32px rgba(1, 40, 96, 0.55);
 }
 
+@theme static {
+  /* Opt-in dark palette; the default light theme remains unchanged. */
+  --color-dark-background: #0b1220;
+  --color-dark-surface: #111b2e;
+  --color-dark-surface-raised: #1c2940;
+  --color-dark-border: #697a96;
+  --color-dark-text: #f5f7fc;
+  --color-dark-text-muted: #bbc6d9;
+  --color-dark-primary: #a6c8ff;
+  --color-dark-primary-contrast: #08111f;
+  --color-dark-accent: #ffd166;
+  --color-dark-success: #8de0a8;
+  --color-dark-danger: #ff9f9a;
+}
+
 /* Frosted surfaces ------------------------------------------------- */
 @utility glass {
   background-image: linear-gradient(

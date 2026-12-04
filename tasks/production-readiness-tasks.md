@@ -75,7 +75,7 @@
 - [X]  P0 `Toast` or live-region status component for save + export feedback — `role="status"` regions for autosave, export confirmation and copy failure
 - [X]  P1 `StageNav` for multi-stage forms — `StageNav` reopens completed steps by button; named steps retained for screen readers
 - [x]  P1 `Tooltip` (hover + focus, dismissible) — reusable accessible tooltip is used for tone descriptions; `tests/e2e/contractor-flow.spec.ts` verifies pointer hover/leave, keyboard focus, Escape dismissal, and reopening; 104 unit tests, typecheck, lint, and build pass
-- [ ]  P2 Dark theme tokens (only if a deliberate product decision)
+- [x]  P2 Dark theme tokens — product decision confirmed 4 Dec 2026; added static opt-in Tailwind tokens for dark backgrounds, surfaces, borders, text, primary/accent and status colors; contrast pairs checked against WCAG AA text/non-text thresholds; default light theme unchanged
 
 ### 1.2 Public pages
 
