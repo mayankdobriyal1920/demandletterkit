@@ -55,6 +55,41 @@ describe("verifyWebhookSignature (Paddle Billing format)", () => {
   });
 });
 
+describe("parseWebhookEvent", () => {
+  it("uses Paddle's provider event ID", async () => {
+    const { parseWebhookEvent } = await import("@/lib/paddle");
+    const event = parseWebhookEvent(
+      JSON.stringify({
+        event_type: "transaction.completed",
+        data: { id: "txn_1" },
+        meta: { event_id: "evt_1" },
+      }),
+    );
+
+    expect(event).toEqual({
+      eventType: "transaction.completed",
+      data: { id: "txn_1" },
+      eventId: "evt_1",
+    });
+  });
+
+  it.each([undefined, "", "   "])(
+    "rejects events without a valid provider event ID (%s)",
+    async (eventId) => {
+      const { parseWebhookEvent } = await import("@/lib/paddle");
+      const event = parseWebhookEvent(
+        JSON.stringify({
+          event_type: "transaction.completed",
+          data: { id: "txn_1" },
+          meta: eventId === undefined ? {} : { event_id: eventId },
+        }),
+      );
+
+      expect(event).toBeNull();
+    },
+  );
+});
+
 describe("extractEntitlementFromTransaction (webhook payload shape)", () => {
   async function loadExtractor() {
     vi.stubEnv("PADDLE_WEBHOOK_SECRET", "test-secret");

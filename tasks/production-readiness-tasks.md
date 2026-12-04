@@ -209,7 +209,7 @@
 
 - [x]  P0 Legal data model: `licenses_id`, `case_id`, `rule_key`, summary, source, citation, effective date, verified date, next review, review status, reviewer, exceptions, version — ✅ 4 Dec 2026: `lib/legal/content.ts` with LegalContent type, fail-closed publication gate (isLegalContentPublishable), getLegalContent and getPublishableRuleKeys; unit tests in lib/legal/content.test.ts
 - [x]  P0 Source hierarchy documented and enforced in review checklist — ✅ 4 Dec 2026: `docs/editorial-workflow.md` defines the §8.3 hierarchy and mandatory pre-review checks; `lib/legal/content.ts` requires an official source type and rejects secondary sources as definitive rule authority, covered by `lib/legal/content.test.ts`
-- [ ]  P0 Publication gate: no category/template/guide renders unless all fields present
+- [x]  P0 Publication gate: no category/template/guide renders unless all fields present — ✅ 4 Dec 2026: `isTemplatePublishable`/`getTemplateContent` (lib/templates/content.ts), `isGuidePublishable`/`getGuide`/`publishedGuides` (lib/guides/data.ts), and `isLegalContentPublishable`/`getLegalContent` (lib/legal/content.ts) all fail-closed; routes return `notFound()` for unpublishable content; e2e coverage in tests/e2e/publication-gate.spec.ts (404 for non-existent slugs, full rendering for published content)
 - [ ]  P0 Fail-closed behaviour for high-risk category/jurisdiction pairs
 - [ ]  P1 Eligibility matrix: approved / restricted / pending / disabled
 - [ ]  P1 First verified state batch for case-kit (priority states by demand)

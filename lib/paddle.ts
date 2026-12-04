@@ -132,13 +132,30 @@ export function parseWebhookEvent(rawBody: string): {
   eventId: string;
 } | null {
   try {
-    const payload = JSON.parse(rawBody);
+    const payload = JSON.parse(rawBody) as {
+      event_type?: unknown;
+      data?: unknown;
+      meta?: { event_id?: unknown } | null;
+    };
     // Paddle webhook format: { event_type, data, meta: { event_id } }
-    if (!payload.event_type || !payload.data) return null;
+    const eventId = payload.meta?.event_id;
+    if (
+      typeof payload.event_type !== "string" ||
+      payload.event_type.trim() === "" ||
+      typeof payload.data !== "object" ||
+      payload.data === null ||
+      Array.isArray(payload.data) ||
+      typeof eventId !== "string" ||
+      eventId.trim() === "" ||
+      eventId.trim() !== eventId
+    ) {
+      return null;
+    }
+
     return {
       eventType: payload.event_type,
       data: payload.data as Record<string, unknown>,
-      eventId: payload.meta?.event_id ?? crypto.randomUUID(),
+      eventId,
     };
   } catch {
     return null;

@@ -10,6 +10,10 @@ import {
 } from "@/lib/paddle";
 import { signLicenseToken, generateLicenseKey, hashLicenseKey } from "@/lib/server/license";
 import { getPool } from "@/lib/server/db";
+import {
+  processWebhookEventOnce,
+  type WebhookEventClient,
+} from "@/lib/server/webhook-events";
 import { sendPurchaseConfirmation } from "@/lib/email";
 import { logger, logRequest, logError, logSecurityEvent } from "@/lib/logger";
 
@@ -39,6 +43,26 @@ async function fetchCustomerEmail(customerId: string, requestId: string): Promis
     logger.warn("Error fetching customer email", { requestId, customerId, error: String(e) });
     return null;
   }
+}
+
+async function resolveCustomerEmail(
+  event: { eventType: string; data: Record<string, unknown> },
+  requestId: string,
+): Promise<string | null> {
+  if (event.eventType !== "transaction.completed") return null;
+
+  const entitlement = extractEntitlementFromTransaction(event.data);
+  if (!entitlement) return null;
+  if (entitlement.customerEmail) return entitlement.customerEmail;
+  if (
+    !entitlement.customerId ||
+    !entitlement.priceId ||
+    !priceIdToEntitlement(entitlement.priceId)
+  ) {
+    return null;
+  }
+
+  return fetchCustomerEmail(entitlement.customerId, requestId);
 }
 
 /** Events we handle */
@@ -79,17 +103,62 @@ export async function POST(request: Request) {
 
   // Parse event
   const event = parseWebhookEvent(rawBody);
-  if (!event || !HANDLED_EVENTS.has(event.eventType)) {
+  if (!event) {
+    logSecurityEvent(requestId, "invalid_input", {
+      path: "/api/v1/webhooks/paddle",
+      reason: "invalid_event_payload",
+    });
+    return NextResponse.json(
+      { error: { code: "invalid_payload", message: "A valid Paddle event is required." } },
+      { status: 400, headers: noStore },
+    );
+  }
+
+  if (!HANDLED_EVENTS.has(event.eventType)) {
     // Acknowledge but don't process unknown events
     logRequest(requestId, "POST", "/api/v1/webhooks/paddle", 200, Date.now() - start, {
-      eventType: event?.eventType ?? "unknown",
+      eventType: event.eventType,
       handled: false,
     });
     return NextResponse.json({ received: true }, { headers: noStore });
   }
 
   try {
-    await handleEvent(event, requestId);
+    const customerEmail = await resolveCustomerEmail(event, requestId);
+    const client = await getPool().connect();
+    let duplicate = false;
+    let afterCommit: (() => Promise<void>) | undefined;
+    try {
+      const result = await processWebhookEventOnce(
+        {
+          query: (query, values) => client.query(query, values),
+        },
+        {
+          provider: "paddle",
+          eventId: event.eventId,
+          eventType: event.eventType,
+        },
+        (transactionClient) =>
+          handleEvent(event, requestId, transactionClient, customerEmail),
+      );
+      duplicate = result.duplicate;
+      if (!result.duplicate) afterCommit = result.value;
+    } finally {
+      client.release();
+    }
+
+    if (duplicate) {
+      logRequest(requestId, "POST", "/api/v1/webhooks/paddle", 200, Date.now() - start, {
+        eventType: event.eventType,
+        eventId: event.eventId,
+        handled: true,
+        duplicate: true,
+      });
+      return NextResponse.json({ received: true }, { headers: noStore });
+    }
+
+    if (afterCommit) await afterCommit();
+
     logRequest(requestId, "POST", "/api/v1/webhooks/paddle", 200, Date.now() - start, {
       eventType: event.eventType,
       eventId: event.eventId,
@@ -97,7 +166,11 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ received: true }, { headers: noStore });
   } catch (error) {
-    logError(requestId, error, { path: "/api/v1/webhooks/paddle", eventType: event.eventType });
+    logError(requestId, error, {
+      path: "/api/v1/webhooks/paddle",
+      eventType: event.eventType,
+      eventId: event.eventId,
+    });
     logRequest(requestId, "POST", "/api/v1/webhooks/paddle", 500, Date.now() - start);
     // Return 500 so Paddle retries
     return NextResponse.json(
@@ -109,8 +182,10 @@ export async function POST(request: Request) {
 
 async function handleEvent(
   event: { eventType: string; data: Record<string, unknown>; eventId: string },
-  requestId: string
-): Promise<void> {
+  requestId: string,
+  client: WebhookEventClient,
+  resolvedCustomerEmail: string | null,
+): Promise<(() => Promise<void>) | undefined> {
   const { eventType, data, eventId } = event;
 
   switch (eventType) {
@@ -122,15 +197,10 @@ async function handleEvent(
       }
 
       const { priceId, customerId, customData, subscriptionId } = entitlement;
-      let customerEmail = entitlement.customerEmail;
+      const customerEmail = resolvedCustomerEmail ?? entitlement.customerEmail;
       if (!priceId) {
         logger.warn("Transaction completed but no price ID found", { requestId, eventId, items: Array.isArray(data.items) ? data.items.length : 0 });
         return;
-      }
-
-      // Webhook payloads lack the email — fetch it from the Paddle API
-      if (!customerEmail && customerId) {
-        customerEmail = await fetchCustomerEmail(customerId, requestId);
       }
 
       const mapped = priceIdToEntitlement(priceId);
@@ -146,51 +216,23 @@ async function handleEvent(
       const keyHash = hashLicenseKey(licenseKey);
       const maxActivations = interval === "month" || interval === "year" ? 3 : 1;
 
-      const pool = getPool();
-      const client = await pool.connect();
-      try {
-        await client.query(
-          `INSERT INTO licenses
-             (license_key_hash, plan, status, max_activations,
-              paddle_transaction_id, paddle_customer_id, paddle_subscription_id, customer_email)
-           VALUES ($1, $2, 'active', $3, $4, $5, $6, $7)
-           ON CONFLICT (license_key_hash) DO UPDATE
-             SET status = 'active', updated_at = NOW()`,
-          [
-            keyHash,
-            plan,
-            maxActivations,
-            (data.id as string) ?? null,
-            customerId,
-            subscriptionId,
-            customerEmail,
-          ]
-        );
-      } finally {
-        client.release();
-      }
-
-      // Email the license key to the buyer (best-effort — never fail the webhook)
-      if (customerEmail) {
-        const emailResult = await sendPurchaseConfirmation(customerEmail, { licenseKey });
-        if (!emailResult.success) {
-          logger.warn("License email failed", {
-            requestId,
-            eventId,
-            error: emailResult.error ?? "unknown",
-            licenseId: licenseKey.slice(0, 8),
-          });
-        } else {
-          logger.info("License email sent", { requestId, eventId });
-        }
-      } else {
-        logger.warn("No customer email — license key not emailed", {
-          requestId,
-          eventId,
+      await client.query(
+        `INSERT INTO licenses
+           (license_key_hash, plan, status, max_activations,
+            paddle_transaction_id, paddle_customer_id, paddle_subscription_id, customer_email)
+         VALUES ($1, $2, 'active', $3, $4, $5, $6, $7)
+         ON CONFLICT (license_key_hash) DO UPDATE
+           SET status = 'active', updated_at = NOW()`,
+        [
+          keyHash,
+          plan,
+          maxActivations,
+          (data.id as string) ?? null,
           customerId,
-          licenseId: licenseKey.slice(0, 8),
-        });
-      }
+          subscriptionId,
+          customerEmail,
+        ],
+      );
 
       // Sign JWT for future client pickup
       const payload = {
@@ -202,21 +244,41 @@ async function handleEvent(
       };
       await signLicenseToken(payload);
 
-      const handleStart = Date.now();
-      logRequest(requestId, "POST", "/api/v1/webhooks/paddle", 200, Date.now() - handleStart, {
-        requestId,
-        eventId,
-        plan,
-        interval,
-        customerEmail: customerEmail ?? "unknown",
-        subscriptionId: subscriptionId ?? "none",
-        licenseStored: true,
-      });
-
       // In a full implementation, we'd push this to the client via SSE or
       // the client would poll /api/v1/license/status. For now, the client
       // will fetch the token on next license check.
-      break;
+      return async () => {
+        if (!customerEmail) {
+          logger.warn("No customer email — license key not emailed", {
+            requestId,
+            eventId,
+            customerId,
+            licenseId: licenseKey.slice(0, 8),
+          });
+          return;
+        }
+
+        try {
+          const emailResult = await sendPurchaseConfirmation(customerEmail, { licenseKey });
+          if (!emailResult.success) {
+            logger.warn("License email failed", {
+              requestId,
+              eventId,
+              error: emailResult.error ?? "unknown",
+              licenseId: licenseKey.slice(0, 8),
+            });
+          } else {
+            logger.info("License email sent", { requestId, eventId });
+          }
+        } catch (error) {
+          logError(requestId, error, {
+            path: "/api/v1/webhooks/paddle",
+            eventType,
+            eventId,
+            phase: "purchase_confirmation",
+          });
+        }
+      };
     }
 
     case "subscription.canceled":
