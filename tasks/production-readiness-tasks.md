@@ -193,7 +193,7 @@
 - [X]  P0 "When this may not be appropriate" section per template
 - [X]  P0 Last-reviewed date, author and reviewer fields
 - [X]  P0 Template version identifier stored with the document
-- [ ]  P1 Copy / download / start-from-template actions
+- [x]  P1 Copy / download / start-from-template actions — ✅ 4 Dec 2026: template pages render a Copy sample letter (clipboard), Download TXT and Start from template in generator (category deep-link) action row; covered by unit-ready client component and Playwright (`tests/e2e/template-actions.spec.ts`)
 - [ ]  P1 Related guides and related templates
 
 ### 3.3 Editorial library (§11)

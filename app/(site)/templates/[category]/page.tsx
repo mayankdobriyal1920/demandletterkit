@@ -10,6 +10,7 @@ import { AdSenseAd } from "@/components/ads/adsense-ad";
 import { availableCategories, getCategory } from "@/lib/categories";
 import type { Category } from "@/lib/categories";
 import { getTemplateContent } from "@/lib/templates/content";
+import { TemplateActions } from "@/components/marketing/template-actions";
 
 type Props = PageProps<"/templates/[category]">;
 
@@ -146,6 +147,10 @@ function TemplateView({
               Reviewed {content.lastReviewed} · Version {content.version} ·
               Author: {content.author} · Reviewer: {content.reviewer}
             </p>
+            <TemplateActions
+              categorySlug={category.slug}
+              content={content}
+            />
           </div>
 
           <div>
