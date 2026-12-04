@@ -49,6 +49,7 @@ export const footerNav = [
   {
     heading: "Trust",
     links: [
+      { href: "/trust-center", label: "Trust center" },
       { href: "/editorial-policy", label: "Editorial policy" },
       { href: "/legal-review-policy", label: "Legal review policy" },
       { href: "/legal-disclaimer", label: "Legal disclaimer" },

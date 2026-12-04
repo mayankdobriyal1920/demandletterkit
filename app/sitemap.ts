@@ -10,7 +10,15 @@ import { site } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
 
-  const staticRoutes = ["", "/templates", "/pricing", "/tools", "/about", "/contact"];
+  const staticRoutes = [
+    "",
+    "/templates",
+    "/pricing",
+    "/tools",
+    "/about",
+    "/contact",
+    "/trust-center",
+  ];
 
   return [
     ...staticRoutes.map((path) => ({

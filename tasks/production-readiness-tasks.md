@@ -88,7 +88,7 @@
 - [X]  P0 404 page
 - [x]  P1 Guides index with real articles — index links to 10 complete published guides; listings and slug routes now use the fail-closed editorial gate, including required HTTPS sources; unit and Playwright tests verify the library and article route
 - [x]  P1 Real contact form with spam protection and rate limiting — server validation, honeypot, same-origin check, bounded request body, Resend delivery, and contact API/Playwright coverage; uses the existing in-memory 3-per-5-minute limiter (single instance only)
-- [ ]  P1 Trust centre page: security practices, review scope, source freshness, status
+- [x]  P1 Trust centre page: documents verified controls and limits, legal-review scope, guide review dates, basic liveness endpoint and correction/security reporting; Playwright coverage checks disclosures, footer navigation and sitemap
 - [ ]  P2 Referral / affiliate disclosure page
 
 ---
