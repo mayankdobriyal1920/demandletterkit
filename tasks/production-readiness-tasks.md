@@ -74,7 +74,7 @@
 - [x]  P0 `Alert` / inline error / empty state / skeleton — reusable accessible primitives integrated into checkout/export errors, generator fields, activation empty state, and plan loading; feedback tests cover alert semantics, field-error linkage, empty-state labeling, and decorative skeletons; unit tests, typecheck, lint, and build pass
 - [X]  P0 `Toast` or live-region status component for save + export feedback — `role="status"` regions for autosave, export confirmation and copy failure
 - [X]  P1 `StageNav` for multi-stage forms — `StageNav` reopens completed steps by button; named steps retained for screen readers
-- [ ]  P1 `Tooltip` (hover + focus, dismissible)
+- [x]  P1 `Tooltip` (hover + focus, dismissible) — reusable accessible tooltip is used for tone descriptions; `tests/e2e/contractor-flow.spec.ts` verifies pointer hover/leave, keyboard focus, Escape dismissal, and reopening; 104 unit tests, typecheck, lint, and build pass
 - [ ]  P2 Dark theme tokens (only if a deliberate product decision)
 
 ### 1.2 Public pages
