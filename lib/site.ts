@@ -10,7 +10,7 @@ export const site = {
   promise:
     "Prepare a clearer, better-organized legal letter — with practical guidance, editable documents, and state-aware information.",
   description:
-    "A guided legal letter generator with editable templates, a document readiness check, and links to official state resources. General information, not legal advice.",
+    "Build a clear, well-organized legal letter free — templates for security deposits, unpaid invoices and refunds, with a readiness score and PDF export.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   supportEmail: "support@legalletterhub.online",
   locale: "en-US",

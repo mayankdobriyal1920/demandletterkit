@@ -16,7 +16,8 @@ import { availableCategories } from "@/lib/categories";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "LegalLetterHub — Prepare a clearer legal letter",
+  // absolute — skips the "| LegalLetterHub" template suffix (brand already present)
+  title: { absolute: "Free Legal Letter Generator | LegalLetterHub" },
   description: site.description,
   alternates: { canonical: "/" },
 };
