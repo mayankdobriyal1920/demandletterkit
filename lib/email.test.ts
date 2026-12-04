@@ -3,6 +3,7 @@ import {
   purchaseConfirmationHtml,
   purchaseReceiptEmail,
   licenseExpiringEmail,
+  letterEmailHtml,
   sendEmail,
   sendPurchaseConfirmation,
 } from "@/lib/email";
@@ -87,6 +88,38 @@ describe("other transactional templates", () => {
     expect(html).toContain("7 days");
     expect(html).toContain("Renew now");
     expect(text).toContain("Business Pro");
+  });
+});
+
+describe("letter email template (email-to-self)", () => {
+  it("includes the reference, category and letter text", () => {
+    const { subject, html, text } = letterEmailHtml({
+      letterText: "Dear Sir or Madam,\n\nThis is the letter body.",
+      reference: "LLH-ABCD1234",
+      category: "security-deposit",
+    });
+    expect(subject).toContain("LLH-ABCD1234");
+    expect(html).toContain("LLH-ABCD1234");
+    expect(html).toContain("security-deposit");
+    expect(text).toContain("This is the letter body.");
+    expect(text).toContain("General information only - not legal advice.");
+  });
+
+  it("escapes HTML in the letter body", () => {
+    const { html } = letterEmailHtml({
+      letterText: "<script>alert('x')</script>Dear Sir,",
+      reference: "LLH-SAFE",
+    });
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
+  });
+
+  it("omits the category line when no category is given", () => {
+    const { html } = letterEmailHtml({
+      letterText: "Body.",
+      reference: "LLH-NOCAT",
+    });
+    expect(html).not.toContain("Category:");
   });
 });
 

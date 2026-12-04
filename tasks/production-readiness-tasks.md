@@ -157,7 +157,7 @@
 - [X]  P0 Paid: DOCX gated by entitlement — ✅ 4 Dec 2026: DOCX export built (`lib/export/docx.ts`, `docx` OOXML lib) and gated in the export step (licensed → download; free → upgrade chip). Enhanced case documents (evidence index pack) still pending
 - [X]  P0 Download confirmation with receipt/reference — reference + time, no charge or receipt claimed
 - [X]  P0 Refund and support links on the confirmation
-- [ ]  P1 Email-to-self (only with explicit consent and a real provider)
+- [x]  P1 Email-to-self (only with explicit consent and a real provider) — ✅ 4 Dec 2026: `POST /api/v1/letter/email-self` sends the composed letter to the writer's own address via Resend (`sendEmail`), gated behind `RESEND_API_KEY` (honest 503 when unconfigured), same-origin + rate-limit + bounded-body + Zod validation, explicit consent checkbox required, nothing logged; UI consent gating + honest degradation covered by unit tests and Playwright (`tests/e2e/email-self.spec.ts`)
 
 ### 2.7 Composition engine
 

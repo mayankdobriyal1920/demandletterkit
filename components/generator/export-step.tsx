@@ -55,6 +55,10 @@ export function ExportStep({
   );
   const [docxState, setDocxState] = useState<"idle" | "building" | "done" | "failed">("idle");
   const [previewingPrint, setPreviewingPrint] = useState(false);
+  const [emailState, setEmailState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
   const { isActive, plan } = useLicense();
   const licensed = isActive && plan !== "free";
 
@@ -131,6 +135,41 @@ export function ExportStep({
     flushDraft();
     confirm("Print");
     window.print();
+  }
+
+  async function emailSelf(formData: {
+    email: string;
+    consent: boolean;
+  }) {
+    setEmailState("sending");
+    setEmailError(null);
+    try {
+      const response = await fetch("/api/v1/letter/email-self", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.email.trim(),
+          letterText: letter.text,
+          reference: letter.reference,
+          category: category?.slug,
+          consent: formData.consent,
+        }),
+      });
+      const body = (await response.json()) as Record<string, unknown>;
+      if (!response.ok || !body.success) {
+        setEmailState("failed");
+        setEmailError(
+          typeof body.message === "string" ? body.message : "Could not send the email.",
+        );
+        return;
+      }
+      setEmailState("sent");
+      flushDraft();
+      confirm("Email");
+    } catch {
+      setEmailState("failed");
+      setEmailError("Could not send the email. Try again later.");
+    }
   }
 
   return (
@@ -237,6 +276,70 @@ export function ExportStep({
               </Button>
             }
           />
+          <ExportCard
+            icon={<Mail aria-hidden="true" className="size-5" />}
+            title="Email to myself"
+            description="Send a copy to your inbox with your explicit consent."
+            action={
+              <div className="space-y-3">
+                <label className="flex items-start gap-2 text-sm leading-relaxed">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value.trim())}
+                    placeholder="you@example.com"
+                    className="flex-shrink-0 w-full sm:w-auto border rounded px-2 py-1.5 text-sm disabled:opacity-50"
+                    disabled={emailState === "sending"}
+                  />
+                  <span className="mt-0.5 text-ink/60">Send this letter to:</span>
+                </label>
+                <label className="flex items-center gap-2 text-sm text-ink/70 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    className="shrink-0"
+                    disabled={emailState === "sending"}
+                  />
+                  I explicitly consent to this letter being emailed to the
+                  address above. No copy is stored on our servers.
+                </label>
+                {emailError ? (
+                  <p className="rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-sm text-ink/75">
+                    {emailError}
+                  </p>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={
+                    emailState === "sending" ||
+                    !consent ||
+                    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+                  }
+                  onClick={() => emailSelf({ email, consent })}
+                  className="w-full sm:w-auto"
+                >
+                  {emailState === "sending" ? (
+                    <>
+                      <Loader2 aria-hidden="true" className="size-4 animate-spin mr-1.5" />
+                      Sending…
+                    </>
+                  ) : emailState === "sent" ? (
+                    <>
+                      <Check className="size-4 mr-1.5 text-success" aria-hidden="true" />
+                      Sent
+                    </>
+                  ) : (
+                    <>
+                      <Mail aria-hidden="true" className="size-4 mr-1.5" />
+                      Send to my email
+                    </>
+                  )}
+                </Button>
+              </div>
+            }
+          />
         </div>
       )}
 
@@ -256,7 +359,9 @@ export function ExportStep({
             <Check aria-hidden="true" className="size-4 text-royal" />
             {confirmation.format === "Print"
               ? "Print dialog opened"
-              : `${confirmation.format} download started`}
+              : confirmation.format === "Email"
+                ? "Email sent"
+                : `${confirmation.format} download started`}
           </h2>
           <p className="mt-1 text-sm text-ink/70">
             Reference <span className="font-mono">{confirmation.reference}</span>{" "}

@@ -181,6 +181,46 @@ export function purchaseReceiptEmail(
   return { subject, html, text };
 }
 
+/** Email-to-self of a composed letter. Never logs the letter text. */
+export function letterEmailHtml(vars: {
+  letterText: string;
+  reference: string;
+  category?: string;
+}): { subject: string; html: string; text: string } {
+  const subject = `Your LegalLetterHub letter — ${vars.reference}`;
+  const text = [
+    `Your LegalLetterHub letter (${vars.reference})`,
+    vars.category ? `Category: ${vars.category}` : "",
+    "",
+    vars.letterText,
+    "",
+    "---",
+    "General information only - not legal advice.",
+    "Keep a copy of this letter and proof of sending.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const html = `
+<!DOCTYPE html>
+<html>
+<body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#0a1f33;">
+  <h1 style="color:#2b7bbd;">Your LegalLetterHub letter</h1>
+  <p><strong>Reference:</strong> ${vars.reference}</p>
+  ${
+    vars.category
+      ? `<p><strong>Category:</strong> ${vars.category}</p>`
+      : ""
+  }
+  <pre style="white-space:pre-wrap;font:inherit;background:#f5f7fa;border:1px solid #dbe3ec;border-radius:8px;padding:16px;">${vars.letterText.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</pre>
+  <p style="color:#666;font-size:12px;margin-top:24px;">
+    General information only - not legal advice. Keep a copy of this letter
+    and proof of sending.
+  </p>
+</body>
+</html>`;
+  return { subject, html, text };
+}
+
 /** License expiration warning email */
 export function licenseExpiringEmail(
   planName: string,
