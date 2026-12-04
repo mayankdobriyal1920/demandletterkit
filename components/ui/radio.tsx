@@ -12,6 +12,8 @@ interface RadioProps {
   checked?: boolean;
   /** Disabled state */
   disabled?: boolean;
+  /** Position of the label relative to the radio */
+  labelPosition?: "left" | "right";
   /** onChange handler */
   onChange?: (value: string) => void;
   /** Name for radio group */
@@ -29,6 +31,7 @@ export function Radio({
   label,
   checked = false,
   disabled = false,
+  labelPosition = "right",
   onChange,
   name,
   className,

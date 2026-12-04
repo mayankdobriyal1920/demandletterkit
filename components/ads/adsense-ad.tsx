@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { isAnalyticsConsentGranted } from "@/lib/consent";
+
+declare global {
+  interface Window {
+    adsbygoogle?: Record<string, unknown>[];
+  }
+}
 
 /**
  * AdSense ad unit. Only renders when analytics consent is granted.
@@ -21,20 +27,16 @@ export function AdSenseAd({
   width?: number;
   height?: number;
 }) {
-  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (!isAnalyticsConsentGranted()) return;
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adsbygoogle.push({});
+  }, []);
 
   // Only render ads if analytics consent is granted
   if (!isAnalyticsConsentGranted()) {
     return null;
   }
-
-  useEffect(() => {
-    // Request Paddle ad refresh when component mounts
-    if (typeof window !== "undefined" && (window as any).adsbygoogle) {
-      (window as any).adsbygoogle = (window as any).adsbygoogle || [];
-      (window as any).adsbygoogle.push({});
-    }
-  }, []);
 
   return (
     <div

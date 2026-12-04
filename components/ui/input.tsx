@@ -60,4 +60,5 @@ export function Input({
         className
       )}
     />
-  </input>
+  );
+}

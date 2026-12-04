@@ -31,13 +31,12 @@ export function Checkbox({
   labelPosition = "right",
   className,
 }: CheckboxProps) {
-  const [isChecked, setChecked] = useState(defaultChecked ?? false);
-  const isControlled = controlled !== undefined;
-  const isChecked = controlled ? controlled : isChecked;
+  const [uncontrolledChecked, setChecked] = useState(defaultChecked);
+  const isChecked = controlled ?? uncontrolledChecked;
 
   const handleChange = () => {
     if (disabled) return;
-    if (!isControlled) {
+    if (controlled === undefined) {
       setChecked(!isChecked);
     }
     onChange?.(!isChecked);

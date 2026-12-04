@@ -90,7 +90,7 @@ function TemplateView({ category }: { category: Category }) {
         <p className="text-xs font-semibold text-ink/40 uppercase tracking-wider">
           Advertisement
         </p>
-        <AdSenseAd priceId="3799865968" width={336} height={280} />
+        <AdSenseAd adSlot="3799865968" width={336} height={280} />
       </div>
 
       <section className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_20rem] lg:gap-8">

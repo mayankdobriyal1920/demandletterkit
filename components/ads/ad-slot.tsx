@@ -28,7 +28,6 @@ export default function AdSlot({
   useEffect(() => {
     if (pushed.current) return;
     try {
-      // @ts-expect-error adsbygoogle is injected by the AdSense loader script
       (window.adsbygoogle = window.adsbygoogle || []).push({});
       pushed.current = true;
     } catch {

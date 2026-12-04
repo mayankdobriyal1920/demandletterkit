@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Key, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CheckoutButton } from "@/components/checkout/CheckoutButton";
 import { activateLicense, deactivateLicense, useLicense } from "@/hooks/useLicense";
 import { cn } from "@/lib/utils";
 import type { PlanTier } from "@/lib/license";
@@ -78,7 +79,7 @@ export function LicenseKeyEntry({
             </Button>
           </div>
         </div>
-      )} : (
+      ) : (
         <>
           <div className="flex flex-col gap-4">
             <div className="flex items-start gap-3">

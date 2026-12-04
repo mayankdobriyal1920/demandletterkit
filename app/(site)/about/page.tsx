@@ -44,7 +44,7 @@ export default function AboutPage() {
           <p className="text-xs font-semibold text-ink/40 uppercase tracking-wider">
             Advertisement
           </p>
-          <AdSenseAd priceId="3799865968" width={336} height={280} />
+          <AdSenseAd adSlot="3799865968" width={336} height={280} />
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
