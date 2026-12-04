@@ -333,7 +333,7 @@
 - [x]  P0 Secure cookies (`HttpOnly`, `Secure`, `SameSite`) — ✅ 4 Dec 2026: No server-side cookies are set anywhere in the app. All state is stored in localStorage (drafts, consent state). Third-party cookies (GTM/analytics) are set by external scripts, not by our server.
 - [X]  P0 Secrets only in environment variables; separate dev/preview/prod
 - [X]  P0 No secrets in client bundles, source maps or logs
-- [ ]  P0 Dependency scanning and secret scanning in CI
+- [x]  P0 Dependency scanning and secret scanning in CI — ✅ 4 Dec 2026: `.github/workflows/ci.yml` with Node.js CI (typecheck, lint, tests, build), dependency scanning via `npm audit --production`, and secret scanning via gitleaks action. Runs on push/PR to main.
 - [ ]  P0 Threat model: IDOR, XSS, CSRF, SSRF, injection, malware upload, ATO, privilege escalation, payment fraud, webhook replay, prompt injection
 - [ ]  P1 Admin MFA and role-based access control
 - [ ]  P1 Audit log for license key, payments and entitlement changes
