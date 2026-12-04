@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // 301 map for renamed slugs — preserves backlinks and Search Console history
+  async redirects() {
+    return [
+      { source: "/demand-letter-generator", destination: "/legal-letter-generator", permanent: true },
+      { source: "/demand-letter-generator/:path*", destination: "/legal-letter-generator/:path*", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

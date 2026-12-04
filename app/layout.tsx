@@ -51,6 +51,27 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+/** Site-wide structured data: Organization + WebSite (Google rich results) */
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: site.name,
+  legalName: site.legalName,
+  url: site.url,
+  email: site.supportEmail,
+  description: site.description,
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  inLanguage: site.locale,
+  publisher: { "@type": "Organization", name: site.name, url: site.url },
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -58,6 +79,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-paper text-ink">
+        {/* Site-wide structured data */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
+
         {/* Google tag (GTM-NVBGDM78) — beforeInteractive injects the loader
             into the server-rendered <head>; the inline dataLayer bootstrap is
             rendered verbatim so crawlers see the full Google tag snippet. */}
