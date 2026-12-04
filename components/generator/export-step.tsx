@@ -131,6 +131,9 @@ export function ExportStep({
       const pdf = buildLetterPdf(letter.text, {
         reference: letter.reference,
         generatedOn: new Date().toISOString().slice(0, 10),
+        evidence: Array.isArray(draft.data.facts?.evidence)
+          ? draft.data.facts.evidence.filter((item) => item.label.trim())
+          : [],
       });
       downloadFile(fileName, "application/pdf", [pdf]);
       const duration = Date.now() - start;
@@ -147,6 +150,9 @@ export function ExportStep({
       const docx = await buildLetterDocx(letter.text, {
         reference: letter.reference,
         generatedOn: new Date().toISOString().slice(0, 10),
+        evidence: Array.isArray(draft.data.facts?.evidence)
+          ? draft.data.facts.evidence.filter((item) => item.label.trim())
+          : [],
       });
       downloadFile(
         letterFilename(categorySlug, letter.reference, "docx"),

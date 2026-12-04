@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { POST } from "./route";
+import { buildLetterPdf } from "@/lib/export/pdf";
 import { launchCategorySlugs } from "@/lib/letter/types";
 
 const validPayload = {
@@ -124,5 +125,31 @@ describe("server-side PDF generation", () => {
     const headerTime = response.headers.get("x-response-time-ms");
     expect(headerTime).toBeDefined();
     expect(Number(headerTime)).toBeLessThan(15000);
+  });
+
+  it("includes evidence items in the PDF when provided", () => {
+    const pdf = buildLetterPdf("Dear Sir or Madam,\n\nThis is the letter body.", {
+      reference: "LLH-TEST",
+      generatedOn: "2026-12-04",
+      evidence: [
+        { label: "Move-out photos", date: "2026-02-28", notes: "" },
+        { label: "Deductions notice", date: "2026-03-05", notes: "Itemized deductions received" },
+      ],
+    });
+    const text = new TextDecoder().decode(pdf);
+    // Evidence section heading and items should appear in the PDF text stream
+    expect(text).toContain("Evidence");
+    expect(text).toContain("Move-out photos");
+    expect(text).toContain("Deductions notice");
+  });
+
+  it("does not include evidence section when no evidence provided", () => {
+    const pdf = buildLetterPdf("Dear Sir or Madam,\n\nThis is the letter body.", {
+      reference: "LLH-TEST",
+      generatedOn: "2026-12-04",
+    });
+    const text = new TextDecoder().decode(pdf);
+    // No evidence section heading should appear
+    expect(text).not.toContain("Evidence");
   });
 });

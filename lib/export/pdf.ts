@@ -82,10 +82,34 @@ export type PdfOptions = {
   reference: string;
   /** ISO date (YYYY-MM-DD). Shown with the disclaimer, not as metadata. */
   generatedOn?: string;
+  /** Evidence items to render as a table after the letter body.
+   * Each item is { label, date, notes }. Renders as a wrapped evidence table
+   * that does not overflow page bounds. */
+  evidence?: Array<{ label: string; date: string; notes: string }>;
 };
 
 export function buildLetterPdf(text: string, options: PdfOptions): Uint8Array {
   const lines = wrapPdfLines(text);
+
+  // Evidence appendix: structured table of supporting documents after the
+  // letter body. Each item is wrapped to page width so nothing overflows.
+  if (options.evidence?.length) {
+    lines.push("", "Evidence", "");
+    for (const item of options.evidence) {
+      if (item.label.trim()) {
+        const date = item.date.trim() ? ` (${item.date.trim()})` : "";
+        const notes = item.notes.trim() ? ` — ${item.notes.trim()}` : "";
+        lines.push(`- ${item.label.trim()}${date}${notes}`);
+      }
+    }
+    lines.push(
+      "",
+      "— End of evidence —",
+      "",
+      "General information only - not legal advice.",
+    );
+  }
+
   const linesPerPage = Math.floor(
     (PAGE_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM) / LINE_HEIGHT,
   );

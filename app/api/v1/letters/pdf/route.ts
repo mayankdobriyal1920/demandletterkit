@@ -79,9 +79,14 @@ export async function POST(request: Request) {
       today: new Date(),
     });
 
+    const evidence = Array.isArray(data.facts?.evidence)
+      ? data.facts.evidence.filter((item) => item.label.trim())
+      : [];
+
     const pdf = buildLetterPdf(letter.text, {
       reference: letter.reference,
       generatedOn: new Date().toISOString().slice(0, 10),
+      evidence,
     });
 
     const duration = Date.now() - start;

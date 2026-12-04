@@ -22,6 +22,10 @@ export type DocxOptions = {
   reference: string;
   /** ISO date (YYYY-MM-DD). Shown with the disclaimer, not as metadata. */
   generatedOn?: string;
+  /** Evidence items to render as a section after the letter body.
+   * Each item is { label, date, notes }. Renders as separate paragraphs
+   * that paginate naturally and do not overflow page bounds. */
+  evidence?: Array<{ label: string; date: string; notes: string }>;
 };
 
 export type LetterBlock =
@@ -136,6 +140,44 @@ export async function buildLetterDocx(
           }),
         );
     }
+  }
+
+  // Evidence appendix: structured table of supporting documents after the
+  // letter body. Each item renders as its own paragraph that paginates
+  // naturally and does not overflow page bounds.
+  if (options.evidence?.length) {
+    children.push(
+      new Paragraph({
+        children: [new TextRun({ text: "Evidence", bold: true })],
+        spacing: { before: 240, after: 120 },
+        heading: "Heading2",
+      }),
+    );
+    for (const item of options.evidence) {
+      if (item.label.trim()) {
+        const date = item.date.trim() ? ` (${item.date.trim()})` : "";
+        const notes = item.notes.trim() ? ` — ${item.notes.trim()}` : "";
+        children.push(
+          new Paragraph({
+            children: [new TextRun({ text: `- ${item.label.trim()}${date}${notes}` })],
+            spacing: { after: 80 },
+          }),
+        );
+      }
+    }
+    children.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: "— End of evidence —",
+            italics: true,
+            size: 18,
+            color: "666666",
+          }),
+        ],
+        spacing: { before: 240, after: 0 },
+      }),
+    );
   }
 
   const generatedOn = options.generatedOn ?? new Date().toISOString().slice(0, 10);

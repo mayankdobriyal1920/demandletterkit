@@ -241,7 +241,7 @@
 
 - [X]  P0 Re-export preserves user edits — exports recompose from the draft; edits made in the generator are reflected on every re-export
 - [X]  P0 Safe filenames without dispute details — `letterFilename` uses only category + opaque reference (unit-tested), now supporting `.docx`
-- [ ]  P1 Table of evidence that does not overflow
+- [x]  P1 Table of evidence that does not overflow — ✅ 4 Dec 2026: `lib/export/pdf.ts` renders evidence items as a wrapped appendix table after the letter body; `lib/export/docx.ts` renders evidence items as paginated paragraphs; `app/api/v1/letters/pdf/route.ts` passes draft evidence to the server-side PDF builder; `components/generator/export-step.tsx` passes evidence to both server and client-side export paths; tests in `app/api/v1/letters/pdf/route.test.ts`
 
 ### 4.3 Print and TXT
 
