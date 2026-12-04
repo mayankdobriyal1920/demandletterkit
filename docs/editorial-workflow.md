@@ -12,8 +12,9 @@
 
 Every factual claim must trace to an official source.
 
+- Apply the source hierarchy in spec §8.3: official state legislature/statutory source; official state agency; official state judiciary/court; official federal agency for federal rules. A qualified legal secondary source may be used only as clearly labelled explanatory context.
 - Identify the official source before drafting (e.g. USA.gov state consumer offices, FTC, CFPB, USPS, a state labor office, a state attorney general).
-- Record for each source: `label`, `url`, `effective_date`, `verified_at` and a `review_owner`.
+- Record for each source: `label`, `url`, `source_type`, `effective_date`, `verified_at` and a `review_owner`.
 - No statute, deadline, citation, penalty calculation or state-specific legal claim may appear without an official source plus `effective_date`, `verified_at` and a review owner (honesty gate).
 - Examples in drafts must be fictional and clearly labelled as fictional.
 
@@ -30,10 +31,16 @@ Use the article template (`lib/guides/types.ts`):
 
 Before review, verify every claim against its official source.
 
+- Complete this source-hierarchy review checklist before legal review:
+  - [ ] The source type and applicable jurisdiction are recorded.
+  - [ ] The highest applicable official source in the hierarchy was opened and checked; source scope matches the claim.
+  - [ ] Search snippets are not used as sources.
+  - [ ] A secondary source, if used, is labelled as context and does not establish a definitive legal rule.
 - Confirm each `source.url` resolves and the claim matches the source.
 - Confirm `effective_date` and `verified_at` are present and current.
 - Reject any draft that cites a statute, legal deadline or penalty without an official source.
 - Confirm no PII, invented amounts, or real party names appear in examples.
+- If any checklist item fails or the applicable official source cannot be confirmed, keep the item in draft or `pending-verification`; do not advance it to publication.
 
 ## 4. Legal review
 
@@ -75,6 +82,7 @@ Every published item carries `nextReview`.
 ## Definition of done (per item)
 
 - [ ] Official source with `effective_date`, `verified_at`, `review_owner`
+- [ ] Source hierarchy checklist passes; secondary sources are context only
 - [ ] Draft follows the article/template template
 - [ ] Fact-checked against the source; no invented legal claims
 - [ ] Legal review sign-off recorded (reviewer + date)

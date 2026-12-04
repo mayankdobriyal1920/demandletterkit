@@ -13,6 +13,7 @@ const base: LegalContent = {
   rule_key: "state.deposit.deadline",
   summary: "The landlord must return the deposit within 30 days.",
   source: "State statute § 500",
+  source_type: "state-statute",
   citation: "§ 500",
   effective_date: "2026-01-01",
   verified_date: "2026-12-04",
@@ -28,11 +29,21 @@ describe("legal content publication gate", () => {
     expect(isLegalContentPublishable(base)).toBe(true);
   });
 
+  it.each([
+    "state-statute",
+    "state-agency",
+    "state-court",
+    "federal-agency",
+  ] as const)("accepts official source type %s", (source_type) => {
+    expect(isLegalContentPublishable({ ...base, source_type })).toBe(true);
+  });
+
   it("fails closed when any required field is missing", () => {
     for (const key of [
       "rule_key",
       "summary",
       "source",
+      "source_type",
       "review_status",
       "reviewer",
       "version",
@@ -48,6 +59,12 @@ describe("legal content publication gate", () => {
       review_status: "pending-verification" as LegalContentReviewStatus,
     };
     expect(isLegalContentPublishable(unverified)).toBe(false);
+  });
+
+  it("does not treat a secondary source as authority for a definitive rule", () => {
+    expect(
+      isLegalContentPublishable({ ...base, source_type: "secondary" }),
+    ).toBe(false);
   });
 
   it("returns null for unpublished or missing content", () => {

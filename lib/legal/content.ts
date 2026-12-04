@@ -14,6 +14,13 @@ export type LegalContentReviewStatus =
   | "verified"
   | "unpublished";
 
+export type LegalContentSourceType =
+  | "state-statute"
+  | "state-agency"
+  | "state-court"
+  | "federal-agency"
+  | "secondary";
+
 export type LegalContent = {
   /** Opaque license reference the content applies to, if any. */
   licenses_id: string | null;
@@ -23,8 +30,10 @@ export type LegalContent = {
   rule_key: string;
   /** Plain-language summary of what the source says. */
   summary: string;
-  /** Official source the summary traces to. */
+  /** Named source the summary traces to. */
   source: string;
+  /** Source hierarchy tier; secondary sources cannot establish a definitive rule. */
+  source_type: LegalContentSourceType;
   /** Citation within the source, if any. */
   citation: string | null;
   /** Date the source rule took effect, if known. */
@@ -48,21 +57,33 @@ const REQUIRED_KEYS: Array<keyof LegalContent> = [
   "rule_key",
   "summary",
   "source",
+  "source_type",
   "review_status",
   "reviewer",
   "version",
 ];
 
+const OFFICIAL_SOURCE_TYPES = new Set<LegalContentSourceType>([
+  "state-statute",
+  "state-agency",
+  "state-court",
+  "federal-agency",
+]);
+
 /**
  * Fail-closed publication gate: legal content renders only when every
- * required field is present and the content is verified.
+ * required field is present, the content is verified, and its rule is based
+ * on an official source rather than secondary context.
  */
 export function isLegalContentPublishable(content: LegalContent): boolean {
   for (const key of REQUIRED_KEYS) {
     const value = content[key];
     if (value === undefined || value === null || value === "") return false;
   }
-  return content.review_status === "verified";
+  return (
+    content.review_status === "verified" &&
+    OFFICIAL_SOURCE_TYPES.has(content.source_type)
+  );
 }
 
 /** Get legal content by rule key — fail-closed, returns null if not publishable. */
