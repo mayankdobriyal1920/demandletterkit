@@ -37,13 +37,13 @@ export function CategoryPicker({
   const deepLink = initialSlug ? getCategory(initialSlug) : undefined;
   const deepLinkSlug =
     deepLink?.availability === "available" ? deepLink.slug : null;
-  // A template link pre-selects its category when the writer reaches Situation.
-  // A stored category that no longer ships is ignored rather than continued.
+  // Keep the draft's selection when returning to Situation; fresh template
+  // links still pre-select a category, and retired categories are ignored.
   const savedSlug =
     draft?.categorySlug && isLaunchCategory(draft.categorySlug)
       ? draft.categorySlug
       : null;
-  const selection = deepLinkSlug ?? savedSlug ?? null;
+  const selection = savedSlug ?? deepLinkSlug ?? null;
   const selectedCategory = selection ? getCategory(selection) : undefined;
 
   function choose(slug: string) {

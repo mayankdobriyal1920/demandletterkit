@@ -1,22 +1,22 @@
 import { expect, test } from "@playwright/test";
 
-test("every category card links to its generator flow", async ({ page }) => {
-  const activeCategories = [
-    { name: "Security deposit demand", slug: "security-deposit" },
-    { name: "Unpaid invoice demand", slug: "unpaid-invoice" },
-    { name: "Refund demand", slug: "refund-demand" },
-    { name: "Contractor dispute", slug: "contractor-dispute" },
-    { name: "Unpaid wages", slug: "unpaid-wages" },
-    { name: "Property damage", slug: "property-damage" },
-    { name: "Cease and desist", slug: "cease-and-desist" },
-    { name: "Personal debt or loan demand", slug: "personal-loan" },
-    { name: "Landlord-to-tenant demand", slug: "landlord-tenant" },
-    { name: "Auto accident demand", slug: "auto-accident" },
-    { name: "Breach of contract", slug: "breach-of-contract" },
-    { name: "Insurance claim dispute", slug: "insurance-claim" },
-  ];
+const launchCategories = [
+  { name: "Security deposit demand", slug: "security-deposit" },
+  { name: "Unpaid invoice demand", slug: "unpaid-invoice" },
+  { name: "Refund demand", slug: "refund-demand" },
+  { name: "Contractor dispute", slug: "contractor-dispute" },
+  { name: "Unpaid wages", slug: "unpaid-wages" },
+  { name: "Property damage", slug: "property-damage" },
+  { name: "Cease and desist", slug: "cease-and-desist" },
+  { name: "Personal debt or loan demand", slug: "personal-loan" },
+  { name: "Landlord-to-tenant demand", slug: "landlord-tenant" },
+  { name: "Auto accident demand", slug: "auto-accident" },
+  { name: "Breach of contract", slug: "breach-of-contract" },
+  { name: "Insurance claim dispute", slug: "insurance-claim" },
+];
 
-  for (const category of activeCategories) {
+test("every category card links to its generator flow", async ({ page }) => {
+  for (const category of launchCategories) {
     await page.goto("/templates");
     const categoryLink = page.getByRole("link", {
       name: new RegExp(category.name),
@@ -33,6 +33,30 @@ test("every category card links to its generator flow", async ({ page }) => {
     page.locator('a[href^="/legal-letter-generator?category="]'),
   ).toHaveCount(12);
   await expect(page.getByText("In development", { exact: true })).toHaveCount(0);
+});
+
+test("each category card is selectable from a template deep link", async ({
+  page,
+}) => {
+  await page.addInitScript(() => window.localStorage.clear());
+  await page.goto("/legal-letter-generator?category=unpaid-invoice");
+
+  for (const category of launchCategories) {
+    await page.getByText(category.name, { exact: true }).click();
+    await expect(
+      page.locator(
+        `input[name="category"][value="${category.slug}"]`,
+      ),
+    ).toBeChecked();
+    await expect(
+      page.getByText(`Selected: ${category.name}`, { exact: true }),
+    ).toBeVisible();
+  }
+
+  await page.getByRole("button", { name: "Continue to parties" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Parties and jurisdiction" }),
+  ).toBeVisible();
 });
 
 test("contractor flow composes facts and omits the property address unless selected", async ({
