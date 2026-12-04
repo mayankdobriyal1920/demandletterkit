@@ -10,13 +10,15 @@ import {
 /**
  * Anonymous, device-local drafts (spec §13.1).
  *
- * Nothing here touches the network. A draft lives in localStorage, is
- * versioned so a shape change can be migrated or discarded safely, and can be
- * deleted or exported by the user at any time.
+ * Nothing here touches the network. Drafts live in localStorage, are versioned
+ * so a shape change can be migrated or discarded safely, and can be deleted or
+ * exported by the user at any time.
  */
 
 export const DRAFT_KEY = "legalleterhub.draft";
+export const DRAFTS_KEY = "legalleterhub.drafts";
 export const DRAFT_VERSION = 2 as const;
+export const MAX_LOCAL_DRAFTS = 10;
 
 export type DraftStage = 1 | 2 | 3 | 4 | 5;
 
@@ -72,6 +74,7 @@ const draftSchema = z.object({
   data: letterDataSchema,
   updatedAt: z.string(),
 });
+const draftCollectionSchema = z.array(draftSchema);
 
 export function emptyDraftData(): LetterDraftData {
   return {
@@ -188,21 +191,101 @@ export function loadDraft(): Draft | null {
     store.removeItem(DRAFT_KEY);
     return null;
   }
-  return draft;
+  try {
+    const savedCopy = readStoredDrafts(store).find(
+      (saved) => saved.id === draft.id,
+    );
+    return savedCopy && savedCopy.updatedAt > draft.updatedAt
+      ? savedCopy
+      : draft;
+  } catch {
+    return draft;
+  }
 }
 
-/** Throws when the browser refuses the write (quota or private mode). */
+function readStoredDrafts(store: Storage): Draft[] {
+  const raw = store.getItem(DRAFTS_KEY);
+  let drafts: Draft[] = [];
+  if (raw) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new Error("The saved draft list is not valid JSON.");
+    }
+
+    const result = draftCollectionSchema.safeParse(parsed);
+    if (!result.success) {
+      throw new Error("The saved draft list has an invalid format.");
+    }
+    drafts = result.data.map(sanitizeCategory);
+  }
+
+  const activeRaw = store.getItem(DRAFT_KEY);
+  const active = activeRaw ? parseStoredDraft(activeRaw) : null;
+  if (active) {
+    const activeIndex = drafts.findIndex((draft) => draft.id === active.id);
+    if (activeIndex === -1) {
+      drafts.push(active);
+    } else if (active.updatedAt > drafts[activeIndex].updatedAt) {
+      drafts[activeIndex] = active;
+    }
+  }
+
+  return drafts.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export function loadDraftList(): Draft[] {
+  const store = storage();
+  return store ? readStoredDrafts(store) : [];
+}
+
+/** Throws when storage fails or the local draft limit would be exceeded. */
 export function saveDraft(draft: Draft): Draft {
   const next = { ...draft, updatedAt: new Date().toISOString() };
   const store = storage();
   if (store) {
+    const drafts = readStoredDrafts(store);
+    const alreadySaved = drafts.some((saved) => saved.id === next.id);
+    if (!alreadySaved && drafts.length >= MAX_LOCAL_DRAFTS) {
+      throw new Error(`You can save up to ${MAX_LOCAL_DRAFTS} drafts in this browser.`);
+    }
+    const updatedDrafts = [
+      next,
+      ...drafts.filter((saved) => saved.id !== next.id),
+    ];
+    store.setItem(DRAFTS_KEY, JSON.stringify(updatedDrafts));
     store.setItem(DRAFT_KEY, JSON.stringify(next));
   }
   return next;
 }
 
-export function clearDraft(): void {
-  storage()?.removeItem(DRAFT_KEY);
+function removeStoredDraft(store: Storage, id: string): void {
+  const remaining = readStoredDrafts(store).filter((draft) => draft.id !== id);
+  store.setItem(DRAFTS_KEY, JSON.stringify(remaining));
+
+  const activeRaw = store.getItem(DRAFT_KEY);
+  const active = activeRaw ? parseStoredDraft(activeRaw) : null;
+  if (active?.id === id) store.removeItem(DRAFT_KEY);
+}
+
+export function deleteDraft(id: string): void {
+  const store = storage();
+  if (store) removeStoredDraft(store, id);
+}
+
+export function clearDraft(id?: string): void {
+  const store = storage();
+  if (!store) return;
+
+  const activeRaw = store.getItem(DRAFT_KEY);
+  const active = activeRaw ? parseStoredDraft(activeRaw) : null;
+  const targetId = id ?? active?.id;
+  if (targetId) {
+    removeStoredDraft(store, targetId);
+  } else {
+    store.removeItem(DRAFT_KEY);
+  }
 }
 
 export function exportDraftJson(draft: Draft): string {

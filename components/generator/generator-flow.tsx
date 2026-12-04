@@ -9,6 +9,7 @@ import { FactsStep } from "@/components/generator/facts-step";
 import { ReviewStep } from "@/components/generator/review-step";
 import { ExportStep } from "@/components/generator/export-step";
 import { StageNav } from "@/components/generator/stage-nav";
+import { DraftListControls } from "@/components/generator/draft-list-controls";
 import { DraftBackupControls } from "@/components/generator/draft-backup-controls";
 import { getCategory } from "@/lib/categories";
 import { getJurisdiction } from "@/lib/jurisdictions";
@@ -223,6 +224,7 @@ export function GeneratorFlow({ initialSlug }: { initialSlug?: string }) {
         </div>
       </div>
 
+      <DraftListControls />
       <DraftBackupControls />
 
       <div className="mt-7 max-w-2xl">

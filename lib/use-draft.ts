@@ -5,6 +5,7 @@ import {
   clearDraft,
   createDraft,
   loadDraft,
+  loadDraftList,
   saveDraft,
   type Draft,
   type DraftStage,
@@ -32,8 +33,15 @@ export type DraftSnapshot = {
 
 const listeners = new Set<() => void>();
 const EMPTY: DraftSnapshot = { draft: null, status: "idle", savedAt: null };
+const EMPTY_DRAFT_LIST: { drafts: Draft[]; error: string | null } = {
+  drafts: [],
+  error: null,
+};
 
 let snapshot: DraftSnapshot | null = null;
+let draftListSnapshot:
+  | { drafts: Draft[]; error: string | null }
+  | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function subscribe(listener: () => void) {
@@ -54,12 +62,32 @@ function getServerSnapshot(): DraftSnapshot {
   return EMPTY;
 }
 
+function getDraftListSnapshot() {
+  if (!draftListSnapshot) {
+    try {
+      draftListSnapshot = { drafts: loadDraftList(), error: null };
+    } catch {
+      draftListSnapshot = {
+        drafts: [],
+        error:
+          "The saved draft list could not be read. Existing browser data has not been changed.",
+      };
+    }
+  }
+  return draftListSnapshot;
+}
+
+function getServerDraftListSnapshot() {
+  return EMPTY_DRAFT_LIST;
+}
+
 function emit() {
   for (const listener of listeners) listener();
 }
 
 function setSnapshot(next: DraftSnapshot) {
   snapshot = next;
+  draftListSnapshot = null;
   emit();
 }
 
@@ -92,6 +120,19 @@ function scheduleSave() {
 
 export function useDraftState(): DraftSnapshot {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+export function useDraftListState() {
+  return useSyncExternalStore(
+    subscribe,
+    getDraftListSnapshot,
+    getServerDraftListSnapshot,
+  );
+}
+
+export function refreshDraftList(): void {
+  draftListSnapshot = null;
+  emit();
 }
 
 /** Non-hook read for tests and imperative handlers (print, unload). */
@@ -140,16 +181,24 @@ export function selectCategory(slug: string): void {
   });
 }
 
-export function replaceDraft(draft: Draft): void {
+export function activateDraft(draft: Draft): boolean {
   cancelTimer();
-  setSnapshot({ draft, status: "saving", savedAt: null });
-  persistNow();
+  const current = getSnapshot();
+  try {
+    const saved = saveDraft(draft);
+    setSnapshot({ draft: saved, status: "saved", savedAt: saved.updatedAt });
+    return true;
+  } catch {
+    setSnapshot({ ...current, status: "error" });
+    return false;
+  }
 }
 
 export function discardDraft(): void {
   cancelTimer();
+  const current = getSnapshot();
   try {
-    clearDraft();
+    clearDraft(current.draft?.id);
     setSnapshot({ draft: null, status: "idle", savedAt: null });
   } catch {
     setSnapshot({ draft: null, status: "error", savedAt: null });
@@ -166,6 +215,7 @@ export function flushDraft(): void {
 export function resetDraftStore(): void {
   cancelTimer();
   snapshot = null;
+  draftListSnapshot = null;
 }
 
 export type { Draft, DraftStage };

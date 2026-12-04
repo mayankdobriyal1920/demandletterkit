@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import {
   exportDraftJson,
   importDraftJson,
+  loadDraftList,
+  MAX_LOCAL_DRAFTS,
+  type Draft,
 } from "@/lib/drafts";
 import { downloadFile } from "@/lib/export/download";
 import {
+  activateDraft,
   flushDraft,
   readDraftSnapshot,
-  replaceDraft,
   useDraftState,
 } from "@/lib/use-draft";
 
@@ -84,21 +87,51 @@ export function DraftBackupControls() {
       return;
     }
 
-    if (
-      readDraftSnapshot().draft &&
-      !window.confirm(
-        "Importing this backup replaces the draft currently in this browser. Continue?",
-      )
-    ) {
+    flushDraft();
+    if (readDraftSnapshot().status === "error") {
       setNotice({
-        tone: "info",
-        message: "Import canceled. Your current draft was not changed.",
+        tone: "error",
+        message:
+          "The current draft could not be saved, so the backup was not imported.",
       });
       return;
     }
 
-    replaceDraft(imported);
-    if (readDraftSnapshot().status === "error") {
+    let savedDrafts: Draft[];
+    try {
+      savedDrafts = loadDraftList();
+    } catch {
+      setNotice({
+        tone: "error",
+        message:
+          "The saved draft list could not be read, so the backup was not imported.",
+      });
+      return;
+    }
+
+    const alreadySaved = savedDrafts.some((saved) => saved.id === imported.id);
+    if (!alreadySaved && savedDrafts.length >= MAX_LOCAL_DRAFTS) {
+      setNotice({
+        tone: "error",
+        message: `This browser already has ${MAX_LOCAL_DRAFTS} drafts. Delete one before importing another.`,
+      });
+      return;
+    }
+
+    if (
+      alreadySaved &&
+      !window.confirm(
+        "A saved draft with this backup ID already exists. Replace that saved copy and open the imported backup? Other drafts will be kept.",
+      )
+    ) {
+      setNotice({
+        tone: "info",
+        message: "Import canceled. Your saved drafts were not changed.",
+      });
+      return;
+    }
+
+    if (!activateDraft(imported)) {
       setNotice({
         tone: "error",
         message:
@@ -109,7 +142,7 @@ export function DraftBackupControls() {
 
     setNotice({
       tone: "success",
-      message: "Draft imported into this browser. It was not uploaded.",
+      message: "Backup imported and opened. Other saved drafts were kept.",
     });
   }
 
@@ -121,7 +154,8 @@ export function DraftBackupControls() {
       <p className="mt-2 text-sm leading-relaxed text-ink/65">
         A JSON backup contains the names, contact details, and dispute facts in
         this draft. It is not encrypted. Store it privately. Importing a valid
-        backup replaces the current draft after confirmation; neither action
+        backup adds it to the saved list and opens it. If that backup ID already
+        exists, you can confirm replacing that saved copy. Neither action
         uploads it.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
