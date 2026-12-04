@@ -47,6 +47,44 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // CSRF protection: state-changing requests must include an Origin header
+  // that matches the request host. Same-origin navigation (no Origin) is
+  // allowed; cross-origin state changes are rejected.
+  const stateChanging = ["POST", "PUT", "PATCH", "DELETE"].includes(
+    request.method
+  );
+  const isApiRoute = pathname.startsWith("/api/");
+  if (stateChanging && isApiRoute) {
+    const origin = request.headers.get("origin");
+    const host = request.headers.get("host");
+    if (origin) {
+      try {
+        const originUrl = new URL(origin);
+        const expectedOrigin =
+          originUrl.protocol === "https:"
+            ? `https://${host}`
+            : `http://${host}`;
+        if (originUrl.origin !== expectedOrigin) {
+          return new NextResponse(
+            JSON.stringify({ error: "Cross-origin request blocked." }),
+            {
+              status: 403,
+              headers: { "Content-Type": "application/json" },
+            }
+          );
+        }
+      } catch {
+        return new NextResponse(
+          JSON.stringify({ error: "Invalid origin header." }),
+          {
+            status: 403,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+      }
+    }
+  }
+
   // Request ID for correlation
   const requestId = request.headers.get("x-request-id") ?? crypto.randomUUID();
   response.headers.set("X-Request-ID", requestId);
