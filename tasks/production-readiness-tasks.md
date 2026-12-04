@@ -38,7 +38,7 @@
 | 1 | Design system and public site | — | **Done** (content expansion pending) |
 | 2 | Generator and letter engine | G1 | Stages 1–5 built; paid DOCX blocked |
 | 3 | Readiness score and templates | G1 | Readiness done; templates/content pending |
-| 4 | Export pipeline | G1 | Free TXT/PDF/print done; DOCX blocked |
+| 4 | Export pipeline | G1 | Free TXT/PDF/print done; **editable DOCX done** (paid, gated) |
 | 5 | Payments and entitlements | G1 | Not started |
 | 6 | Legal, privacy and policy sign-off | G1 | Draft only |
 | 7 | Security and hardening | G1 | Not started |
@@ -166,7 +166,10 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 ### 2.6 Stage 5 — Export
 - [x] P0 Free: copy text, print, TXT, basic PDF — TXT/PDF downloaded and read back (`pdftotext`); print sheet isolated by `@media print`; copy uses Clipboard API with selection fallback and a visible failure message
-- [ ] P0 Paid: DOCX and enhanced case documents gated by entitlement — no checkout or entitlement exists; UI states "Paid · not available yet"
+- [~] P0 Paid: DOCX gated by entitlement — ✅ 4 Dec 2026: DOCX export built
+      (`lib/export/docx.ts`, docx OOXML lib) and gated in the export step
+      (licensed → download; free → upgrade chip). Enhanced case documents
+      (evidence index pack) still pending
 - [x] P0 Download confirmation with receipt/reference — reference + time, no charge or receipt claimed
 - [x] P0 Refund and support links on the confirmation
 - [ ] P1 Email-to-self (only with explicit consent and a real provider)
@@ -240,10 +243,15 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 - [ ] P1 Server-side generation with a 15 s p95 budget
 
 ### 4.2 DOCX
-- [ ] P0 Editable paragraphs and headings, standard margins
-- [ ] P0 Opens cleanly in Word and LibreOffice
-- [ ] P0 Re-export preserves user edits
-- [ ] P0 Safe filenames without dispute details
+- [x] P0 Editable paragraphs and headings, standard margins — ✅ 4 Dec 2026:
+      real OOXML paragraphs, US Letter + 1-inch margins, Times New Roman 12 pt
+- [~] P0 Opens cleanly in Word and LibreOffice — generated via the
+      spec-compliant `docx` library with unit tests (ZIP validity, block
+      parsing); physical open test in Word/LibreOffice still to run
+- [x] P0 Re-export preserves user edits — exports recompose from the draft;
+      edits made in the generator are reflected on every re-export
+- [x] P0 Safe filenames without dispute details — `letterFilename` uses only
+      category + opaque reference (unit-tested), now supporting `.docx`
 - [ ] P1 Table of evidence that does not overflow
 
 ### 4.3 Print and TXT
