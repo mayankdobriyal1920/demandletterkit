@@ -8,6 +8,7 @@ import {
   Copy,
   Download,
   FileText,
+  Loader2,
   Lock,
   Mail,
   Printer,
@@ -23,6 +24,7 @@ import type { LaunchCategorySlug } from "@/lib/letter/types";
 import { scoreReadiness } from "@/lib/letter/readiness";
 import { letterFilename } from "@/lib/export/filename";
 import { buildLetterPdf } from "@/lib/export/pdf";
+import { buildLetterDocx } from "@/lib/export/docx";
 import { copyText, downloadFile } from "@/lib/export/download";
 import type { Draft } from "@/lib/drafts";
 import { flushDraft } from "@/lib/use-draft";
@@ -49,7 +51,9 @@ export function ExportStep({
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
   );
+  const [docxState, setDocxState] = useState<"idle" | "building" | "done" | "failed">("idle");
   const { isActive, plan } = useLicense();
+  const licensed = isActive && plan !== "free";
 
   const category = getCategory(categorySlug);
   const letter = composeLetter({
@@ -93,6 +97,26 @@ export function ExportStep({
       [pdf],
     );
     confirm("PDF");
+  }
+
+  async function downloadDocx() {
+    setDocxState("building");
+    try {
+      const docx = await buildLetterDocx(letter.text, {
+        reference: letter.reference,
+        generatedOn: new Date().toISOString().slice(0, 10),
+      });
+      downloadFile(
+        letterFilename(categorySlug, letter.reference, "docx"),
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        [docx],
+      );
+      setDocxState("done");
+      flushDraft();
+      confirm("DOCX");
+    } catch {
+      setDocxState("failed");
+    }
   }
 
   async function copy() {
@@ -248,13 +272,13 @@ export function ExportStep({
 
       <section className="rounded-glass border border-ink/10 bg-white/45 p-5 backdrop-blur-md">
         <div className="flex items-start gap-3">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/70 text-ink/45">
-            <Lock aria-hidden="true" className="size-5" />
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/70 text-royal">
+            <FileText aria-hidden="true" className="size-5" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold text-navy">
-              Editable DOCX and case documents
-              {isActive && plan !== "free" ? (
+              Editable DOCX
+              {licensed ? (
                 <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
                   <CheckCircle2 aria-hidden="true" className="size-3" />
                   Included in your plan
@@ -264,20 +288,52 @@ export function ExportStep({
               )}
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-ink/65">
-              {isActive && plan !== "free" ? (
+              {licensed ? (
                 <>
-                  Editable DOCX export is part of your plan and lands in an
-                  upcoming release. The free TXT, PDF, copy and print options
-                  below are full copies with no watermark.
+                  A Word-ready editable document with standard margins — open
+                  it in Word, LibreOffice or Google Docs and edit every line.
                 </>
               ) : (
                 <>
-                  Editable DOCX is included with paid plans and lands in an
-                  upcoming release. The free TXT, PDF, copy and print options
-                  are full copies with no watermark.
+                  The editable Word document is included with paid plans. The
+                  free TXT, PDF, copy and print options are complete copies
+                  with no watermark.
                 </>
               )}
             </p>
+            {licensed ? (
+              <Button
+                type="button"
+                onClick={downloadDocx}
+                disabled={docxState === "building"}
+                className="mt-3"
+              >
+                {docxState === "building" ? (
+                  <>
+                    <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                    Building…
+                  </>
+                ) : (
+                  <>
+                    <Download aria-hidden="true" className="size-4" />
+                    Download DOCX
+                  </>
+                )}
+              </Button>
+            ) : (
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <Button type="button" variant="outline" href="/pricing">
+                  <Lock aria-hidden="true" className="size-4" />
+                  Upgrade to unlock DOCX
+                </Button>
+                <span className="text-xs text-ink/55">From $9.99 one-time</span>
+              </div>
+            )}
+            {docxState === "failed" && (
+              <p role="alert" className="mt-2 text-sm text-gold-deep">
+                The DOCX build failed — try again, or use the PDF/TXT export.
+              </p>
+            )}
           </div>
         </div>
       </section>
