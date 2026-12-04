@@ -14,6 +14,11 @@ import { DraftBackupControls } from "@/components/generator/draft-backup-control
 import { getCategory } from "@/lib/categories";
 import { getJurisdiction } from "@/lib/jurisdictions";
 import {
+  getJurisdictionRisk,
+  isJurisdictionRiskPermitted,
+  restrictionReason,
+} from "@/lib/legal/jurisdiction-risk";
+import {
   emptyFacts,
   reviewWarnings,
   validateFacts,
@@ -100,12 +105,27 @@ export function GeneratorFlow({ initialSlug }: { initialSlug?: string }) {
   }
 
   function continueFromParties() {
-    if (!draft) return;
+    if (!draft || !categorySlug) return;
     const result = validateParties(draft.data, draft.jurisdictionCode);
     if (!result.ok) {
       setErrors(result.errors);
       const first = result.errors[0]?.field;
       if (first) goToFieldWithoutStage(first);
+      return;
+    }
+    // Fail-closed: high-risk category / jurisdiction pairs that have not been
+    // verified cannot proceed. Medium and low risk categories are permitted.
+    if (!isJurisdictionRiskPermitted(categorySlug, draft.jurisdictionCode)) {
+      setErrors([
+        ...result.errors,
+        {
+          field: "jurisdictionCode",
+          message:
+            restrictionReason(categorySlug, draft.jurisdictionCode) ??
+            "This category is not available for the selected jurisdiction.",
+        },
+      ]);
+      goToFieldWithoutStage("jurisdictionCode");
       return;
     }
     goToStage(3);
