@@ -92,6 +92,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
 
+        {/* Google AdSense verification & ad serving */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3366036914417048"
+          crossOrigin="anonymous"
+        />
+
         <ConsentManager />
         <GtagLoader />
         <BreadcrumbListJsonLd />
