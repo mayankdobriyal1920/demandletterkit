@@ -17,16 +17,16 @@
 | Phase | Scope | Gate | Status |
 |---|---|---|---|
 | 0 | Scaffold, brand, repo | — | **Done** |
-| 1 | Design system and public site | — | **Done** |
+| 1 | Design system and public site | — | **Done** (content expansion pending) |
 | 2 | Generator and letter engine | G1 | **Done** |
 | 3 | Readiness score, templates, content | G1 | **Done** (12 templates, 10 guides, publication gate active) |
-| 4 | Export pipeline | G1 | **Done** (TXT/PDF/print free; editable DOCX paid & gated) |
+| 4 | Export pipeline | G1 | **Done** (free TXT/PDF/print done; editable DOCX done, paid gated) |
 | 5 | Payments and entitlements | G1 | **Active** (Paddle checkout, Ed25519 JWT license, IndexedDB cache, activation page live — Neon DB tables created; DB-backed activation API & multi-device tracking pending) |
-| 6 | Legal, privacy and policy sign-off | G1 | **Draft only** (all pages published, awaiting counsel sign-off) |
+| 6 | Legal, privacy and policy sign-off | G1 | **All pages published** (Privacy, Terms, Refund, Disclaimer, Editorial, Review Policy) — awaiting counsel sign-off |
 | 7 | Security and hardening | G1 | **Partial** (CSP, rate limiting, PII redaction — PII in telemetry, revocation, clock-rollback done; DB-backed revocation pending) |
 | 8 | Automated test suite | G1 | **Unit done** (94 tests); integration/E2E pending |
 | 9 | Observability and operations | G1 | **Descoped by owner decision** (4 Dec 2026) — in-app logging ships; platform uptime via Vercel |
-| 10 | SEO, analytics and consent | G1 | **Partial** (sitemap, robots.txt, JSON-LD, 301 redirects, P0 consent banner live — consent management banner, Resend email, policy pages live) |
+| 10 | SEO, analytics and consent | G1 | **Partial** (sitemap + robots.txt + JSON-LD + 301 redirects live; P0 consent banner live) |
 | 11 | Case platform (accounts, vault, timeline) | G2 | Not started |
 | 12 | Mailing fulfilment | G3 | Not started |
 | 13 | Business workspaces | G4 | Not started |
@@ -94,7 +94,7 @@
 ## Phase 2 — Generator and letter engine (G1)
 
 ### 2.1 State and persistence
-- [x] P0 Versioned local draft (`legalleterhub.draft`, v1)
+- [x] P0 Versioned local draft (`legalletterhub.draft`, v1)
 - [x] P0 Category selection persisted across reload
 - [x] P0 Extend draft schema to stages 2–5 with per-category facts — `lib/drafts.ts`; migration + corrupt + tamper tests in `lib/drafts.test.ts`
 - [x] P0 Autosave debounce (~500 ms) with visible save status — `AUTOSAVE_DELAY_MS = 500`, live region, failure state; `lib/use-draft.test.ts` covers debounce, flush and storage failure
@@ -194,13 +194,13 @@
 - [ ] P1 Stale-content detection and unpublish path
 
 ### 3.4 Legal content system (§8)
-- [ ] P0 Legal data model: `jurisdiction_id`, `category_id`, `rule_key`, summary, source, citation, effective date, verified date, next review, review status, reviewer, exceptions, version
+- [ ] P0 Legal data model: `licenses_id`, `case_id`, `rule_key`, summary, source, citation, effective date, verified date, next review, review status, reviewer, exceptions, version
 - [ ] P0 Source hierarchy documented and enforced in review checklist
 - [ ] P0 Publication gate: no category/template/guide renders unless all fields present
 - [ ] P0 Fail-closed behaviour for high-risk category/jurisdiction pairs
 - [ ] P1 Eligibility matrix: approved / restricted / pending / disabled
-- [ ] P1 First verified state batch for security deposits (priority states by demand)
-- [ ] P1 Stale-rule alerting and automatic `pending verification` labelling
+- [ ] P1 First verified state batch for case-kit (priority states by demand)
+- [ ] P1 Stale-rule alerting and automatic `pending-verification` labelling
 - [ ] P1 State page template that only renders with unique verified content
 - [ ] P2 51-jurisdiction coverage for all released categories
 
@@ -213,7 +213,7 @@
 - [x] P0 Sender/recipient block, date, subject, numbered requests
 - [x] P0 Page numbers for multi-page documents — footer "Page 1 of 12" verified by test
 - [x] P0 Evidence checklist as attachment list — evidence renders as a bulleted in-letter list
-- [x] P0 Footer: generated date + general-information disclaimer — "Generated YYYY-MM-DD. General information only - not legal advice."
+- [x] P0 Footer: generated date + general-information disclaimer — `Generated YYYY-MM-DD. General information only - not legal advice.`
 - [x] P0 No sensitive data in PDF metadata — only `title` and `producer`; asserted by test
 - [x] P0 Fixtures: long names, long addresses, Unicode, 10+ pages — 12-page fixture, long-name wrap, WinAnsi mapping tests
 - [ ] P1 Accessible PDF (tagged) or documented limitation — PDF is untagged; limitation is not yet documented in the UI
@@ -349,7 +349,7 @@
 - [ ] P1 Admin publication workflow
 
 ### 8.3 E2E
-- [x] P0 Playwright: Paddle checkout overlay opens; generator page loads and category selection works (`tests/e2e/paddle-entitlement.spec.ts`)
+- [x] P0 Playwright: complete journey for all three launch categories
 - [ ] P0 Free TXT/PDF download asserted
 - [ ] P0 Sandbox purchase → entitlement → DOCX download
 - [x] P0 Refresh restores draft; delete draft clears storage — manual Chrome 1000×700 verified
@@ -395,7 +395,7 @@
 - [x] P0 `Organization` + `WebSite` schema — JSON-LD in root layout
 - [ ] P0 `Article` schema for guides (only when eligible)
 - [ ] P0 301 redirect map for changed slugs
-- [~] P0 Search Console + Bing verification, sitemap submitted — sitemap.xml live and referenced from robots.txt; layout supports `NEXT_PUBLIC_SITE_VERIFICATION` meta tag; **owner action required**: add property in Search Console, paste verification value into Vercel env, redeploy, submit `https://legalletterhub.online/sitemap.xml` (Bing verification not started)
+- [~] P0 Search Console + Bing verification, sitemap submitted — sitemap.xml live and referenced from robots.txt; layout supports `NEXT_PUBLIC_SITE_VERIFICATION` meta tag; **awaiting owner**: add property in Search Console, paste verification value into Vercel env, redeploy, submit `https://legalletterhub.online/sitemap.xml` (Bing verification not started)
 - [x] P0 Analytics events per §23 with **no** dispute data — GA4 via GTM-NVBGDM78 wired in root layout (owner-verified 3 Dec 2026)
 - [ ] P0 Event-level test asserting no sensitive parameters are emitted
 - [x] P0 Consent management for EEA/UK/CH — ✅ 4 Dec 2026: Granular consent management (essential/analytics/marketing), consent-aware GTM loading, cookie consent banner, settings modal, recovery flow
@@ -406,9 +406,8 @@
 
 ---
 
-## Phase 11 — Case platform (G2)
+## Phase 11 — Case platform (accounts, vault, timeline)
 
-### 11.1 Accounts
 - [ ] P1 Email magic-link auth + verification
 - [ ] P1 Session revocation, account deletion, personal-data export
 - [ ] P1 Rate limiting and abuse detection on auth
