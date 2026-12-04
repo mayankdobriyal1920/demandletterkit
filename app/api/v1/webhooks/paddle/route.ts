@@ -8,7 +8,12 @@ import {
   extractEntitlementFromTransaction,
   priceIdToEntitlement,
 } from "@/lib/paddle";
-import { signLicenseToken, generateLicenseKey, hashLicenseKey } from "@/lib/server/license";
+import {
+  signLicenseToken,
+  generateLicenseKey,
+  hashLicenseKey,
+  revokeLicenseToken,
+} from "@/lib/server/license";
 import { getPool } from "@/lib/server/db";
 import {
   processWebhookEventOnce,
@@ -299,8 +304,49 @@ async function handleEvent(
     case "transaction.chargeback": {
       // Revoke license on refund/chargeback
       const subscriptionId = data.subscription_id as string | undefined;
-      logger.warn("Refund/chargeback — revoking license", { requestId, eventId, subscriptionId });
-      // In a full impl, look up token by subscriptionId/customer and call revokeLicenseToken
+      const customerId = data.customer_id as string | undefined;
+      logger.warn("Refund/chargeback — revoking license", {
+        requestId,
+        eventId,
+        subscriptionId,
+        customerId,
+      });
+
+      if (subscriptionId || customerId) {
+        const client = await getPool().connect();
+        try {
+          await client.query("BEGIN");
+          if (subscriptionId) {
+            await client.query(
+              "UPDATE licenses SET status = 'revoked', updated_at = NOW() WHERE paddle_subscription_id = $1",
+              [subscriptionId],
+            );
+          }
+          if (customerId) {
+            await client.query(
+              "UPDATE licenses SET status = 'revoked', updated_at = NOW() WHERE paddle_customer_id = $1 AND status = 'active'",
+              [customerId],
+            );
+          }
+          await client.query("COMMIT");
+          logger.info("License revoked on refund/chargeback", {
+            requestId,
+            eventId,
+            subscriptionId,
+            customerId,
+          });
+        } catch (error) {
+          await client.query("ROLLBACK").catch(() => {});
+          logError(requestId, error, {
+            path: "/api/v1/webhooks/paddle",
+            eventType,
+            eventId,
+            phase: "refund_revocation",
+          });
+        } finally {
+          client.release();
+        }
+      }
       break;
     }
   }

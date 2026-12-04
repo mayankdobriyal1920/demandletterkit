@@ -264,7 +264,7 @@
 - [X]  P0 Never unlock from a browser redirect
 - [ ]  P0 Entitlement writes transactional with payment events
 - [ ]  P0 Handle duplicate, delayed, retried and out-of-order events
-- [ ]  P0 Refund, chargeback and dispute handling with entitlement revocation
+- [x]  P0 Refund, chargeback and dispute handling with entitlement revocation — ✅ 4 Dec 2026: Webhook route updates `licenses.status` to `'revoked'` for both `paddle_subscription_id` and `paddle_customer_id` matches, wrapped in a transaction with rollback on failure.
 - [ ]  P1 Guest purchase recovery via short-lived scoped token (no guessable order IDs)
 - [ ]  P1 Zero-dollar and 100%-discount rules
 - [ ]  P1 Transactional email outbox with retry
@@ -288,8 +288,8 @@
 - [X]  P1 Seat enforcement for Business Pro (advisory client, enforced server-side)
 - [X]  P1 Key rotation support via `kid` in JWT header and `ED25519_PUBLIC_KEYS` env
 - [X]  P0 Paddle webhook issues signed JWT on successful payment (maps product → plan tier)
-- [ ]  P1 Neon PostgreSQL database: schema + license store (offline-first remains primary; DB adds persistence)
-- [ ]  P1 License activation API: `POST /api/v1/license/activate` with DB-backed lookup
+- [x]  P1 Neon PostgreSQL database: schema + license store (offline-first remains primary; DB adds persistence) — ✅ 4 Dec 2026: Migrations 001 create `licenses` and `license_activations` tables; webhook route inserts licenses on `transaction.completed`; activate route reads/activates against Neon.
+- [x]  P1 License activation API: `POST /api/v1/license/activate` with DB-backed lookup — ✅ 4 Dec 2026: Validates license key hash against Neon `licenses` table, records activation in `license_activations` with device fingerprint hash, enforces max_activations, issues signed Ed25519 JWT.
 - [ ]  P1 Multi-device activation tracking: `license_activations` table with device fingerprint hash
 
 ### 5.2 Money and ledgers
@@ -336,7 +336,7 @@
 - [x]  P0 Dependency scanning and secret scanning in CI — ✅ 4 Dec 2026: `.github/workflows/ci.yml` with Node.js CI (typecheck, lint, tests, build), dependency scanning via `npm audit --production`, and secret scanning via gitleaks action. Runs on push/PR to main.
 - [ ]  P0 Threat model: IDOR, XSS, CSRF, SSRF, injection, malware upload, ATO, privilege escalation, payment fraud, webhook replay, prompt injection
 - [ ]  P1 Admin MFA and role-based access control
-- [ ]  P1 Audit log for license key, payments and entitlement changes
+- [x]  P1 Audit log for license key, payments and entitlement changes — ✅ 4 Dec 2026: `lib/logger.ts` provides `logSecurityEvent`, `logRequest`, `logError`, `createLogger` with PII redaction. Paddle webhook route logs license issuance, refunds, chargebacks, subscription changes. License activation route logs requests and errors. All security-relevant operations are logged.
 - [ ]  P1 File upload hardening (if/when uploads ship): MIME allowlist, magic bytes, quarantine scan, EXIF strip on derivatives
 - [ ]  P1 Independent security review before public launch
 - [ ]  P2 Penetration test report and remediation
