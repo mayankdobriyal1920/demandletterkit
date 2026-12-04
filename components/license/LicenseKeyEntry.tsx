@@ -23,11 +23,19 @@ interface LicenseKeyEntryProps {
   onDeactivate?: () => void;
   /** Show compact inline version */
   compact?: boolean;
+  /** Hide the "Devices → activation page" row (used on /activate itself) */
+  deviceLink?: boolean;
   /** Additional CSS classes */
   className?: string;
 }
 
-export function LicenseKeyEntry({ onSuccess, onDeactivate, compact = false, className }: LicenseKeyEntryProps) {
+export function LicenseKeyEntry({
+  onSuccess,
+  onDeactivate,
+  compact = false,
+  deviceLink = true,
+  className,
+}: LicenseKeyEntryProps) {
   const router = useRouter();
   const { isActive, plan, expiresAt, reason } = useLicense();
   const [key, setKey] = useState("");
@@ -197,14 +205,16 @@ export function LicenseKeyEntry({ onSuccess, onDeactivate, compact = false, clas
               <dd className="text-right text-xs text-gold-deep">{reason}</dd>
             </div>
           )}
-          <div className="flex items-baseline justify-between gap-4">
-            <dt className="shrink-0 text-ink/55">Devices</dt>
-            <dd className="text-right">
-              <a href="/activate" className="font-semibold text-royal hover:underline">
-                Manage on the activation page →
-              </a>
-            </dd>
-          </div>
+          {deviceLink && (
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="shrink-0 text-ink/55">Devices</dt>
+              <dd className="text-right">
+                <a href="/activate" className="font-semibold text-royal hover:underline">
+                  Manage on the activation page →
+                </a>
+              </dd>
+            </div>
+          )}
         </dl>
       </div>
     );

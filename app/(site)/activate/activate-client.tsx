@@ -2,10 +2,16 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Key, CheckCircle2, Loader2, MonitorSmartphone, MailQuestion } from "lucide-react";
+import {
+  Key,
+  CheckCircle2,
+  Loader2,
+  MonitorSmartphone,
+  MailQuestion,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { activateLicenseKey, useLicense } from "@/hooks/useLicense";
-import { planDisplayName } from "@/lib/license";
+import { LicenseKeyEntry } from "@/components/license/LicenseKeyEntry";
 import { cn } from "@/lib/utils";
 
 interface Device {
@@ -15,7 +21,11 @@ interface Device {
   status: string;
 }
 
-function getField(label: string, id: string, props: React.InputHTMLAttributes<HTMLInputElement>) {
+function Field({
+  label,
+  id,
+  ...props
+}: { label: string; id: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
       <label htmlFor={id} className="text-sm font-medium text-navy">
@@ -33,6 +43,8 @@ function getField(label: string, id: string, props: React.InputHTMLAttributes<HT
 export function ActivateClient() {
   const router = useRouter();
   const { isActive, plan: activePlan } = useLicense();
+  const licensed = isActive && activePlan !== "free";
+
   const [licenseKey, setLicenseKey] = useState("");
   const [deviceName, setDeviceName] = useState("");
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -104,7 +116,7 @@ export function ActivateClient() {
     }
   };
 
-  const handleDeactivate = async (activationId: string, devName: string) => {
+  const handleDeactivateDevice = async (activationId: string, devName: string) => {
     if (!window.confirm(`Deactivate "${devName}"? Its slot frees up for a new device.`)) return;
     try {
       const res = await fetch("/api/v1/license/deactivate", {
@@ -175,21 +187,126 @@ export function ActivateClient() {
     })();
   }, []);
 
-  return (
-    <div className="space-y-6">
-      {isActive && activePlan !== "free" && (
-        <div className="flex items-center gap-3 rounded-xl border border-success/30 bg-success-soft px-4 py-3">
-          <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-success" />
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-success">Pro user</p>
-            <p className="text-xs text-ink/55">
-              {planDisplayName(activePlan)} is active on this device. You can activate the
-              same key on other devices below.
-            </p>
-          </div>
+  const devicesCard = (
+    <div className="glass rounded-glass p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-navy">
+          <MonitorSmartphone aria-hidden="true" className="size-4 text-royal" />
+          Activated devices
+          {maxDevices !== null && devices && (
+            <span className="text-ink/55">
+              ({devices.filter((d) => d.status === "active").length}/{maxDevices})
+            </span>
+          )}
+        </h2>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => loadDevices(licenseKey)}
+          disabled={loadingDevices || !licenseKey.trim()}
+        >
+          {loadingDevices ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : "Refresh"}
+        </Button>
+      </div>
+
+      {licensed && (
+        <div className="mt-4">
+          <Field
+            label="License key"
+            id="devices-license-key"
+            value={licenseKey}
+            onChange={(e) => setLicenseKey(e.target.value)}
+            placeholder="LLH-XXXXX-XXXXX-XXXXX-XXXXX"
+            autoComplete="off"
+          />
         </div>
       )}
 
+      <div className="mt-4 space-y-2">
+        {devices?.map((d) => (
+          <div
+            key={d.activation_id}
+            className="flex items-center justify-between gap-3 rounded-lg border border-ink/10 bg-white/60 px-3 py-2.5"
+          >
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-navy">{d.device_name}</p>
+              <p className="text-xs text-ink/55">
+                {d.status} · last active {new Date(d.last_validated_at).toLocaleDateString()}
+              </p>
+            </div>
+            {d.status === "active" && (
+              <button
+                onClick={() => handleDeactivateDevice(d.activation_id, d.device_name)}
+                className="shrink-0 text-xs font-semibold text-gold-deep hover:underline"
+              >
+                Deactivate
+              </button>
+            )}
+          </div>
+        ))}
+        {devices && devices.length === 0 && (
+          <p className="text-sm text-ink/55">No devices activated for this key yet.</p>
+        )}
+        {!devices && (
+          <p className="text-sm text-ink/55">
+            {licensed
+              ? "Enter your license key above to view and manage its devices."
+              : "Enter your key above, then load your devices."}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+
+  // Licensed: the license card only — no activation form, no recovery card.
+  // Device management stays available via the key-driven devices card.
+  if (licensed) {
+    return (
+      <div className="space-y-6">
+        <LicenseKeyEntry deviceLink={false} />
+        {status && (
+          <p
+            role="status"
+            className={cn(
+              "rounded-xl px-3 py-2 text-sm",
+              status.kind === "ok"
+                ? "border border-success/30 bg-success-soft text-success"
+                : "border border-gold/30 bg-gold/10 text-gold-deep",
+            )}
+          >
+            {status.text}
+          </p>
+        )}
+        {devicesCard}
+        {recoveredKeys && (
+          <div className="rounded-xl border border-success/30 bg-success-soft p-5">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-success">
+              <CheckCircle2 aria-hidden="true" className="size-4" />
+              Your new license key{recoveredKeys.length > 1 ? "s" : ""}
+            </h2>
+            <p className="mt-1 text-xs text-ink/60">
+              Your old key stopped working. Save the new key
+              {recoveredKeys.length > 1 ? "s" : ""} and activate below.
+            </p>
+            <div className="mt-3 space-y-2">
+              {recoveredKeys.map((k) => (
+                <p
+                  key={k}
+                  className="rounded-lg bg-white px-3 py-2 font-mono text-sm tracking-wider text-navy"
+                >
+                  {k}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Unlicensed: activation form + devices + recovery
+  return (
+    <div className="space-y-6">
       {/* Activation card */}
       <div className="glass rounded-glass p-6">
         <div className="flex items-center gap-3">
@@ -199,17 +316,21 @@ export function ActivateClient() {
           <h2 className="text-sm font-semibold text-navy">Enter your license key</h2>
         </div>
         <div className="mt-4 space-y-4">
-          {getField("License key", "license-key", {
-            value: licenseKey,
-            onChange: (e) => setLicenseKey(e.target.value),
-            placeholder: "LLH-XXXXX-XXXXX-XXXXX-XXXXX",
-            autoComplete: "off",
-          })}
-          {getField("Device name", "device-name", {
-            value: deviceName,
-            onChange: (e) => setDeviceName(e.target.value),
-            placeholder: "e.g. Maya's MacBook",
-          })}
+          <Field
+            label="License key"
+            id="license-key"
+            value={licenseKey}
+            onChange={(e) => setLicenseKey(e.target.value)}
+            placeholder="LLH-XXXXX-XXXXX-XXXXX-XXXXX"
+            autoComplete="off"
+          />
+          <Field
+            label="Device name"
+            id="device-name"
+            value={deviceName}
+            onChange={(e) => setDeviceName(e.target.value)}
+            placeholder="e.g. Maya&apos;s MacBook"
+          />
           <Button onClick={handleActivate} disabled={activating} className="w-full">
             {activating ? (
               <>
@@ -223,10 +344,7 @@ export function ActivateClient() {
           {status && (
             <p
               role="status"
-              className={cn(
-                "text-sm",
-                status.kind === "ok" ? "text-success" : "text-gold-deep"
-              )}
+              className={cn("text-sm", status.kind === "ok" ? "text-success" : "text-gold-deep")}
             >
               {status.text}
             </p>
@@ -234,54 +352,8 @@ export function ActivateClient() {
         </div>
       </div>
 
-      {/* Devices card */}
-      {licenseKey.trim() && (
-        <div className="glass rounded-glass p-6">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-sm font-semibold text-navy">
-              <MonitorSmartphone aria-hidden="true" className="size-4 text-royal" />
-              Activated devices
-              {maxDevices !== null && devices && (
-                <span className="text-ink/55">({devices.filter((d) => d.status === "active").length}/{maxDevices})</span>
-              )}
-            </h2>
-            <Button variant="ghost" size="sm" onClick={() => loadDevices(licenseKey)} disabled={loadingDevices}>
-              {loadingDevices ? <Loader2 aria-hidden="true" className="size-4 animate-spin" /> : "Refresh"}
-            </Button>
-          </div>
-          <div className="mt-4 space-y-2">
-            {devices?.map((d) => (
-              <div
-                key={d.activation_id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-ink/10 bg-white/60 px-3 py-2.5"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-navy">{d.device_name}</p>
-                  <p className="text-xs text-ink/55">
-                    {d.status} · last active {new Date(d.last_validated_at).toLocaleDateString()}
-                  </p>
-                </div>
-                {d.status === "active" && (
-                  <button
-                    onClick={() => handleDeactivate(d.activation_id, d.device_name)}
-                    className="shrink-0 text-xs font-semibold text-gold-deep hover:underline"
-                  >
-                    Deactivate
-                  </button>
-                )}
-              </div>
-            ))}
-            {devices && devices.length === 0 && (
-              <p className="text-sm text-ink/55">No devices activated for this key yet.</p>
-            )}
-            {!devices && (
-              <p className="text-sm text-ink/55">Enter your key above, then load your devices.</p>
-            )}
-          </div>
-        </div>
-      )}
+      {devicesCard}
 
-      {/* Recovered keys */}
       {recoveredKeys && (
         <div className="rounded-xl border border-success/30 bg-success-soft p-5">
           <h2 className="flex items-center gap-2 text-sm font-semibold text-success">
@@ -289,12 +361,15 @@ export function ActivateClient() {
             Your new license key{recoveredKeys.length > 1 ? "s" : ""}
           </h2>
           <p className="mt-1 text-xs text-ink/60">
-            Your old key stopped working. Save the new key{recoveredKeys.length > 1 ? "s" : ""} and
-            activate below.
+            Your old key stopped working. Save the new key
+            {recoveredKeys.length > 1 ? "s" : ""} and activate below.
           </p>
           <div className="mt-3 space-y-2">
             {recoveredKeys.map((k) => (
-              <p key={k} className="rounded-lg bg-white px-3 py-2 font-mono text-sm tracking-wider text-navy">
+              <p
+                key={k}
+                className="rounded-lg bg-white px-3 py-2 font-mono text-sm tracking-wider text-navy"
+              >
                 {k}
               </p>
             ))}
@@ -308,20 +383,23 @@ export function ActivateClient() {
           <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/70 text-ink/45">
             <MailQuestion aria-hidden="true" className="size-5" />
           </span>
-          <div>
+          <div className="min-w-0">
             <h2 className="text-sm font-semibold text-navy">Lost your license key?</h2>
             <p className="text-xs text-ink/55">
-              Enter your purchase email — we&apos;ll send a recovery link that generates a fresh key.
+              Enter your purchase email — we&apos;ll send a recovery link that
+              generates a fresh key.
             </p>
           </div>
         </div>
         <div className="mt-4 space-y-3">
-          {getField("Purchase email", "recovery-email", {
-            type: "email",
-            value: recoveryEmail,
-            onChange: (e) => setRecoveryEmail(e.target.value),
-            placeholder: "you@example.com",
-          })}
+          <Field
+            label="Purchase email"
+            id="recovery-email"
+            type="email"
+            value={recoveryEmail}
+            onChange={(e) => setRecoveryEmail(e.target.value)}
+            placeholder="you@example.com"
+          />
           <Button variant="outline" onClick={handleRecover} disabled={recovering} className="w-full">
             {recovering ? (
               <>
