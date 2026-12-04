@@ -23,7 +23,7 @@ On [Date of accident] at approximately [Time], a collision occurred at [Location
 
 The accident resulted in [describe damage — e.g. damage to my vehicle's rear bumper, personal injury, etc.].
 
-Based on [brief factual reason — e.g. "the police report" / "witness statements" / "the damage pattern"], I believe you were responsible for this accident because [brief factual reason].
+Based on [brief factual reason — e.g. "the police report" / "witness statements" / "the damage pattern" / "the damage pattern"], I believe you were responsible for this accident because [brief factual reason].
 
 I ask that you [choose one: pay $[Amount] for the damages by [date] / contact your insurance company and have them contact me by [date]].
 

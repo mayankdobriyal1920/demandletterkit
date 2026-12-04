@@ -44,7 +44,7 @@ Sincerely,
   ],
   whenNotAppropriate: [
     "Personal loans between friends or family can strain relationships — consider whether a demand letter is the right first step.",
-    "If the borrower is experiencing financial hardship, a repayment plan may work better than a demand letter.",
+    "If the borrower is experiencing genuine financial hardship, a repayment plan may work better than a demand.",
     "If there is no written agreement, proving the loan existed may be difficult — gather any evidence you have before sending.",
   ],
   author: "LegalLetterHub editorial team",

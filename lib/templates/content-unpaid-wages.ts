@@ -42,9 +42,9 @@ Sincerely,
   requiredInfoChecklist: [
     "Employer identity and work location",
     "Employment dates and role",
-    "Pay period(s), hours, rate, overtime details if known",
-    "Amount paid and amount disputed",
-    "Pay stubs, time records, schedules, messages",
+    "Pay period(s), hours, rate, overtime details",
+    "Amount paid and amount still owed",
+    "Pay stubs, time records, schedules, offer letter, messages about pay",
     "Desired correction and payroll records",
   ],
   whenNotAppropriate: [
