@@ -95,17 +95,50 @@ export function ExportStep({
     confirm("TXT");
   }
 
-  function downloadPdf() {
-    const pdf = buildLetterPdf(letter.text, {
-      reference: letter.reference,
-      generatedOn: new Date().toISOString().slice(0, 10),
-    });
-    downloadFile(
-      letterFilename(categorySlug, letter.reference, "pdf"),
-      "application/pdf",
-      [pdf],
-    );
-    confirm("PDF");
+  async function downloadPdf() {
+    const fileName = letterFilename(categorySlug, letter.reference, "pdf");
+    const start = Date.now();
+    try {
+      const response = await fetch("/api/v1/letters/pdf", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          categorySlug,
+          draftId: draft.id,
+          data: draft.data,
+          jurisdictionName,
+        }),
+      });
+      if (!response.ok) throw new Error(`Server returned ${response.status}`);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = fileName;
+      anchor.rel = "noopener";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      const duration = Date.now() - start;
+      confirm("PDF");
+      // Log server-side generation timing for the p95 budget target.
+      console.log(
+        `[EXPORT] Server PDF generated in ${duration}ms for ${fileName}`,
+      );
+    } catch {
+      // Fall back to client-side generation if the server endpoint is unavailable.
+      const pdf = buildLetterPdf(letter.text, {
+        reference: letter.reference,
+        generatedOn: new Date().toISOString().slice(0, 10),
+      });
+      downloadFile(fileName, "application/pdf", [pdf]);
+      const duration = Date.now() - start;
+      console.log(
+        `[EXPORT] Client PDF fallback generated in ${duration}ms for ${fileName}`,
+      );
+      confirm("PDF");
+    }
   }
 
   async function downloadDocx() {

@@ -231,7 +231,7 @@
 - [X]  P0 No sensitive data in PDF metadata — only `title` and `producer`; asserted by test
 - [X]  P0 Fixtures: long names, long addresses, Unicode, 10+ pages — 12-page fixture, long-name wrap, WinAnsi mapping tests
 - [x]  P1 Accessible PDF (tagged) or documented limitation — ✅ 4 Dec 2026: export card discloses the PDF is untagged and points to TXT as an alternative; accessibility page updated; Playwright asserts the notice on Stage 5
-- [ ]  P1 Server-side generation with a 15 s p95 budget
+- [x]  P1 Server-side generation with a 15 s p95 budget — ✅ 4 Dec 2026: `app/api/v1/letters/pdf/route.ts` composes and renders PDFs server-side with download rate limiting, request ID tracing, and `x-response-time-ms` timing header; `downloadPdf` in export-step calls the server endpoint with client-side fallback; unit tests in `app/api/v1/letters/pdf/route.test.ts` (6 tests: valid PDF, headers, filename, invalid JSON, missing fields, invalid category, p95 budget)
 
 ### 4.2 DOCX
 
