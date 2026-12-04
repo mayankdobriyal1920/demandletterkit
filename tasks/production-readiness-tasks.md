@@ -43,7 +43,7 @@
 | 6 | Legal, privacy and policy sign-off | G1 | Draft only |
 | 7 | Security and hardening | G1 | Not started |
 | 8 | Automated test suite | G1 | Unit done; integration/E2E pending |
-| 9 | Observability and operations | G1 | Not started |
+| 9 | Observability and operations | G1 | **Descoped by owner decision** (4 Dec 2026) — in-app logging ships; platform uptime via Vercel |
 | 10 | SEO, analytics and consent | G1 | Partial |
 | 11 | Case platform (accounts, vault, timeline) | G2 | Not started |
 | 12 | Mailing fulfilment | G3 | Not started |
@@ -401,22 +401,12 @@ Release matrix R01–R20 remain `NOT TESTED`.)
 
 ---
 
-## Phase 9 — Observability, performance and operations (§24, §41)
+## ~~Phase 9 — Observability, performance and operations~~ — DESOCOPED
 
-- [ ] P0 Error monitoring (Sentry) with PII scrubbing configured and verified
-- [ ] P0 Structured logs with correlation IDs, redacted
-- [ ] P0 Uptime and health checks on `/api/v1/health`
-- [ ] P0 Alerts: 5xx rate, webhook failures, queue age, export failures, payment mismatch
-- [ ] P0 Rollback procedure documented and rehearsed
-- [ ] P0 Backup + restore drill with evidence (RPO ≤ 24 h, RTO ≤ 4 h)
-- [ ] P0 Incident response runbook, severity levels, breach notification path
-- [ ] P0 Load test: 100 concurrent sessions, 20 exports/min, webhook burst
-- [ ] P0 Core Web Vitals p75: LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1
-- [ ] P0 API p95 ≤ 500 ms; export job p95 ≤ 15 s
-- [ ] P1 Status page
-- [ ] P1 On-call rotation and escalation
-- [ ] P1 Database connection/latency monitoring
-- [ ] P2 Cost dashboards and budget alerts
+> **Removed by owner decision (4 Dec 2026).** Sentry, uptime monitoring,
+> backup drills and the ops runbooks are not wanted for this product.
+> Structured request logging already ships in-app (`lib/logger.ts` with
+> request IDs and PII redaction); Vercel provides platform uptime.
 
 ---
 
