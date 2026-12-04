@@ -511,7 +511,7 @@
 ## Phase 14 — Full category and jurisdiction coverage (G5)
 
 - [X]  P1 Contractor dispute: category-specific schema, questions, checklist, warnings, template, composition, readiness, and publication gate; unit and Playwright tests pass
-- [ ]  P1 Unpaid wages: category-specific flow
+- [x]  P1 Unpaid wages: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
 - [ ]  P1 Property damage: category-specific flow
 - [ ]  P1 Cease and desist: category-specific flow
 - [ ]  P1 Personal debt or loan demand: category-specific flow
