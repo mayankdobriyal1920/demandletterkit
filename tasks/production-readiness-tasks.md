@@ -214,7 +214,7 @@
 - [x]  P1 Eligibility matrix: approved / restricted / pending / disabled — ✅ 4 Dec 2026: `lib/legal/eligibility.ts` with `EligibilityStatus` type (approved/restricted/pending/disabled), `getEligibility()` returning status + riskLevel + reason, `isEligible()` boolean check, `disabledCategories` and `pendingPairs` (both empty in launch build); integrated into `generator-flow.tsx` `continueFromParties` via `getEligibility`/`isEligible`; unit tests in `lib/legal/eligibility.test.ts` (13 tests)
 - [ ]  P1 First verified state batch for case-kit (priority states by demand)
 - [x]  P1 Stale-rule alerting and automatic `pending-verification` labelling — ✅ 4 Dec 2026: `lib/legal/content.ts` with `isStaleLegalContent()`, `autoLabelStaleContent()` (transitions verified→pending-verification when overdue), `getStaleAlerts()` (warning ≤30 days, critical >30 days), `alertCounts()`, and stale-aware publication gate; unit tests in `lib/legal/content.test.ts` (21 tests)
-- [ ]  P1 State page template that only renders with unique verified content
+- [x]  P1 State page template that only renders with unique verified content — ✅ 4 Dec 2026: `lib/legal/state-content.ts` with `getStateContent()`, `getPublishedStateCodes()`, `isStatePublishable()`, `registerStateContent()` (fail-closed registry, empty in launch build); `app/(site)/demand-letters/[state]/page.tsx` renders only verified state rules with sources, dates and exceptions, returns 404 for unverified states; unit tests in `lib/legal/state-content.test.ts` (7 tests); e2e coverage in `tests/e2e/state-page.spec.ts` (2 tests)
 - [ ]  P2 51-jurisdiction coverage for all released categories
 
 ---
