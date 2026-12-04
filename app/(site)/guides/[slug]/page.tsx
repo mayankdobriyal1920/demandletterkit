@@ -12,6 +12,7 @@ import {
   User,
 } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
+import AdSlot from "@/components/ads/ad-slot";
 import { Badge } from "@/components/ui/badge";
 import { getGuide, publishedGuides } from "@/lib/guides/data";
 
@@ -72,6 +73,8 @@ export default async function GuideRoute({ params }: Props) {
             Written for: {guide.whoFor}
           </p>
         </section>
+
+        <AdSlot />
 
         {/* Steps */}
         <section className="mt-10">

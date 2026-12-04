@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
+import AdSlot from "@/components/ads/ad-slot";
 import { Badge } from "@/components/ui/badge";
 import { tools } from "@/lib/tools";
 import { cn } from "@/lib/utils";
@@ -66,6 +67,8 @@ export default function ToolsPage() {
             );
           })}
         </ul>
+
+        <AdSlot />
 
         <div className="mt-10 rounded-glass border border-gold/35 bg-[linear-gradient(155deg,rgba(255,251,240,0.92),rgba(245,162,27,0.10))] p-5 backdrop-blur-md">
           <h2 className="text-sm font-semibold text-amber-950">

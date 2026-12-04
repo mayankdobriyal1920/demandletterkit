@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { CategoryGrid } from "@/components/marketing/category-grid";
+import AdSlot from "@/components/ads/ad-slot";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { availableCategories } from "@/lib/categories";
@@ -209,6 +210,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Responsive ad banner */}
+      <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        <AdSlot />
+      </div>
 
       {/* ------------------------------------------------------------ Categories */}
       <section className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">

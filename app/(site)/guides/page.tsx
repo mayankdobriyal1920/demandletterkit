@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
+import AdSlot from "@/components/ads/ad-slot";
 import { Badge } from "@/components/ui/badge";
 import { publishedGuides } from "@/lib/guides/data";
 
@@ -55,6 +56,8 @@ export default function GuidesPage() {
             </Link>
           ))}
         </div>
+
+        <AdSlot />
 
         <p className="glass-soft mt-8 rounded-xl px-4 py-3 text-sm leading-relaxed text-ink/65">
           LegalLetterHub provides document-preparation assistance and general

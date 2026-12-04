@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CategoryGrid } from "@/components/marketing/category-grid";
+import AdSlot from "@/components/ads/ad-slot";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { availableCategories, categories } from "@/lib/categories";
@@ -38,6 +39,8 @@ export default function TemplatesPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <CategoryGrid />
+
+        <AdSlot />
 
         <div className="glass-panel mt-12 rounded-glass p-6 sm:p-8">
           <h2 className="text-base font-semibold text-navy">
