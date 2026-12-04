@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Mail, MessageSquareWarning, ShieldQuestion } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
+import { AdSenseAd } from "@/components/ads/adsense-ad";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -81,6 +82,12 @@ export default function ContactPage() {
           resources. It cannot review your facts, tell you whether to send a
           letter, or interpret a statute for your situation. For advice, consult
           a licensed attorney in your state.
+        </div>
+        <div className="mx-auto max-w-[480px] mt-12">
+          <p className="text-xs font-semibold text-ink/40 uppercase tracking-wider">
+            Advertisement
+          </p>
+          <AdSenseAd priceId="3799865968" width={336} height={280} />
         </div>
       </section>
     </>

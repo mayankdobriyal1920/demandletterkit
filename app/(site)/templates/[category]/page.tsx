@@ -6,6 +6,7 @@ import { ArrowRight, Check, TriangleAlert } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AdSenseAd } from "@/components/ads/adsense-ad";
 import { availableCategories, getCategory } from "@/lib/categories";
 import type { Category } from "@/lib/categories";
 
@@ -85,6 +86,12 @@ function TemplateView({ category }: { category: Category }) {
           <Badge tone="gold">Editable DOCX with a case kit</Badge>
         </div>
       </PageHeader>
+      <div className="mx-auto max-w-[480px] mt-12">
+        <p className="text-xs font-semibold text-ink/40 uppercase tracking-wider">
+          Advertisement
+        </p>
+        <AdSenseAd priceId="3799865968" width={336} height={280} />
+      </div>
 
       <section className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_20rem] lg:gap-8">
         <div className="glass-panel space-y-8 rounded-glass p-6 sm:p-8">
@@ -122,20 +129,22 @@ function TemplateView({ category }: { category: Category }) {
 
           <div>
             <h2 className="text-lg font-semibold text-navy">
-              Start from the guided flow
+              Start from the generated flow
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink/70">
               The template is a starting point, not a fill-in-the-blank legal
               document. The generator keeps your facts in order, checks for
               missing pieces and composes the letter around your own words.
             </p>
-            <Button
-              href={`/legal-letter-generator?category=${category.slug}`}
-              className="mt-4"
-            >
-              Open this template in the generator
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </Button>
+            <div className="mt-4">
+              <Button
+                href={`/legal-letter-generator?category=${category.slug}`}
+                className="mt-4"
+              >
+                Open this template in the generator
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -161,7 +170,7 @@ function TemplateView({ category }: { category: Category }) {
             <p className="mt-2 text-sm leading-relaxed text-ink/70">
               Keep a copy, note the date you sent it, and use a delivery method
               you can document. Delivery is not proof that a recipient accepted
-              your position.
+              your letter.
             </p>
           </div>
         </aside>

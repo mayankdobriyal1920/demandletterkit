@@ -3,6 +3,7 @@ import { Check, Minus } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { PricingPlans } from "@/components/checkout/PricingPlans";
+import { AdSenseAd } from "@/components/ads/adsense-ad";
 
 export const metadata: Metadata = {
   title: "Pricing",
@@ -58,6 +59,13 @@ export default function PricingPage() {
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
         <PricingPlans />
+
+        <div className="mx-auto max-w-[480px] mt-12">
+          <p className="text-xs font-semibold text-ink/40 uppercase tracking-wider">
+            Advertisement
+          </p>
+          <AdSenseAd priceId="3799865968" width={336} height={280} />
+        </div>
 
         <div className="glass-soft mt-4 rounded-xl px-4 py-3 text-sm text-ink/65">
           <strong className="font-semibold text-navy">Mail &amp; Track</strong> —
