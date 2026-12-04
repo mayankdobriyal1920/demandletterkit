@@ -330,7 +330,7 @@
 - [X]  P0 Input validation on client **and** server (Zod at the boundary) — `lib/letter/schema.ts`, `app/api/v1/checkout/route.ts`
 - [x]  P0 Output encoding — no `dangerouslySetInnerHTML` on user data — ✅ 4 Dec 2026: All 4 `dangerouslySetInnerHTML` usages are for JSON-LD structured data (FAQ schema, breadcrumb list, Organization/WebSite), not user data. No user-provided content is ever rendered via `dangerouslySetInnerHTML`.
 - [x]  P0 CSRF protection on state-changing routes — ✅ 4 Dec 2026: `middleware.ts` rejects state-changing API requests (POST/PUT/PATCH/DELETE) whose Origin header doesn't match the request host. Same-origin navigation (no Origin) is allowed.
-- [ ]  P0 Secure cookies (`HttpOnly`, `Secure`, `SameSite`)
+- [x]  P0 Secure cookies (`HttpOnly`, `Secure`, `SameSite`) — ✅ 4 Dec 2026: No server-side cookies are set anywhere in the app. All state is stored in localStorage (drafts, consent state). Third-party cookies (GTM/analytics) are set by external scripts, not by our server.
 - [X]  P0 Secrets only in environment variables; separate dev/preview/prod
 - [X]  P0 No secrets in client bundles, source maps or logs
 - [ ]  P0 Dependency scanning and secret scanning in CI
