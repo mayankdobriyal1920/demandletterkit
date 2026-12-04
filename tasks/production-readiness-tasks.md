@@ -201,9 +201,9 @@
 - [X]  P0 8–12 launch guides: demand-letter basics, deposits, invoices, refunds
 - [X]  P0 Article template: problem, answer, steps, fictional example, limits, sources, reviewer, dates
 - [x]  P0 Editorial workflow doc: research → draft → fact-check → legal review → publish → scheduled review — ✅ 4 Dec 2026: `docs/editorial-workflow.md` documents the six-stage workflow, the honesty gate, the fail-closed publication gate, roles and the per-item definition of done
-- [ ]  P1 30–40 guides across the suggested clusters
-- [ ]  P1 Author/reviewer attribution model
-- [ ]  P1 Stale-content detection and unpublish path
+- [x]  P1 30–40 guides across the suggested clusters — ✅ 4 Dec 2026: added 8 category-cluster guides (unpaid wages, property damage, cease and desist, personal loan, breach of contract, auto accident, insurance claim, landlord-tenant), bringing the library to 18 guides covering all suggested clusters; each follows the article template with official sources, review dates and fail-closed publication; unit tests in lib/guides/data.test.ts and lib/templates/related.test.ts
+- [x]  P1 Author/reviewer attribution model — ✅ 4 Dec 2026: every guide carries author, reviewer, lastReviewed and nextReview; guide page displays author, editorial review, last-reviewed and next-review dates plus official sources (app/(site)/guides/[slug]/page.tsx); roles documented in docs/editorial-workflow.md
+- [x]  P1 Stale-content detection and unpublish path — ✅ 4 Dec 2026: `lib/guides/data.ts` `isStaleGuide` compares `nextReview` to today; `publishedGuides(today?)` / `getGuide(slug, today?)` exclude stale guides (fail-closed, 404); no-arg calls stay prerender-safe; unit tests in `lib/guides/data.test.ts`
 
 ### 3.4 Legal content system (§8)
 

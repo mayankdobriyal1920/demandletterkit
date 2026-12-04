@@ -20,6 +20,15 @@ const SOURCE_CFPB = { label: "Consumer Financial Protection Bureau — Ask CFPB"
 const SOURCE_FTC = { label: "Federal Trade Commission — consumer advice", url: "https://www.ftc.gov/consumer" };
 const SOURCE_USPS = { label: "USPS — insurance and extra services", url: "https://www.usps.com/business/insurance-and-extra-services.htm" };
 
+import { unpaidWagesGuide } from "./unpaid-wages-guide";
+import { propertyDamageGuide } from "./property-damage-guide";
+import { ceaseAndDesistGuide } from "./cease-and-desist-guide";
+import { personalLoanGuide } from "./personal-loan-guide";
+import { breachOfContractGuide } from "./breach-of-contract-guide";
+import { autoAccidentGuide } from "./auto-accident-guide";
+import { insuranceClaimGuide } from "./insurance-claim-guide";
+import { landlordTenantGuide } from "./landlord-tenant-guide";
+
 export const guides: Guide[] = [
   {
     slug: "what-is-a-demand-letter",
@@ -389,19 +398,45 @@ export const guides: Guide[] = [
     nextReview: NEXT_REVIEW,
     status: "published",
   },
+  unpaidWagesGuide,
+  propertyDamageGuide,
+  ceaseAndDesistGuide,
+  personalLoanGuide,
+  breachOfContractGuide,
+  autoAccidentGuide,
+  insuranceClaimGuide,
+  landlordTenantGuide,
 ];
 
 /**
  * Publication gate (fail-closed): only guides that pass isGuidePublishable
- * are returned for rendering or listing.
+ * and are not stale are returned for rendering or listing.
  */
-export function publishedGuides(): Guide[] {
-  return guides.filter(isGuidePublishable);
+export function isStaleGuide(guide: Guide, today: Date): boolean {
+  return new Date(guide.nextReview) < today;
 }
 
-export function getGuide(slug: string): Guide | null {
+/**
+ * Unpublish path: a guide whose review date has passed is treated as
+ * unpublished and removed from listings and routes. When no `today` is
+ * supplied (for example during static prerendering) the stale filter is
+ * skipped so the build stays deterministic; pass `new Date()` at request
+   time to enforce the review-date gate.
+ */
+export function publishedGuides(today?: Date): Guide[] {
+  return guides.filter(
+    (guide) =>
+      isGuidePublishable(guide) && (!today || !isStaleGuide(guide, today)),
+  );
+}
+
+export function getGuide(slug: string, today?: Date): Guide | null {
   const guide = guides.find((candidate) => candidate.slug === slug);
   if (!guide) return null;
-  // Fail closed: an incomplete or unpublished guide renders as 404.
-  return isGuidePublishable(guide) ? guide : null;
+  // Fail closed: an incomplete, unpublished or stale guide renders as 404.
+  return (
+    isGuidePublishable(guide) && (!today || !isStaleGuide(guide, today))
+      ? guide
+      : null
+  );
 }

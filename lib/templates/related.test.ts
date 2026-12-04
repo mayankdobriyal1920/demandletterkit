@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { guides } from "@/lib/guides/data";
 import {
   relatedGuidesForTemplate,
   relatedTemplates,
   relatedTemplatesForTemplate,
 } from "./related";
+
+const guideSlugs = new Set(guides.map((guide) => guide.slug));
 
 describe("related guides and templates", () => {
   it("derives related guides from the guides' own related links", () => {
@@ -16,8 +19,15 @@ describe("related guides and templates", () => {
     expect(relatedGuidesForTemplate("refund-demand")).toContain(
       "refund-escalation",
     );
-    // No guide links to cease-and-desist in the launch build.
-    expect(relatedGuidesForTemplate("cease-and-desist")).toEqual([]);
+    expect(relatedGuidesForTemplate("cease-and-desist")).toContain(
+      "cease-and-desist-letter-guide",
+    );
+    expect(relatedGuidesForTemplate("unpaid-wages")).toContain(
+      "unpaid-wages-letter-guide",
+    );
+    expect(relatedGuidesForTemplate("property-damage")).toContain(
+      "property-damage-letter-guide",
+    );
   });
 
   it("only returns related guides that actually exist", () => {
@@ -30,9 +40,7 @@ describe("related guides and templates", () => {
       "insurance-claim",
     ]) {
       for (const guide of relatedGuidesForTemplate(slug)) {
-        expect(
-          ["what-is-a-demand-letter", "what-to-include", "choosing-a-response-deadline", "organizing-evidence", "proof-of-delivery", "security-deposit-letter-guide", "unpaid-invoice-follow-up", "refund-escalation", "tone-and-structure", "after-you-send"].includes(guide),
-        ).toBe(true);
+        expect(guideSlugs.has(guide)).toBe(true);
       }
     }
   });
