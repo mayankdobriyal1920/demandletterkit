@@ -71,7 +71,7 @@
 - [X]  P0 `Logo` lockup
 - [x]  P0 Form primitives: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Field` with label + description + error — built `components/ui/input.tsx`, `textarea.tsx`, `select.tsx`, `checkbox.tsx`, `radio.tsx`, `field.tsx`
 - [X]  P0 `Dialog` / `Modal` with focus trap and inert background — native modal `<dialog>` reused by consent settings and mobile nav; `tests/e2e/dialog.spec.ts` verifies focus containment, inert background, Escape and focus return
-- [ ]  P0 `Alert` / inline error / empty state / skeleton
+- [x]  P0 `Alert` / inline error / empty state / skeleton — reusable accessible primitives integrated into checkout/export errors, generator fields, activation empty state, and plan loading; feedback tests cover alert semantics, field-error linkage, empty-state labeling, and decorative skeletons; unit tests, typecheck, lint, and build pass
 - [X]  P0 `Toast` or live-region status component for save + export feedback — `role="status"` regions for autosave, export confirmation and copy failure
 - [X]  P1 `StageNav` for multi-stage forms — `StageNav` reopens completed steps by button; named steps retained for screen readers
 - [ ]  P1 `Tooltip` (hover + focus, dismissible)
@@ -512,13 +512,13 @@
 
 - [X]  P1 Contractor dispute: category-specific schema, questions, checklist, warnings, template, composition, readiness, and publication gate; unit and 2 Playwright tests pass
 - [x]  P1 Unpaid wages: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
-- [ ]  P1 Property damage: category-specific flow
-- [ ]  P1 Cease and desist: category-specific flow
-- [ ]  P1 Personal debt or loan demand: category-specific flow
-- [ ]  P1 Landlord-to-tenant demand: category-specific flow
-- [ ]  P1 Auto accident demand: category-specific flow
-- [ ]  P1 Breach of contract: category-specific flow
-- [ ]  P1 Insurance claim dispute: category-specific flow
+- [x]  P1 Property damage: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
+- [x]  P1 Cease and desist: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
+- [x]  P1 Personal loan: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
+- [x]  P1 Landlord-tenant: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
+- [x]  P1 Auto accident: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
+- [x]  P1 Breach of contract: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
+- [x]  P1 Insurance claim: category-specific flow — ✅ 4 Dec 2026: sample letter, checklist, when-not-appropriate, review metadata
 - [ ]  P1 Each remaining category: schema, questions, checklist, warnings, template, export mapping, E2E test
 - [ ]  P1 51 jurisdiction records internally, published only when approved
 - [ ]  P1 Cease-and-desist safety review and escalation warning
