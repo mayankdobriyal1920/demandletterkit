@@ -200,7 +200,7 @@
 
 - [X]  P0 8–12 launch guides: demand-letter basics, deposits, invoices, refunds
 - [X]  P0 Article template: problem, answer, steps, fictional example, limits, sources, reviewer, dates
-- [ ]  P0 Editorial workflow doc: research → draft → fact-check → legal review → publish → scheduled review
+- [x]  P0 Editorial workflow doc: research → draft → fact-check → legal review → publish → scheduled review — ✅ 4 Dec 2026: `docs/editorial-workflow.md` documents the six-stage workflow, the honesty gate, the fail-closed publication gate, roles and the per-item definition of done
 - [ ]  P1 30–40 guides across the suggested clusters
 - [ ]  P1 Author/reviewer attribution model
 - [ ]  P1 Stale-content detection and unpublish path
