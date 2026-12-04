@@ -183,7 +183,7 @@
 - [X]  P0 Per-factor explanation and improvement hint — each factor carries explanation + hint/field/stage
 - [X]  P0 Unit tests including boundary and N/A cases — `lib/letter/readiness.test.ts`
 - [X]  P0 UI copy never implies legal merit or predicted outcome — `READINESS_NOTE`, asserted by test
-- [ ]  P1 Settlement-readiness checklist (§9.3)
+- [x]  P1 Settlement-readiness checklist (§9.3) — ✅ 4 Dec 2026: `lib/letter/settlement.ts` with six neutral, non-advice checklist items and a completion check; `SettlementReadinessChecklist` component integrated into the review step; unit tests in `lib/letter/settlement.test.ts` assert no legal citations/deadlines/predictions and all-or-nothing completion
 
 ### 3.2 Templates
 

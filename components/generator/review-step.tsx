@@ -25,6 +25,7 @@ import type { Draft } from "@/lib/drafts";
 import { updateDraft } from "@/lib/use-draft";
 import { cn } from "@/lib/utils";
 import { toneOptions } from "@/lib/letter/fields";
+import { SettlementReadinessChecklist } from "./settlement-readiness-checklist";
 
 export function ReviewStep({
   draft,
@@ -354,6 +355,8 @@ export function ReviewStep({
             </div>
           </div>
         </section>
+
+        <SettlementReadinessChecklist />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Button type="button" variant="ghost" onClick={onBack}>
