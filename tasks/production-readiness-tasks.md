@@ -86,7 +86,7 @@
 - [X]  P0 About, Contact
 - [X]  P0 Jurisdiction directory (honest `in-development` states)
 - [X]  P0 404 page
-- [ ]  P1 Guides index with real articles (see Phase 3.3)
+- [x]  P1 Guides index with real articles — index links to 10 complete published guides; listings and slug routes now use the fail-closed editorial gate, including required HTTPS sources; unit and Playwright tests verify the library and article route
 - [ ]  P1 Real contact form with spam protection and rate limiting
 - [ ]  P1 Trust centre page: security practices, review scope, source freshness, status
 - [ ]  P2 Referral / affiliate disclosure page

@@ -4,7 +4,7 @@
  * no legal deadlines, no state-specific claims. The example is fictional.
  * Official sources only; review dates drive the scheduled re-review.
  */
-import type { Guide } from "./types";
+import { isGuidePublishable, type Guide } from "./types";
 
 const AUTHOR = "LegalLetterHub editorial team";
 const REVIEWER = "LegalLetterHub editorial review";
@@ -396,12 +396,12 @@ export const guides: Guide[] = [
  * are returned for rendering or listing.
  */
 export function publishedGuides(): Guide[] {
-  return guides.filter((guide) => guide.status === "published");
+  return guides.filter(isGuidePublishable);
 }
 
 export function getGuide(slug: string): Guide | null {
   const guide = guides.find((candidate) => candidate.slug === slug);
   if (!guide) return null;
   // Fail closed: an incomplete or unpublished guide renders as 404.
-  return guide.status === "published" ? guide : null;
+  return isGuidePublishable(guide) ? guide : null;
 }

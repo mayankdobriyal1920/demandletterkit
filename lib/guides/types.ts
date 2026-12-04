@@ -72,6 +72,20 @@ export function isGuidePublishable(guide: Guide): boolean {
   }
   if (!Array.isArray(guide.steps) || guide.steps.length === 0) return false;
   if (!Array.isArray(guide.limits) || guide.limits.length === 0) return false;
+  if (
+    !Array.isArray(guide.sources) ||
+    guide.sources.length === 0 ||
+    guide.sources.some(
+      (source) =>
+        !source ||
+        typeof source.label !== "string" ||
+        source.label.trim() === "" ||
+        typeof source.url !== "string" ||
+        !source.url.startsWith("https://"),
+    )
+  ) {
+    return false;
+  }
   // Date sanity: next review must not precede last review.
   return guide.nextReview >= guide.lastReviewed;
 }
