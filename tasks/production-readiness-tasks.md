@@ -70,7 +70,7 @@
 - [X]  P0 `PageHeader`, `Prose`, `LegalDocument` shells
 - [X]  P0 `SiteHeader`, `SiteFooter`, `MobileNav` (portal, focus restore, scroll lock)
 - [X]  P0 `Logo` lockup
-- [ ]  P0 Form primitives: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Field` with label + description + error
+- [x]  P0 Form primitives: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Field` with label + description + error — built `components/ui/input.tsx`, `textarea.tsx`, `select.tsx`, `checkbox.tsx`, `radio.tsx`, `field.tsx`
 - [ ]  P0 `Dialog` / `Modal` with focus trap and inert background
 - [ ]  P0 `Alert` / inline error / empty state / skeleton
 - [X]  P0 `Toast` or live-region status component for save + export feedback — `role="status"` regions for autosave, export confirmation and copy failure
