@@ -70,7 +70,7 @@
 - [X]  P0 `SiteHeader`, `SiteFooter`, `MobileNav` (portal, focus restore, scroll lock)
 - [X]  P0 `Logo` lockup
 - [x]  P0 Form primitives: `Input`, `Textarea`, `Select`, `Checkbox`, `Radio`, `Field` with label + description + error — built `components/ui/input.tsx`, `textarea.tsx`, `select.tsx`, `checkbox.tsx`, `radio.tsx`, `field.tsx`
-- [ ]  P0 `Dialog` / `Modal` with focus trap and inert background
+- [X]  P0 `Dialog` / `Modal` with focus trap and inert background — native modal `<dialog>` reused by consent settings and mobile nav; `tests/e2e/dialog.spec.ts` verifies focus containment, inert background, Escape and focus return
 - [ ]  P0 `Alert` / inline error / empty state / skeleton
 - [X]  P0 `Toast` or live-region status component for save + export feedback — `role="status"` regions for autosave, export confirmation and copy failure
 - [X]  P1 `StageNav` for multi-stage forms — `StageNav` reopens completed steps by button; named steps retained for screen readers

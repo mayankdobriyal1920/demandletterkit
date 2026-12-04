@@ -5,3 +5,4 @@ export { Select } from "./select";
 export { Checkbox } from "./checkbox";
 export { Radio } from "./radio";
 export { Field } from "./field";
+export { Dialog } from "./dialog";

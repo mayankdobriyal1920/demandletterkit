@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import {
   isConsentGranted,
   setConsent,
@@ -56,17 +57,13 @@ export function ConsentSettings({
     });
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="consent-settings-title"
+    <Dialog
+      open={isOpen}
+      onClose={onClose}
+      labelledBy="consent-settings-title"
     >
-      <div className="fixed inset-0 bg-black/50" onClick={onClose} />
-      <div className="fixed top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-full max-w-md p-6 bg-white rounded-xl shadow-2xl border border-ink/20">
+      <div className="w-full max-w-md rounded-xl border border-ink/20 bg-white p-6 shadow-2xl">
         <div className="flex items-start justify-between mb-6">
           <div>
             <h2 className="text-lg font-bold text-navy" id="consent-settings-title">
@@ -127,6 +124,6 @@ export function ConsentSettings({
           </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
