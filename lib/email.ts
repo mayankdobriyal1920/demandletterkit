@@ -130,6 +130,7 @@ export async function sendEmail(options: {
   subject: string;
   html: string;
   text?: string;
+  replyTo?: string;
 }): Promise<EmailResult> {
   const resend = getResend();
   if (!resend) {
@@ -145,6 +146,7 @@ export async function sendEmail(options: {
         subject: options.subject,
         html: options.html,
         text: options.text,
+        replyTo: options.replyTo,
       });
       if (error) return { success: false, error: error.message };
       return { success: true, messageId: data?.id };

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Mail, MessageSquareWarning, ShieldQuestion } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { AdSenseAd } from "@/components/ads/adsense-ad";
+import { ContactForm } from "@/components/contact/contact-form";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -50,12 +51,12 @@ export default function ContactPage() {
             {site.supportEmail}
           </a>
           <p className="mt-3 text-sm leading-relaxed text-ink/70">
-            We aim to reply within two business days. Billing and privacy
-            requests are tracked with a reference number. A web contact form
-            will be added once spam protection and rate limiting are in place —
-            until then, email is the reliable route.
+            Email us directly if the contact form is unavailable. Please do not
+            send card numbers, full policy numbers or Social Security numbers.
           </p>
         </div>
+
+        <ContactForm />
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
           {reasons.map((reason) => {

@@ -3,8 +3,16 @@ import {
   purchaseConfirmationHtml,
   purchaseReceiptEmail,
   licenseExpiringEmail,
+  sendEmail,
   sendPurchaseConfirmation,
 } from "@/lib/email";
+
+const resendSend = vi.hoisted(() => vi.fn());
+vi.mock("resend", () => ({
+  Resend: class {
+    emails = { send: resendSend };
+  },
+}));
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://legalletterhub.online");
@@ -79,5 +87,28 @@ describe("other transactional templates", () => {
     expect(html).toContain("7 days");
     expect(html).toContain("Renew now");
     expect(text).toContain("Business Pro");
+  });
+});
+
+describe("sendEmail", () => {
+  it("passes the reply address to the email provider", async () => {
+    vi.stubEnv("RESEND_API_KEY", "test-api-key");
+    resendSend.mockResolvedValue({
+      data: { id: "email-test-id" },
+      error: null,
+    });
+
+    const result = await sendEmail({
+      to: "support@example.com",
+      replyTo: "sender@example.com",
+      subject: "Support request",
+      html: "<p>Message</p>",
+      text: "Message",
+    });
+
+    expect(result.success).toBe(true);
+    expect(resendSend).toHaveBeenCalledWith(
+      expect.objectContaining({ replyTo: "sender@example.com" }),
+    );
   });
 });

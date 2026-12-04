@@ -39,7 +39,11 @@ export default function PrivacyPolicyPage() {
       <ul>
         <li>Product usage events that never include names, addresses, amounts or letter text.</li>
         <li>Payment and entitlement records if you purchase something, held by our payment provider as merchant of record.</li>
-        <li>Support correspondence you send us.</li>
+        <li>
+          Support correspondence you send us. Contact-form submissions are sent
+          through our email provider to the support inbox so we can respond;
+          they are not stored in a separate application database.
+        </li>
         <li>Basic technical logs (status codes, timings, a request identifier) with sensitive fields redacted.</li>
       </ul>
 
