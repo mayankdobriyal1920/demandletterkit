@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,11 +9,21 @@ import {
   Trash2,
   UserPlus,
 } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/generator/form-controls";
 import { jurisdictions } from "@/lib/jurisdictions";
 import type { FieldProblem } from "@/lib/letter/schema";
-import { emptyParty, MAX_RECIPIENTS } from "@/lib/letter/types";
+import {
+  clearSenderProfile,
+  saveSenderProfile,
+  useSenderProfile,
+} from "@/lib/sender-profile";
+import {
+  emptyParty,
+  MAX_RECIPIENTS,
+  type Party,
+} from "@/lib/letter/types";
 import type { Draft } from "@/lib/drafts";
 import { updateDraft } from "@/lib/use-draft";
 
@@ -39,18 +50,131 @@ export function PartiesStep({
   onContinue: () => void;
   onClearErrors: () => void;
 }) {
+  const { profile: savedSenderProfile, error: profileError } =
+    useSenderProfile();
+  const [rememberChoice, setRememberChoice] = useState<boolean | null>(null);
+  const rememberSender = rememberChoice ?? savedSenderProfile !== null;
+  const [profileStatus, setProfileStatus] = useState<{
+    tone: "info" | "success" | "error";
+    message: string;
+  } | null>(null);
+  const profileFeedback =
+    profileStatus ??
+    (profileError
+      ? {
+          tone: "error" as const,
+          message: profileError,
+        }
+      : null);
+
+  function persistSenderProfile(sender: Party, announce = false) {
+    if (!Object.values(sender).some((value) => value.trim())) {
+      try {
+        clearSenderProfile();
+        if (announce) {
+          setProfileStatus({
+            tone: "info",
+            message: "Enter sender details to save a profile on this device.",
+          });
+        }
+      } catch {
+        setProfileStatus({
+          tone: "error",
+          message: "Saved sender details could not be cleared from this browser.",
+        });
+      }
+      return;
+    }
+
+    try {
+      const announceSaved = announce || savedSenderProfile === null;
+      saveSenderProfile(sender);
+      setProfileStatus(
+        announceSaved
+          ? {
+              tone: "success",
+              message: "Sender details were saved on this device.",
+            }
+          : null,
+      );
+    } catch {
+      setProfileStatus({
+        tone: "error",
+        message:
+          "Sender details could not be saved in this browser. They remain in the current draft.",
+      });
+    }
+  }
+
+  function setRememberSenderDetails(remember: boolean) {
+    if (remember) {
+      setRememberChoice(true);
+      persistSenderProfile(draft.data.sender, true);
+      return;
+    }
+
+    try {
+      clearSenderProfile();
+      setRememberChoice(false);
+      setProfileStatus({
+        tone: "success",
+        message: "Saved sender details were removed from this browser.",
+      });
+    } catch {
+      setProfileStatus({
+        tone: "error",
+        message:
+          "Saved sender details could not be removed from this browser. Please try again.",
+      });
+    }
+  }
+
+  function applySavedSenderProfile() {
+    if (!savedSenderProfile) return;
+    updateDraft((current) => ({
+      ...current,
+      data: { ...current.data, sender: savedSenderProfile },
+    }));
+    setProfileStatus({
+      tone: "success",
+      message: "Saved sender details were added to this draft.",
+    });
+  }
+
+  function forgetSavedSenderProfile() {
+    try {
+      clearSenderProfile();
+      setRememberChoice(false);
+      setProfileStatus({
+        tone: "success",
+        message: "Saved sender details were removed from this browser.",
+      });
+    } catch {
+      setProfileStatus({
+        tone: "error",
+        message:
+          "Saved sender details could not be removed from this browser. Please try again.",
+      });
+    }
+  }
+
   function setParty(
     party: "sender" | "recipient",
     key: keyof Draft["data"]["sender"],
     value: string,
   ) {
-    updateDraft((current) => ({
-      ...current,
-      data: {
-        ...current.data,
-        [party]: { ...current.data[party], [key]: value },
-      },
-    }));
+    let updatedSender: Party | null = null;
+    updateDraft((current) => {
+      const updatedParty = { ...current.data[party], [key]: value };
+      if (party === "sender") updatedSender = updatedParty;
+      return {
+        ...current,
+        data: { ...current.data, [party]: updatedParty },
+      };
+    });
+    if (rememberSender && updatedSender) {
+      persistSenderProfile(updatedSender);
+    }
   }
 
   function setField(key: "cityCounty", value: string) {
@@ -205,6 +329,61 @@ export function PartiesStep({
           />
         ))}
       </div>
+
+      <section className="glass-panel rounded-glass p-5 sm:p-6">
+        <label
+          htmlFor="remember-sender-profile"
+          className="flex items-start gap-3 text-sm text-navy"
+        >
+          <input
+            id="remember-sender-profile"
+            type="checkbox"
+            checked={rememberSender}
+            onChange={(event) =>
+              setRememberSenderDetails(event.target.checked)
+            }
+            className="mt-0.5 size-4 rounded border-ink/20 bg-white accent-royal focus:ring-2 focus:ring-royal/50"
+          />
+          <span className="font-semibold">
+            Remember my sender details on this device
+          </span>
+        </label>
+        <p className="mt-2 text-xs leading-relaxed text-ink/65">
+          This optional profile is separate from your drafts. It stays in this
+          browser until you forget it or clear browser data, and is not uploaded.
+        </p>
+        {savedSenderProfile || profileFeedback?.tone === "error" ? (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {savedSenderProfile ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={applySavedSenderProfile}
+              >
+                Use saved sender details
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={forgetSavedSenderProfile}
+            >
+              Forget saved sender details
+            </Button>
+          </div>
+        ) : null}
+        {profileFeedback ? (
+          <Alert
+            className="mt-3"
+            tone={profileFeedback.tone}
+            role={profileFeedback.tone === "error" ? "alert" : "status"}
+          >
+            {profileFeedback.message}
+          </Alert>
+        ) : null}
+      </section>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm leading-relaxed text-ink/65">

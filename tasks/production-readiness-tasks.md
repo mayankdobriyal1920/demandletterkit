@@ -123,7 +123,7 @@
 - [X]  P0 Field-level "appears in the letter" indicator — `Field` marks "In the letter" or "Draft only"
 - [-]  P0 Address validation with fallback when the provider is unavailable — local format checks and a not-verified notice are tested; provider lookup is blocked until an approved first-party service exists
 - [x]  P1 Optional business/entity name and multiple recipients — existing optional entity fields retained; supports up to five total recipients with confirmed removal; composes every recipient block and joint salutation; old drafts default to no additional recipients; unit and Playwright coverage
-- [ ]  P1 Remember sender profile locally for repeat use
+- [x]  P1 Remember sender profile locally for repeat use — 4 Dec 2026: explicit opt-in stores sender details only in this browser; users can apply or forget the profile, with local-storage disclosure; unit and Playwright save/reuse/delete tests pass
 
 ### 2.4 Stage 3 — Facts and demand
 
