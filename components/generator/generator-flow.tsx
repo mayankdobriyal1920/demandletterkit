@@ -13,11 +13,7 @@ import { DraftListControls } from "@/components/generator/draft-list-controls";
 import { DraftBackupControls } from "@/components/generator/draft-backup-controls";
 import { getCategory } from "@/lib/categories";
 import { getJurisdiction } from "@/lib/jurisdictions";
-import {
-  getJurisdictionRisk,
-  isJurisdictionRiskPermitted,
-  restrictionReason,
-} from "@/lib/legal/jurisdiction-risk";
+import { getEligibility, isEligible } from "@/lib/legal/eligibility";
 import {
   emptyFacts,
   reviewWarnings,
@@ -115,13 +111,14 @@ export function GeneratorFlow({ initialSlug }: { initialSlug?: string }) {
     }
     // Fail-closed: high-risk category / jurisdiction pairs that have not been
     // verified cannot proceed. Medium and low risk categories are permitted.
-    if (!isJurisdictionRiskPermitted(categorySlug, draft.jurisdictionCode)) {
+    const eligibility = getEligibility(categorySlug, draft.jurisdictionCode);
+    if (!isEligible(categorySlug, draft.jurisdictionCode)) {
       setErrors([
         ...result.errors,
         {
           field: "jurisdictionCode",
           message:
-            restrictionReason(categorySlug, draft.jurisdictionCode) ??
+            eligibility.reason ??
             "This category is not available for the selected jurisdiction.",
         },
       ]);
