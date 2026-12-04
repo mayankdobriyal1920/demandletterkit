@@ -15,6 +15,7 @@ import {
   type FieldProblem,
 } from "@/lib/letter/schema";
 import type {
+  ContractorFacts,
   InvoiceFacts,
   LaunchCategorySlug,
   LetterDraftData,
@@ -30,7 +31,7 @@ import { emptyParty } from "@/lib/letter/types";
  * There is no model here. Every sentence is a fixed frame around facts the
  * writer entered. Nothing is inferred, calculated from a statute, or invented.
  */
-export const TEMPLATE_VERSION = "2026-12-03.1";
+export const TEMPLATE_VERSION = "2026-12-04.1";
 
 /**
  * No state-specific rule is used in the launch build. When verified rules are
@@ -67,6 +68,7 @@ const subjectByCategory: Record<LaunchCategorySlug, string> = {
   "security-deposit": "Request for return of security deposit",
   "unpaid-invoice": "Request for payment of an unpaid invoice",
   "refund-demand": "Request for a refund",
+  "contractor-dispute": "Request to resolve contractor work concerns",
 };
 
 function isSecurityDeposit(
@@ -82,6 +84,13 @@ function isInvoice(slug: LaunchCategorySlug, facts: unknown): facts is InvoiceFa
 
 function isRefund(slug: LaunchCategorySlug, facts: unknown): facts is RefundFacts {
   return slug === "refund-demand" && Boolean(facts);
+}
+
+function isContractor(
+  slug: LaunchCategorySlug,
+  facts: unknown,
+): facts is ContractorFacts {
+  return slug === "contractor-dispute" && Boolean(facts);
 }
 
 function outcomeRequest(facts: SecurityDepositFacts): string {
@@ -247,6 +256,58 @@ function refundFactsParagraphs(facts: RefundFacts): string[] {
   return paragraphs;
 }
 
+function contractorFactsParagraphs(facts: ContractorFacts): string[] {
+  const paragraphs = [
+    sentence(
+      `The project was ${facts.projectDescription} under an agreement dated ${formatIsoDate(facts.contractDate)}`,
+    ),
+    sentence(`The agreed scope of work was: ${facts.contractScope}`),
+  ];
+  const contractPrice = positiveAmount(facts.contractPrice);
+  if (contractPrice !== null) {
+    paragraphs.push(
+      `The contract price recorded in my agreement is ${formatCurrency(contractPrice)}.`,
+    );
+  }
+  if (facts.milestones.trim()) {
+    paragraphs.push(sentence(`The schedule or milestones recorded are: ${facts.milestones}`));
+  }
+
+  const amountPaid = parseAmount(facts.amountPaid);
+  if (amountPaid !== null && amountPaid >= 0) {
+    paragraphs.push(`My records show that I have paid ${formatCurrency(amountPaid)}.`);
+  }
+  if (facts.paymentHistory.trim()) {
+    paragraphs.push(sentence(`The payment dates and details in my records are: ${facts.paymentHistory}`));
+  }
+  if (facts.includePropertyAddress === "yes" && facts.propertyAddress.trim()) {
+    paragraphs.push(sentence(`The project property address is ${facts.propertyAddress}`));
+  }
+  if (facts.contractorLicenseDetails.trim()) {
+    paragraphs.push(
+      sentence(`The contractor license information I have recorded is: ${facts.contractorLicenseDetails}`),
+    );
+  }
+  paragraphs.push(sentence(`The work completed so far is: ${facts.completedWork}`));
+  paragraphs.push(
+    sentence(
+      `The items I believe remain incomplete or need correction are: ${facts.workIssues}`,
+    ),
+  );
+  if (facts.correctionStatus === "asked" && facts.correctionDetails.trim()) {
+    const date = isValidIsoDate(facts.correctionRequestDate)
+      ? ` on ${formatIsoDate(facts.correctionRequestDate)}`
+      : "";
+    paragraphs.push(
+      sentence(
+        `I previously asked the contractor to address these items${date}: ${facts.correctionDetails}`,
+      ),
+    );
+  }
+
+  return paragraphs;
+}
+
 function priorContactParagraphs(facts: {
   noPriorContact: boolean;
   priorAttempts: Array<{ date: string; method: string; summary: string }>;
@@ -286,7 +347,7 @@ function evidenceParagraphs(facts: {
 
 function requestLines(
   slug: LaunchCategorySlug,
-  facts: SecurityDepositFacts | InvoiceFacts | RefundFacts,
+  facts: SecurityDepositFacts | InvoiceFacts | RefundFacts | ContractorFacts,
 ): string[] {
   const requests: string[] = [];
 
@@ -325,6 +386,32 @@ function requestLines(
     }
   }
 
+  if (isContractor(slug, facts)) {
+    switch (facts.requestedOutcome) {
+      case "complete-work":
+        requests.push("Complete the remaining work described above.");
+        break;
+      case "correct-work":
+        requests.push("Address the items I identified as incomplete or needing correction.");
+        break;
+      case "refund": {
+        const amount = positiveAmount(facts.amountRequested);
+        requests.push(
+          amount !== null
+            ? `Discuss a refund of ${formatCurrency(amount)} for the work described above.`
+            : "Discuss a refund for the work described above.",
+        );
+        break;
+      }
+      case "settlement":
+        requests.push("Discuss a written settlement addressing the work described above.");
+        break;
+      case "other":
+        requests.push("Discuss the other resolution described below.");
+        break;
+    }
+  }
+
   if (facts.requestedAction.trim()) {
     requests.push(sentence(facts.requestedAction));
   }
@@ -334,7 +421,7 @@ function requestLines(
 
 function openingLine(
   slug: LaunchCategorySlug,
-  facts: SecurityDepositFacts | InvoiceFacts | RefundFacts,
+  facts: SecurityDepositFacts | InvoiceFacts | RefundFacts | ContractorFacts,
   tone: Tone,
 ): string {
   const lead =
@@ -352,7 +439,13 @@ function openingLine(
   if (isInvoice(slug, facts)) {
     return `${lead} payment of invoice ${facts.invoiceNumber}.`;
   }
-  return `${lead} ${refundRequest(facts)} for ${facts.productDescription}, purchased on ${formatIsoDate(facts.purchaseDate)}.`;
+  if (isRefund(slug, facts)) {
+    return `${lead} ${refundRequest(facts)} for ${facts.productDescription}, purchased on ${formatIsoDate(facts.purchaseDate)}.`;
+  }
+  if (isContractor(slug, facts)) {
+    return `${lead} a resolution about the contractor work for ${facts.projectDescription}.`;
+  }
+  return lead;
 }
 
 function closingLine(tone: Tone): string {
@@ -467,6 +560,9 @@ export function composeLetter(input: ComposeInput): ComposedLetter {
   if (isRefund(categorySlug, facts) && facts.productDescription.trim()) {
     subject += ` - ${facts.productDescription.trim()}`;
   }
+  if (isContractor(categorySlug, facts) && facts.projectDescription.trim()) {
+    subject += ` - ${facts.projectDescription.trim()}`;
+  }
   lines.push(`Re: ${subject}`);
   if (jurisdictionName || data.cityCounty.trim()) {
     lines.push(
@@ -491,8 +587,10 @@ export function composeLetter(input: ComposeInput): ComposedLetter {
       body.push(...depositFactsParagraphs(facts));
     } else if (isInvoice(categorySlug, facts)) {
       body.push(...invoiceFactsParagraphs(facts));
-    } else {
+    } else if (isRefund(categorySlug, facts)) {
       body.push(...refundFactsParagraphs(facts));
+    } else if (isContractor(categorySlug, facts)) {
+      body.push(...contractorFactsParagraphs(facts));
     }
     body.push(...priorContactParagraphs(facts));
     body.push(...evidenceParagraphs(facts));

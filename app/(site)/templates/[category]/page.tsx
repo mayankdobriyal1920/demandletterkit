@@ -53,6 +53,15 @@ const checklists: Record<string, string[]> = {
     "The remedy you want: refund, replacement or repair",
     "Photos, receipts and delivery records",
   ],
+  "contractor-dispute": [
+    "Contractor name and business name; license details only if known",
+    "Contract date, project scope, agreed price and any milestones",
+    "Payments made and the dates shown in your records",
+    "Work completed and specific items you believe remain incomplete or need correction",
+    "Any earlier request to address the work and the response",
+    "Change orders, inspection reports, photos, estimates and communications",
+    "The correction, completion, refund discussion or settlement you are requesting",
+  ],
 };
 
 export default function TemplateRoute({ params }: Props) {
@@ -86,6 +95,18 @@ function TemplateView({ category }: { category: Category }) {
           <Badge tone="gold">Editable DOCX with a case kit</Badge>
         </div>
       </PageHeader>
+      {category.slug === "contractor-dispute" ? (
+        <div className="mx-auto mt-8 max-w-6xl px-4 sm:px-6">
+          <div
+            role="note"
+            className="rounded-2xl border border-gold/35 bg-gold/10 p-4 text-sm leading-relaxed text-ink/75"
+          >
+            Construction and licensing requirements vary by state and project.
+            This general template does not determine whether work is legally
+            defective or replace a required notice.
+          </div>
+        </div>
+      ) : null}
       <div className="mx-auto max-w-[480px] mt-12">
         <p className="text-xs font-semibold text-ink/40 uppercase tracking-wider">
           Advertisement

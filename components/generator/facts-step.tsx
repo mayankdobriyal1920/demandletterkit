@@ -12,6 +12,7 @@ import { formatCurrency, parseAmount } from "@/lib/letter/format";
 import { balanceForInvoice, type FieldProblem } from "@/lib/letter/schema";
 import type {
   CategoryFacts,
+  ContractorFacts,
   EvidenceItem,
   InvoiceFacts,
   LaunchCategorySlug,
@@ -179,6 +180,17 @@ export function FactsStep({
 
   return (
     <div className="space-y-6">
+      {categorySlug === "contractor-dispute" ? (
+        <div
+          role="note"
+          className="rounded-2xl border border-gold/35 bg-gold/10 p-4 text-sm leading-relaxed text-ink/75"
+        >
+          Construction and licensing requirements vary by state and project.
+          This general letter does not determine workmanship or replace a
+          required notice. Describe only what you observed and can support.
+        </div>
+      ) : null}
+
       {fieldSections(categorySlug).map(({ section, fields }) => (
         <section key={section} className="glass-panel rounded-glass p-5 sm:p-7">
           <h2 className="text-lg font-semibold text-navy">{section}</h2>
@@ -197,7 +209,13 @@ export function FactsStep({
                   error={error}
                   required={field.required}
                   optional={!field.required}
-                  inLetter={field.inLetter ?? true}
+                  inLetter={
+                    categorySlug === "contractor-dispute" &&
+                    field.id === "propertyAddress"
+                      ? (facts as ContractorFacts).includePropertyAddress ===
+                        "yes"
+                      : field.inLetter ?? true
+                  }
                   className={wide ? "sm:col-span-2" : undefined}
                 >
                   {field.kind === "textarea" ? (
@@ -285,7 +303,10 @@ export function FactsStep({
               help={
                 invoiceBalance !== null
                   ? `Your figures show an unpaid balance of ${formatCurrency(invoiceBalance)}.`
-                  : "Leave blank if you are asking for something other than money."
+                  : categorySlug === "contractor-dispute" &&
+                      (facts as ContractorFacts).requestedOutcome === "refund"
+                    ? "Enter only the amount you want to discuss. The tool does not calculate or confirm a refund."
+                    : "Leave blank if you are asking for something other than money."
               }
               error={errorFor(errors, "amountRequested")}
             >

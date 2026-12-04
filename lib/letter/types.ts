@@ -1,5 +1,5 @@
 /**
- * Types for the three launch categories (spec §5.1–§5.3).
+ * Types for the four active categories (spec §5.1–§5.4).
  *
  * Every user-supplied value is stored as the string they typed. The composer
  * never rewrites a fact; it only places verified inputs into fixed sentences.
@@ -9,6 +9,7 @@ export const launchCategorySlugs = [
   "security-deposit",
   "unpaid-invoice",
   "refund-demand",
+  "contractor-dispute",
 ] as const;
 
 export type LaunchCategorySlug = (typeof launchCategorySlugs)[number];
@@ -118,10 +119,30 @@ export type RefundFacts = DemandFacts & {
   paymentMethod: string;
 };
 
+export type ContractorFacts = DemandFacts & {
+  projectDescription: string;
+  contractDate: string;
+  contractScope: string;
+  contractPrice: string;
+  milestones: string;
+  amountPaid: string;
+  paymentHistory: string;
+  completedWork: string;
+  workIssues: string;
+  correctionStatus: string;
+  correctionRequestDate: string;
+  correctionDetails: string;
+  propertyAddress: string;
+  includePropertyAddress: string;
+  contractorLicenseDetails: string;
+  requestedOutcome: string;
+};
+
 export type CategoryFacts =
   | SecurityDepositFacts
   | InvoiceFacts
-  | RefundFacts;
+  | RefundFacts
+  | ContractorFacts;
 
 export type LetterDraftData = {
   cityCounty: string;

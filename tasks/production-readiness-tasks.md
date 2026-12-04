@@ -31,11 +31,10 @@
 | 11    | Case platform (accounts, vault, timeline) | G2   | Not started                                                                                                                                                                  |
 | 12    | Mailing fulfilment                        | G3   | Not started                                                                                                                                                                  |
 | 13    | Business workspaces                       | G4   | Not started                                                                                                                                                                  |
-| 14    | Full category and jurisdiction coverage   | G5   | Not started                                                                                                                                                                  |
+| 14    | Full category and jurisdiction coverage   | G5   | **In progress** (Contractor dispute flow complete; eight requested categories and jurisdiction review remain)                                                                  |
 | 15    | AI writing module (optional)              | G5   | Not started                                                                                                                                                                  |
 
-**Snapshot — 4 Dec 2026:** ~130 done · ~80 open
-(364 checklist items across 19 phases. `npm test`: 12 files, 94 tests passing.)
+**Latest validation (current work):** `npm test` passes 13 files, 101 tests.
 
 ---
 
@@ -82,7 +81,7 @@
 
 - [X]  P0 Home with hero, category grid, workflow, principles, CTA
 - [X]  P0 Pricing with plan cards, comparison table, mailing note
-- [X]  P0 Templates index + three category template routes
+- [X]  P0 Templates index + four active category template routes
 - [X]  P0 Tools index
 - [X]  P0 About, Contact
 - [X]  P0 Jurisdiction directory (honest `in-development` states)
@@ -128,7 +127,7 @@
 
 ### 2.4 Stage 3 — Facts and demand
 
-- [X]  P0 Per-category Zod schema for all three launch categories — `lib/letter/schema.ts`; `lib/letter/schema.test.ts`
+- [X]  P0 Per-category Zod schema for all four active categories — `lib/letter/schema.ts`; `lib/letter/schema.test.ts`
 - [X]  P0 Dynamic question rendering from schema — `lib/letter/fields.ts` sections/fields drive `FactsStep`
 - [X]  P0 Date validation: impossible dates, future dates where invalid, ordering — three schema tests
 - [X]  P0 Amount validation: negative, zero, non-numeric, currency formatting — `parseAmount` + schema tests
@@ -167,7 +166,7 @@
 - [X]  P0 Numbered requests where appropriate — "What I am asking for" list; composer test
 - [X]  P0 Sender/recipient/date/subject block formatting
 - [X]  P0 Store template version and legal-source version used per generated document — `TEMPLATE_VERSION`, `LEGAL_SOURCE_VERSION = "none"`, shown on export
-- [X]  P0 Unit tests: golden-file snapshots for each category — three snapshots in `lib/letter/__snapshots__/`
+- [X]  P0 Unit tests: golden-file snapshots for each active category — four snapshots in `lib/letter/__snapshots__/`
 - [X]  P1 Locale/date formatting rules (US English, `Month D, YYYY`) — `formatDate` tests
 - [X]  P1 Handle missing optional facts without awkward placeholders — composer test asserts no bracketed placeholders
 
@@ -188,7 +187,7 @@
 
 ### 3.2 Templates
 
-- [X]  P0 Template index and three category pages (structure)
+- [X]  P0 Template index and four active category pages (structure)
 - [X]  P0 Editable sample letter with obvious placeholders on each template page
 - [X]  P0 Required-information checklist per template
 - [X]  P0 "When this may not be appropriate" section per template
@@ -348,9 +347,9 @@
 
 ### 8.1 Unit
 
-- [X]  P0 Test runner configured (Vitest) + `npm test` — `vitest.config.mts`; 9 files, 72 tests
+- [X]  P0 Test runner configured (Vitest) + `npm test` — `vitest.config.mts`; 13 files, 101 tests
 - [X]  P0 Category schema validation — `lib/letter/schema.test.ts`
-- [X]  P0 Letter composition golden files (3 categories) — `lib/letter/__snapshots__/compose.test.ts`
+- [X]  P0 Letter composition golden files (4 active categories) — `lib/letter/__snapshots__/compose.test.ts`
 - [X]  P0 Date and amount arithmetic — format + schema tests
 - [X]  P0 Readiness score — `lib/letter/readiness.test.ts`
 - [X]  P0 Draft store: save, load, version mismatch, corrupt data — `lib/drafts.test.ts`
@@ -374,7 +373,8 @@
 
 ### 8.3 E2E
 
-- [X]  P0 Playwright: complete journey for all three launch categories
+- [X]  P0 Contractor dispute template and generator journey — 2 Playwright tests in `tests/e2e/contractor-flow.spec.ts`
+- [ ]  P0 Playwright: complete journeys for all four active categories
 - [ ]  P0 Free TXT/PDF download asserted
 - [ ]  P0 Sandbox purchase → entitlement → DOCX download
 - [X]  P0 Refresh restores draft; delete draft clears storage — manual Chrome 1000×700 verified
@@ -510,10 +510,16 @@
 
 ## Phase 14 — Full category and jurisdiction coverage (G5)
 
-- [ ]  P1 Categories 4–6: contractor dispute, property damage, personal debt
-- [ ]  P1 Categories 7–9: breach of contract, insurance claim, unpaid wages
-- [ ]  P1 Categories 10–12: auto accident, cease and desist, landlord-to-tenant
-- [ ]  P1 Each category: schema, questions, checklist, warnings, template, export mapping, E2E test
+- [X]  P1 Contractor dispute: category-specific schema, questions, checklist, warnings, template, composition, readiness, and publication gate; unit and Playwright tests pass
+- [ ]  P1 Unpaid wages: category-specific flow
+- [ ]  P1 Property damage: category-specific flow
+- [ ]  P1 Cease and desist: category-specific flow
+- [ ]  P1 Personal debt or loan demand: category-specific flow
+- [ ]  P1 Landlord-to-tenant demand: category-specific flow
+- [ ]  P1 Auto accident demand: category-specific flow
+- [ ]  P1 Breach of contract: category-specific flow
+- [ ]  P1 Insurance claim dispute: category-specific flow
+- [ ]  P1 Each remaining category: schema, questions, checklist, warnings, template, export mapping, E2E test
 - [ ]  P1 51 jurisdiction records internally, published only when approved
 - [ ]  P1 Cease-and-desist safety review and escalation warning
 - [ ]  P1 Auto-accident privacy review (no medical records, optional injury fields)

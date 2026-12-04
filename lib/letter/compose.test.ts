@@ -6,6 +6,7 @@ import {
   generatedBody,
 } from "@/lib/letter/compose";
 import type {
+  ContractorFacts,
   InvoiceFacts,
   LaunchCategorySlug,
   RefundFacts,
@@ -66,6 +67,46 @@ describe("deterministic composition", () => {
     );
     expect(compose("refund-demand").text).toContain(
       "Provide a refund of $549.99 for Adjustable standing desk.",
+    );
+  });
+
+  it("composes contractor facts without including the property address by default", () => {
+    const letter = compose("contractor-dispute");
+
+    expect(letter.subject).toContain("Bathroom renovation");
+    expect(letter.text).toContain("The agreed scope of work was:");
+    expect(letter.text).toContain("I have paid $4,250.00.");
+    expect(letter.text).toContain("The items I believe remain incomplete or need correction are:");
+    expect(letter.text).toContain("I previously asked the contractor");
+    expect(letter.text).toContain(
+      "Address the items I identified as incomplete or needing correction.",
+    );
+    expect(letter.text).not.toContain("42 Elm Street");
+    expect(letter.text).not.toMatch(/statute|citation|§|\bU\.S\.C\./i);
+  });
+
+  it("includes the contractor property address only when expressly selected", () => {
+    const data = sampleData("contractor-dispute");
+    const facts = sampleFacts("contractor-dispute") as ContractorFacts;
+    const letter = composeLetter({
+      categorySlug: "contractor-dispute",
+      data: {
+        ...data,
+        facts: {
+          ...facts,
+          includePropertyAddress: "yes",
+          contractorLicenseDetails: "Details copied from the written estimate",
+        },
+      },
+      today: fixedToday,
+      draftId: "contractor-address",
+    });
+
+    expect(letter.text).toContain(
+      "The project property address is 42 Elm Street, Unit 3, Springfield, IL 62704.",
+    );
+    expect(letter.text).toContain(
+      "The contractor license information I have recorded is: Details copied from the written estimate.",
     );
   });
 

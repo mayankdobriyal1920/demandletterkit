@@ -1,6 +1,7 @@
 import { isPositiveAmount, parseAmount, sumAmounts } from "@/lib/letter/format";
 import type {
   CategoryFacts,
+  ContractorFacts,
   InvoiceFacts,
   LaunchCategorySlug,
   LetterDraftData,
@@ -103,6 +104,16 @@ function dateChecks(
       { label: "payment due", value: invoice.dueDate, field: "dueDate" },
     ];
   }
+  if (slug === "contractor-dispute") {
+    const contractor = facts as ContractorFacts;
+    return [
+      {
+        label: "contract",
+        value: contractor.contractDate,
+        field: "contractDate",
+      },
+    ];
+  }
   const refund = facts as RefundFacts;
   return [
     { label: "purchase", value: refund.purchaseDate, field: "purchaseDate" },
@@ -152,7 +163,9 @@ export function scoreReadiness(
         ? Boolean((facts as SecurityDepositFacts).outcome)
         : slug === "refund-demand"
           ? Boolean((facts as RefundFacts).requestedRemedy)
-          : isPositiveAmount((facts as InvoiceFacts).amountRequested);
+          : slug === "contractor-dispute"
+            ? Boolean((facts as ContractorFacts).requestedOutcome)
+            : isPositiveAmount((facts as InvoiceFacts).amountRequested);
     resolutionEarned = hasCategoryChoice && hasAction ? 1 : hasCategoryChoice || hasAction ? 0.5 : 0;
     if (hasCategoryChoice && !hasAction) {
       resolutionHint = "Add a short sentence describing the outcome you want.";
@@ -178,7 +191,8 @@ export function scoreReadiness(
   // 3. Dates and timeline
   let datesEarned = 0;
   let datesExplanation = "Add the dates that support the timeline.";
-  let datesField = "leaseStart";
+  let datesField =
+    slug === "contractor-dispute" ? "contractDate" : "leaseStart";
   if (facts) {
     const checks = dateChecks(slug, facts);
     const done = checks.filter((check) => check.value.trim()).length;
@@ -236,6 +250,39 @@ export function scoreReadiness(
         amountsExplanation = "The deposit and the amount requested are present.";
       }
       amountsField = "amountRequested";
+    } else if (slug === "contractor-dispute") {
+      const contractor = facts as ContractorFacts;
+      const price = parseAmount(contractor.contractPrice);
+      const paid = parseAmount(contractor.amountPaid);
+      const requested = parseAmount(contractor.amountRequested);
+      const hasPrice = price !== null && price > 0;
+      const hasPaid = paid !== null && paid >= 0;
+      const needsRequestedAmount = contractor.requestedOutcome === "refund";
+      amountsEarned = hasPrice ? 0.5 : 0;
+      amountsExplanation = amountsEarned
+        ? "The agreed contract price is present."
+        : "Add the agreed contract price from your records.";
+      amountsField = "contractPrice";
+      if (hasPrice && hasPaid) {
+        amountsEarned = needsRequestedAmount ? 0.75 : 1;
+        amountsExplanation =
+          needsRequestedAmount
+            ? "The agreed price and amount paid are present; add the amount you want to discuss."
+            : "The agreed price and amount paid are present; check these against your records.";
+        amountsField = "amountPaid";
+      }
+      if (
+        hasPrice &&
+        hasPaid &&
+        needsRequestedAmount &&
+        requested !== null &&
+        requested > 0
+      ) {
+        amountsEarned = 1;
+        amountsExplanation =
+          "The agreed price, amount paid, and requested amount are present.";
+        amountsField = "amountRequested";
+      }
     } else {
       const refund = facts as RefundFacts;
       amountsEarned = isPositiveAmount(refund.amountPaid) ? 0.5 : 0;

@@ -7,6 +7,7 @@ import {
   validateFacts,
 } from "@/lib/letter/schema";
 import type {
+  ContractorFacts,
   InvoiceFacts,
   RefundFacts,
   SecurityDepositFacts,
@@ -15,7 +16,12 @@ import { fixedToday, sampleFacts } from "../../tests/sample-letter";
 
 describe("category schema validation", () => {
   it("accepts a complete fact set for each launch category", () => {
-    for (const slug of ["security-deposit", "unpaid-invoice", "refund-demand"] as const) {
+    for (const slug of [
+      "security-deposit",
+      "unpaid-invoice",
+      "refund-demand",
+      "contractor-dispute",
+    ] as const) {
       const facts = sampleFacts(slug);
       expect(categoryFactsSchema.safeParse(facts).success).toBe(true);
       expect(validateFacts(slug, facts, fixedToday).ok).toBe(true);
@@ -110,6 +116,62 @@ describe("category schema validation", () => {
     );
   });
 
+  it("requires contractor project facts and a supported outcome", () => {
+    const contractor = sampleFacts("contractor-dispute") as ContractorFacts;
+    const result = validateFacts(
+      "contractor-dispute",
+      {
+        ...contractor,
+        contractDate: "2026-02-30",
+        workIssues: "",
+        requestedOutcome: "",
+      },
+      fixedToday,
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.map((error) => error.field)).toEqual(
+      expect.arrayContaining(["contractDate", "workIssues", "requestedOutcome"]),
+    );
+  });
+
+  it("accepts no payments and requires details for correction requests and refunds", () => {
+    const contractor = sampleFacts("contractor-dispute") as ContractorFacts;
+    const noPayment = validateFacts(
+      "contractor-dispute",
+      { ...contractor, amountPaid: "0", correctionStatus: "not-asked" },
+      fixedToday,
+    );
+    expect(noPayment.ok).toBe(true);
+
+    const negativePayment = validateFacts(
+      "contractor-dispute",
+      { ...contractor, amountPaid: "-1" },
+      fixedToday,
+    );
+    expect(negativePayment.errors.map((error) => error.field)).toContain(
+      "amountPaid",
+    );
+
+    const missingCorrectionDetails = validateFacts(
+      "contractor-dispute",
+      { ...contractor, correctionStatus: "asked", correctionDetails: "" },
+      fixedToday,
+    );
+    expect(missingCorrectionDetails.errors.map((error) => error.field)).toContain(
+      "correctionDetails",
+    );
+
+    const missingRefundAmount = validateFacts(
+      "contractor-dispute",
+      { ...contractor, requestedOutcome: "refund", amountRequested: "" },
+      fixedToday,
+    );
+    expect(missingRefundAmount.errors.map((error) => error.field)).toContain(
+      "amountRequested",
+    );
+  });
+
   it("rejects overlong free text", () => {
     const refund = sampleFacts("refund-demand") as RefundFacts;
     const result = validateFacts(
@@ -121,7 +183,12 @@ describe("category schema validation", () => {
   });
 
   it("start values are empty but valid shapes", () => {
-    for (const slug of ["security-deposit", "unpaid-invoice", "refund-demand"] as const) {
+    for (const slug of [
+      "security-deposit",
+      "unpaid-invoice",
+      "refund-demand",
+      "contractor-dispute",
+    ] as const) {
       expect(categoryFactsSchema.safeParse(emptyFacts(slug)).success).toBe(true);
     }
   });

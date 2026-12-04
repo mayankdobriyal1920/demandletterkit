@@ -1,4 +1,5 @@
 import type {
+  ContractorFacts,
   InvoiceFacts,
   LaunchCategorySlug,
   LetterDraftData,
@@ -133,10 +134,50 @@ export function sampleRefundFacts(): RefundFacts {
   };
 }
 
+export function sampleContractorFacts(): ContractorFacts {
+  return {
+    amountRequested: "",
+    requestedAction: "Please send a proposed schedule for addressing these items.",
+    responseDays: "14",
+    responseMethod: "email",
+    noPriorContact: false,
+    priorAttempts: [
+      {
+        id: "attempt-1",
+        date: "2026-02-20",
+        method: "Email",
+        summary: "Asked for the remaining items to be addressed and requested a schedule",
+      },
+    ],
+    evidence: [
+      { id: "ev-1", label: "Signed project agreement", date: "2026-01-10", notes: "" },
+      { id: "ev-2", label: "Photos of the work area", date: "2026-02-18", notes: "" },
+    ],
+    additionalDetails: "",
+    projectDescription: "Bathroom renovation",
+    contractDate: "2026-01-10",
+    contractScope: "Replace the vanity and install tile in the shower.",
+    contractPrice: "8500.00",
+    milestones: "Work was scheduled to begin in January.",
+    amountPaid: "4250.00",
+    paymentHistory: "$2,500 paid January 12 and $1,750 paid January 28.",
+    completedWork: "The old vanity was removed and some tile was installed.",
+    workIssues: "The new vanity is not installed and several tile edges appear uneven.",
+    correctionStatus: "asked",
+    correctionRequestDate: "2026-02-20",
+    correctionDetails: "I asked for the remaining work to be addressed and requested a schedule.",
+    propertyAddress: "42 Elm Street, Unit 3, Springfield, IL 62704",
+    includePropertyAddress: "no",
+    contractorLicenseDetails: "",
+    requestedOutcome: "correct-work",
+  };
+}
+
 export function sampleFacts(slug: LaunchCategorySlug) {
   if (slug === "security-deposit") return sampleSecurityDepositFacts();
   if (slug === "unpaid-invoice") return sampleInvoiceFacts();
-  return sampleRefundFacts();
+  if (slug === "refund-demand") return sampleRefundFacts();
+  return sampleContractorFacts();
 }
 
 export function sampleData(slug: LaunchCategorySlug): LetterDraftData {
@@ -153,5 +194,10 @@ export function sampleData(slug: LaunchCategorySlug): LetterDraftData {
 }
 
 export function sampleSlugs(): LaunchCategorySlug[] {
-  return ["security-deposit", "unpaid-invoice", "refund-demand"];
+  return [
+    "security-deposit",
+    "unpaid-invoice",
+    "refund-demand",
+    "contractor-dispute",
+  ];
 }

@@ -1,0 +1,76 @@
+import { expect, test } from "@playwright/test";
+
+test("contractor template page shows its checklist and construction warning", async ({
+  page,
+}) => {
+  await page.goto("/templates");
+  await page
+    .getByRole("link", { name: /Contractor dispute/ })
+    .click();
+
+  await expect(page).toHaveURL(/\/templates\/contractor-dispute$/);
+  await expect(
+    page.getByRole("heading", { name: "Contractor dispute letter" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Construction and licensing requirements vary by state and project/),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Contract date, project scope, agreed price and any milestones/),
+  ).toBeVisible();
+});
+
+test("contractor flow composes facts and omits the property address unless selected", async ({
+  page,
+}) => {
+  await page.goto("/legal-letter-generator?category=contractor-dispute");
+  await page.getByRole("button", { name: "Continue to parties" }).click();
+
+  await page.getByLabel("State or district").selectOption("IL");
+  await page.locator('[id="field-sender.name"]').fill("Avery Chen");
+  await page.locator('[id="field-sender.line1"]').fill("18 Willow Lane");
+  await page.locator('[id="field-sender.city"]').fill("Springfield");
+  await page.locator('[id="field-sender.state"]').selectOption("IL");
+  await page.locator('[id="field-sender.postalCode"]').fill("62704");
+  await page.locator('[id="field-recipient.name"]').fill("Jordan Patel");
+  await page.locator('[id="field-recipient.line1"]').fill("900 Market Street");
+  await page.locator('[id="field-recipient.city"]').fill("Springfield");
+  await page.locator('[id="field-recipient.state"]').selectOption("IL");
+  await page.locator('[id="field-recipient.postalCode"]').fill("62701");
+  await page.getByRole("button", { name: "Continue to facts" }).click();
+
+  await page.locator('[id="field-projectDescription"]').fill("Bathroom renovation");
+  await page.locator('[id="field-contractDate"]').fill("2026-01-10");
+  await page.locator('[id="field-contractScope"]').fill(
+    "Replace the vanity and install tile in the shower.",
+  );
+  await page.locator('[id="field-contractPrice"]').fill("8500.00");
+  await page.locator('[id="field-propertyAddress"]').fill("77 Private Lane");
+  await page.locator('[id="field-amountPaid"]').fill("4250.00");
+  await page.locator('[id="field-paymentHistory"]').fill(
+    "$2,500 paid January 12 and $1,750 paid January 28.",
+  );
+  await page.locator('[id="field-completedWork"]').fill(
+    "The old vanity was removed and some tile was installed.",
+  );
+  await page.locator('[id="field-workIssues"]').fill(
+    "The new vanity is not installed and several tile edges appear uneven.",
+  );
+  await page.locator('[id="field-correctionStatus"]').selectOption("asked");
+  await page.locator('[id="field-correctionRequestDate"]').fill("2026-02-20");
+  await page.locator('[id="field-correctionDetails"]').fill(
+    "I asked for the remaining work to be addressed and requested a schedule.",
+  );
+  await page.locator('[id="field-requestedOutcome"]').selectOption("correct-work");
+  await page.locator('[id="field-requestedAction"]').fill(
+    "Please send a proposed schedule for addressing these items.",
+  );
+  await page.getByRole("button", { name: "Review the letter" }).click();
+
+  const preview = page.locator("pre");
+  await expect(preview).toContainText("Bathroom renovation");
+  await expect(preview).toContainText(
+    "Address the items I identified as incomplete or needing correction.",
+  );
+  await expect(preview).not.toContainText("77 Private Lane");
+});

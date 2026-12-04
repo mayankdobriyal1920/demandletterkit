@@ -141,7 +141,7 @@ lib/
   utils.ts                   cn(), usd, slugify
 
 lib/**/*.test.ts             Vitest unit tests
-tests/sample-letter.ts       shared fixtures for the three categories
+tests/sample-letter.ts       shared fixtures for the four active categories
 vitest.config.mts            Node environment + `@` alias
 
 public/brand/                logo + generated icon exports
@@ -193,8 +193,8 @@ inner highlight, over a fixed ambient colour field. See
 ## Next steps
 
 1. Independent QA pass over the five stages and exports (release gate R03).
-2. Automation: Playwright journeys for the three launch categories, including
-   refresh restore and delete (Phase 8.2–8.3).
+2. Automation: Playwright journeys for all four active categories; the
+   contractor dispute template and generator journey have targeted coverage.
 3. Address validation with a documented offline fallback (Phase 2.3).
 4. Paid DOCX and case documents behind a real entitlement (Phase 5, 4.2).
 5. Legal-source registry and the first verified state batch — only after

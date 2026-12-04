@@ -1,5 +1,54 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`deterministic composition > matches the golden letter for contractor-dispute 1`] = `
+"March 10, 2026
+
+Avery Chen
+18 Willow Lane
+Springfield, IL 62704
+
+Jordan Patel
+Patel Property Management
+900 Market Street
+Suite 210
+Springfield, IL 62701
+
+Re: Request to resolve contractor work concerns - Bathroom renovation
+
+Dear Jordan Patel,
+
+I am writing to formally request a resolution about the contractor work for Bathroom renovation.
+The project was Bathroom renovation under an agreement dated January 10, 2026.
+The agreed scope of work was: Replace the vanity and install tile in the shower.
+The contract price recorded in my agreement is $8,500.00.
+The schedule or milestones recorded are: Work was scheduled to begin in January.
+My records show that I have paid $4,250.00.
+The payment dates and details in my records are: $2,500 paid January 12 and $1,750 paid January 28.
+The work completed so far is: The old vanity was removed and some tile was installed.
+The items I believe remain incomplete or need correction are: The new vanity is not installed and several tile edges appear uneven.
+I previously asked the contractor to address these items on February 20, 2026: I asked for the remaining work to be addressed and requested a schedule.
+I have contacted you about this before:
+- February 20, 2026 by Email: Asked for the remaining items to be addressed and requested a schedule
+I have kept the following supporting documents:
+- Signed project agreement (January 10, 2026)
+- Photos of the work area (February 18, 2026)
+
+What I am asking for
+1. Address the items I identified as incomplete or needing correction.
+2. Please send a proposed schedule for addressing these items.
+
+I would appreciate a response by March 24, 2026 by email.
+
+You can reach me by email at avery@example.com or by phone at 555-0100.
+
+Thank you for your prompt attention to this matter.
+
+Sincerely,
+Avery Chen
+
+Generated with LegalLetterHub on March 10, 2026. General information only - not legal advice."
+`;
+
 exports[`deterministic composition > matches the golden letter for refund-demand 1`] = `
 "March 10, 2026
 

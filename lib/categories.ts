@@ -70,7 +70,7 @@ export const categories: Category[] = [
     summary:
       "Document incomplete or defective work, payments made, and the correction you want.",
     whoMayFindItUseful: "Homeowners and property owners in a dispute over contracted work.",
-    availability: "in-development",
+    availability: "available",
     icon: Hammer,
   },
   {

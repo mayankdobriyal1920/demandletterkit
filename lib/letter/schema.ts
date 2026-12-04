@@ -9,6 +9,7 @@ import {
 } from "@/lib/letter/format";
 import type {
   CategoryFacts,
+  ContractorFacts,
   InvoiceFacts,
   LaunchCategorySlug,
   LetterDraftData,
@@ -101,10 +102,30 @@ export const refundFactsSchema = demandFactsSchema.extend({
   paymentMethod: z.string().max(MAX_SHORT),
 });
 
+export const contractorFactsSchema = demandFactsSchema.extend({
+  projectDescription: z.string().max(MAX_SHORT),
+  contractDate: z.string().max(10),
+  contractScope: longText,
+  contractPrice: z.string().max(40),
+  milestones: longText,
+  amountPaid: z.string().max(40),
+  paymentHistory: longText,
+  completedWork: longText,
+  workIssues: longText,
+  correctionStatus: z.string().max(30),
+  correctionRequestDate: z.string().max(10),
+  correctionDetails: longText,
+  propertyAddress: longText,
+  includePropertyAddress: z.string().max(10),
+  contractorLicenseDetails: z.string().max(MAX_SHORT),
+  requestedOutcome: z.string().max(30),
+});
+
 export const categoryFactsSchema = z.union([
   securityDepositFactsSchema,
   invoiceFactsSchema,
   refundFactsSchema,
+  contractorFactsSchema,
 ]);
 
 export function emptyFacts(slug: LaunchCategorySlug): CategoryFacts {
@@ -156,17 +177,40 @@ export function emptyFacts(slug: LaunchCategorySlug): CategoryFacts {
     return facts;
   }
 
-  const facts: RefundFacts = {
+  if (slug === "refund-demand") {
+    const facts: RefundFacts = {
+      ...demand,
+      productDescription: "",
+      purchaseDate: "",
+      orderNumber: "",
+      amountPaid: "",
+      issueType: "",
+      issueDescription: "",
+      policySummary: "",
+      requestedRemedy: "",
+      paymentMethod: "",
+    };
+    return facts;
+  }
+
+  const facts: ContractorFacts = {
     ...demand,
-    productDescription: "",
-    purchaseDate: "",
-    orderNumber: "",
+    projectDescription: "",
+    contractDate: "",
+    contractScope: "",
+    contractPrice: "",
+    milestones: "",
     amountPaid: "",
-    issueType: "",
-    issueDescription: "",
-    policySummary: "",
-    requestedRemedy: "",
-    paymentMethod: "",
+    paymentHistory: "",
+    completedWork: "",
+    workIssues: "",
+    correctionStatus: "",
+    correctionRequestDate: "",
+    correctionDetails: "",
+    propertyAddress: "",
+    includePropertyAddress: "no",
+    contractorLicenseDetails: "",
+    requestedOutcome: "",
   };
   return facts;
 }
@@ -249,6 +293,7 @@ function amountProblem(
   field: string,
   label: string,
   required = false,
+  allowZero = false,
 ) {
   const value = facts[field];
   if (typeof value !== "string" || value.trim() === "") {
@@ -260,7 +305,9 @@ function amountProblem(
     errors.push({ field, message: `${label} must be an amount, like 1250.00.` });
     return;
   }
-  if (amount <= 0) {
+  if (amount < 0) {
+    errors.push({ field, message: `${label} cannot be negative.` });
+  } else if (!allowZero && amount === 0) {
     errors.push({ field, message: `${label} must be more than zero.` });
   }
 }
@@ -456,6 +503,99 @@ export function validateFacts(
       warnings.push({
         field: "amountRequested",
         message: "The requested amount is more than the amount paid. Check the figure.",
+      });
+    }
+  }
+
+  if (slug === "contractor-dispute") {
+    requiredProblem(errors, raw, "projectDescription", "Project");
+    dateProblem(errors, raw, "contractDate", "Contract date", true, today);
+    requiredProblem(errors, raw, "contractScope", "Agreed scope of work");
+    requiredProblem(errors, raw, "completedWork", "Work completed");
+    requiredProblem(errors, raw, "workIssues", "Work needing attention");
+    amountProblem(errors, raw, "contractPrice", "Contract price", true);
+    amountProblem(errors, raw, "amountPaid", "Amount paid", false, true);
+    const refundAmountRequired = raw.requestedOutcome === "refund";
+    amountProblem(
+      errors,
+      raw,
+      "amountRequested",
+      refundAmountRequired ? "Refund amount" : "Amount requested",
+      refundAmountRequired,
+    );
+
+    if (
+      typeof raw.correctionStatus !== "string" ||
+      !["asked", "not-asked", "unsure"].includes(raw.correctionStatus)
+    ) {
+      errors.push({
+        field: "correctionStatus",
+        message: "Choose whether you asked the contractor to address the items.",
+      });
+    } else if (
+      raw.correctionStatus === "asked" &&
+      (typeof raw.correctionDetails !== "string" ||
+        raw.correctionDetails.trim() === "")
+    ) {
+      errors.push({
+        field: "correctionDetails",
+        message: "Summarize your correction request and the response, if any.",
+      });
+    }
+
+    dateProblem(
+      errors,
+      raw,
+      "correctionRequestDate",
+      "Correction request date",
+      false,
+      today,
+    );
+    if (
+      typeof raw.contractDate === "string" &&
+      isValidIsoDate(raw.contractDate) &&
+      typeof raw.correctionRequestDate === "string" &&
+      isValidIsoDate(raw.correctionRequestDate) &&
+      isBefore(raw.correctionRequestDate, raw.contractDate)
+    ) {
+      errors.push({
+        field: "correctionRequestDate",
+        message: "Correction request date cannot be before the contract date.",
+      });
+    }
+
+    if (
+      typeof raw.includePropertyAddress !== "string" ||
+      !["yes", "no"].includes(raw.includePropertyAddress)
+    ) {
+      errors.push({
+        field: "includePropertyAddress",
+        message: "Choose whether to include the property address.",
+      });
+    } else if (
+      raw.includePropertyAddress === "yes" &&
+      (typeof raw.propertyAddress !== "string" ||
+        raw.propertyAddress.trim() === "")
+    ) {
+      errors.push({
+        field: "propertyAddress",
+        message: "Enter the property address or choose to leave it out.",
+      });
+    }
+
+    if (
+      typeof raw.requestedOutcome !== "string" ||
+      ![
+        "complete-work",
+        "correct-work",
+        "refund",
+        "settlement",
+        "other",
+      ].includes(raw.requestedOutcome)
+    ) {
+      errors.push({
+        field: "requestedOutcome",
+        message: "Choose the outcome you are asking for.",
       });
     }
   }

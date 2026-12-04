@@ -43,6 +43,24 @@ describe("draft store", () => {
     expect(loaded?.updatedAt).toBeTruthy();
   });
 
+  it("round-trips contractor facts in a local draft", () => {
+    const draft = createDraft({
+      categorySlug: "contractor-dispute",
+      jurisdictionCode: "IL",
+      stage: 3,
+      data: sampleData("contractor-dispute"),
+    });
+
+    saveDraft(draft);
+    const loaded = loadDraft();
+
+    expect(loaded?.categorySlug).toBe("contractor-dispute");
+    expect(loaded?.data.facts).toMatchObject({
+      contractDate: "2026-01-10",
+      includePropertyAddress: "no",
+    });
+  });
+
   it("returns null when nothing is stored", () => {
     expect(loadDraft()).toBeNull();
   });
@@ -73,11 +91,11 @@ describe("draft store", () => {
   it("resets a draft whose category no longer ships", () => {
     const raw = JSON.stringify({
       ...createDraft({
-        categorySlug: "contractor-dispute",
+        categorySlug: "landlord-tenant",
         stage: 4,
         data: sampleData("refund-demand"),
       }),
-      categorySlug: "contractor-dispute",
+      categorySlug: "landlord-tenant",
       stage: 4,
     });
     const restored = parseStoredDraft(raw);

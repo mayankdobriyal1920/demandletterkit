@@ -45,6 +45,14 @@ export const triageQuestions: TriageQuestion[] = [
     hrefLabel: "U.S. Department of Labor",
   },
   {
+    id: "contractor",
+    label: "A problem with contracted repair or construction work",
+    tone: "info",
+    route: "contractor-dispute",
+    message:
+      "The contractor-dispute flow helps organize your agreement, payments, work concerns, and requested resolution. It does not determine whether work is legally defective.",
+  },
+  {
     id: "deposit",
     label: "A withheld security deposit",
     tone: "info",
