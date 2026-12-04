@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { PenLine, SquarePen } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { InlineError } from "@/components/ui/alert";
 
 type ControlProps = {
   id?: string;
@@ -43,8 +44,9 @@ export function Field({
   className?: string;
 }) {
   const helpId = help ? `${id}-help` : undefined;
-  const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [helpId, errorId].filter(Boolean).join(" ") || undefined;
+  const errorId = `${id}-error`;
+  const describedBy =
+    [helpId, error ? errorId : undefined].filter(Boolean).join(" ") || undefined;
 
   const control = isValidElement(children)
     ? cloneElement(children as ReactElement<ControlProps>, {
@@ -94,9 +96,9 @@ export function Field({
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="mt-1.5 text-xs font-medium text-gold-deep">
+        <InlineError id={errorId}>
           {error}
-        </p>
+        </InlineError>
       ) : null}
     </div>
   );

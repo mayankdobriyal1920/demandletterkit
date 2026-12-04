@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Alert } from "@/components/ui/alert";
 import { useLicense } from "@/hooks/useLicense";
 import { Button } from "@/components/ui/button";
 import { getCategory } from "@/lib/categories";
@@ -330,9 +331,9 @@ export function ExportStep({
               </div>
             )}
             {docxState === "failed" && (
-              <p role="alert" className="mt-2 text-sm text-gold-deep">
+              <Alert tone="error" className="mt-2">
                 The DOCX build failed — try again, or use the PDF/TXT export.
-              </p>
+              </Alert>
             )}
           </div>
         </div>

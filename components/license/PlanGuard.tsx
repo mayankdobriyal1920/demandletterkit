@@ -4,6 +4,7 @@ import { useLicense, planIncludes } from "@/hooks/useLicense";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Lock, ArrowRight } from "lucide-react";
 
 type RequiredPlan = "case-kit" | "case-plus" | "business-pro";
@@ -33,8 +34,14 @@ export function PlanGuard({ required, fallback, message, compact = false, childr
 
   if (loading) {
     return fallback ?? (
-      <div className="flex items-center justify-center py-10">
-        <span className="text-sm text-ink/50">Checking license…</span>
+      <div
+        role="status"
+        aria-busy="true"
+        className="mx-auto max-w-md py-10"
+      >
+        <span className="sr-only">Checking license…</span>
+        <Skeleton className="mx-auto h-4 w-32" />
+        <Skeleton className="mt-4 h-10 w-full" />
       </div>
     );
   }

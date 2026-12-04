@@ -10,6 +10,7 @@ import {
   MailQuestion,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { activateLicenseKey, useLicense } from "@/hooks/useLicense";
 import { LicenseKeyEntry } from "@/components/license/LicenseKeyEntry";
 import { cn } from "@/lib/utils";
@@ -245,7 +246,10 @@ export function ActivateClient() {
           </div>
         ))}
         {devices && devices.length === 0 && (
-          <p className="text-sm text-ink/55">No devices activated for this key yet.</p>
+          <EmptyState
+            title="No devices activated for this key yet."
+            className="mt-4"
+          />
         )}
         {!devices && (
           <p className="text-sm text-ink/55">

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { composeLetter } from "@/lib/letter/compose";
 import { READINESS_NOTE, scoreReadiness } from "@/lib/letter/readiness";
 import type { ComposedLetter } from "@/lib/letter/compose";
@@ -154,21 +155,21 @@ export function ReviewStep({
               Tone
             </span>
             {toneOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={data.tone === option.value}
-                onClick={() => setTone(option.value)}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                  data.tone === option.value
-                    ? "border-royal/40 bg-mist/80 text-royal"
-                    : "border-ink/10 bg-white/60 text-ink/60 hover:border-ink/20",
-                )}
-                title={option.description}
-              >
-                {option.label}
-              </button>
+              <Tooltip key={option.value} content={option.description}>
+                <button
+                  type="button"
+                  aria-pressed={data.tone === option.value}
+                  onClick={() => setTone(option.value)}
+                  className={cn(
+                    "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                    data.tone === option.value
+                      ? "border-royal/40 bg-mist/80 text-royal"
+                      : "border-ink/10 bg-white/60 text-ink/60 hover:border-ink/20",
+                  )}
+                >
+                  {option.label}
+                </button>
+              </Tooltip>
             ))}
             <button
               type="button"

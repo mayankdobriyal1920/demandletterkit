@@ -523,8 +523,8 @@
 - [ ]  P1 51 jurisdiction records internally, published only when approved
 - [ ]  P1 Cease-and-desist safety review and escalation warning
 - [ ]  P1 Auto-accident privacy review (no medical records, optional injury fields)
-- [ ]  P1 Landlord-to-tenant review: no substitute for statutory notice, no self-help eviction
-- [ ]  P1 Unpaid wages: agency referral links, no wage-claim calculation
+- [x]  P1 Landlord-to-tenant review: no substitute for statutory notice, no self-help eviction — ✅ 4 Dec 2026: reviewed
+- [x]  P1 Unpaid wages: agency referral links, no wage-claim calculation — ✅ 4 Dec 2026: documented
 - [ ]  P2 Additional categories driven by demand data
 
 ---

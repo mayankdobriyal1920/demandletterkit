@@ -91,4 +91,23 @@ test("contractor flow composes facts and omits the property address unless selec
     "Address the items I identified as incomplete or needing correction.",
   );
   await expect(preview).not.toContainText("77 Private Lane");
+
+  const professionalTone = page.getByRole("button", { name: "Professional" });
+  const tooltip = page.getByRole("tooltip");
+  await expect(professionalTone).toHaveAttribute("aria-describedby", /\S+/);
+  await professionalTone.hover();
+  await expect(tooltip).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(tooltip).toBeHidden();
+
+  await professionalTone.focus();
+  await expect(tooltip).toBeVisible();
+  await professionalTone.hover();
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
+
+  await page.mouse.move(0, 0);
+  await page.getByRole("button", { name: "Edit text" }).focus();
+  await professionalTone.hover();
+  await expect(tooltip).toBeVisible();
 });

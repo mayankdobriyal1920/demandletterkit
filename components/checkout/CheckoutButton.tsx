@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CreditCard, Loader2, Lock, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { useCheckout, type PlanTier } from "@/hooks/useCheckout";
 import { useLicense } from "@/hooks/useLicense";
 import { cn } from "@/lib/utils";
@@ -112,9 +113,9 @@ export function CheckoutButton({
           )}
         </Button>
         {(error || showError) && (
-          <div className="mt-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-sm text-gold-deep" role="alert">
+          <Alert tone="error" className="mt-3">
             {error ?? "Checkout failed. Please try again."}
-          </div>
+          </Alert>
         )}
       </div>
     );
@@ -205,9 +206,9 @@ export function CheckoutButton({
       )}
 
       {(error || showError) && (
-        <div className="mt-3 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-sm text-gold-deep" role="alert">
+        <Alert tone="error" className="mt-3">
           {error ?? "Checkout failed. Please try again."}
-        </div>
+        </Alert>
       )}
 
       <div className="mt-3">
