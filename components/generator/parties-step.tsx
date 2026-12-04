@@ -43,12 +43,14 @@ export function PartiesStep({
   onBack,
   onContinue,
   onClearErrors,
+  inline = false,
 }: {
   draft: Draft;
   errors: FieldProblem[];
   onBack: () => void;
   onContinue: () => void;
   onClearErrors: () => void;
+  inline?: boolean;
 }) {
   const { profile: savedSenderProfile, error: profileError } =
     useSenderProfile();
@@ -169,7 +171,7 @@ export function PartiesStep({
       if (party === "sender") updatedSender = updatedParty;
       return {
         ...current,
-        data: { ...current.data, [party]: updatedParty },
+        data: { ...current.data, [party]: updatedParty, bodyOverride: null },
       };
     });
     if (rememberSender && updatedSender) {
@@ -180,7 +182,7 @@ export function PartiesStep({
   function setField(key: "cityCounty", value: string) {
     updateDraft((current) => ({
       ...current,
-      data: { ...current.data, [key]: value },
+      data: { ...current.data, [key]: value, bodyOverride: null },
     }));
   }
 
@@ -193,6 +195,7 @@ export function PartiesStep({
       ...current,
       data: {
         ...current.data,
+        bodyOverride: null,
         additionalRecipients: current.data.additionalRecipients.map(
           (recipient, recipientIndex) =>
             recipientIndex === index
@@ -209,6 +212,7 @@ export function PartiesStep({
       ...current,
       data: {
         ...current.data,
+        bodyOverride: null,
         additionalRecipients: [
           ...current.data.additionalRecipients,
           emptyParty(),
@@ -230,6 +234,7 @@ export function PartiesStep({
       ...current,
       data: {
         ...current.data,
+        bodyOverride: null,
         additionalRecipients: current.data.additionalRecipients.filter(
           (_, recipientIndex) => recipientIndex !== index,
         ),
@@ -269,6 +274,7 @@ export function PartiesStep({
                 updateDraft((current) => ({
                   ...current,
                   jurisdictionCode: event.target.value || null,
+                  data: { ...current.data, bodyOverride: null },
                 }))
               }
             >
@@ -413,16 +419,18 @@ export function PartiesStep({
         </span>
       </p>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="ghost" onClick={onBack}>
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Back to situation
-        </Button>
-        <Button type="button" onClick={onContinue}>
-          Continue to facts
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Button>
-      </div>
+      {!inline ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button type="button" variant="ghost" onClick={onBack}>
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Back to situation
+          </Button>
+          <Button type="button" onClick={onContinue}>
+            Continue to facts
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

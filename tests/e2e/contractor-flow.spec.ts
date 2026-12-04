@@ -82,8 +82,28 @@ test("contractor flow composes facts and omits the property address unless selec
   );
   await page.getByRole("button", { name: "Review the letter" }).click();
 
+  await page.getByRole("button", { name: "Edit parties here" }).click();
+  await expect(page.locator('[id="field-recipient.name"]')).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Close details editor" }),
+  ).toHaveAttribute("aria-expanded", "true");
+
+  await page.getByText("Facts and demand", { exact: true }).click();
+  const workIssues = page.locator('[id="field-workIssues"]');
+  await page.getByRole("button", { name: "Edit text" }).click();
+  await page.getByRole("textbox", { name: "Edit the letter text" }).fill(
+    "Manually edited letter text.",
+  );
+  await expect(page.getByText("Edited copy")).toBeVisible();
+  await workIssues.fill("The replacement tile has not been installed.");
+  await page.getByRole("button", { name: "Close text editor" }).click();
+
   const preview = page.locator("pre");
   await expect(preview).toContainText("Bathroom renovation");
+  await expect(preview).toContainText(
+    "The replacement tile has not been installed.",
+  );
+  await expect(preview).not.toContainText("Manually edited letter text.");
   await expect(preview).toContainText(
     "Address the items I identified as incomplete or needing correction.",
   );

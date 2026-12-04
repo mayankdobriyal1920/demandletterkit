@@ -36,6 +36,7 @@ export function FactsStep({
   warnings,
   onBack,
   onContinue,
+  inline = false,
 }: {
   categorySlug: LaunchCategorySlug;
   facts: CategoryFacts;
@@ -43,6 +44,7 @@ export function FactsStep({
   warnings: FieldProblem[];
   onBack: () => void;
   onContinue: () => void;
+  inline?: boolean;
 }) {
   function setFact(field: string, value: string) {
     updateDraft((current) => {
@@ -51,11 +53,11 @@ export function FactsStep({
         ...current,
         data: {
           ...current.data,
+          bodyOverride: null,
           facts: {
             ...current.data.facts,
             [field]: value,
           } as CategoryFacts,
-          bodyOverride: null,
         },
       };
     });
@@ -68,13 +70,13 @@ export function FactsStep({
         ...current,
         data: {
           ...current.data,
+          bodyOverride: null,
           facts: {
             ...current.data.facts,
             evidence: current.data.facts.evidence.map((item) =>
               item.id === id ? { ...item, [key]: value } : item,
             ),
           } as CategoryFacts,
-          bodyOverride: null,
         },
       };
     });
@@ -88,6 +90,7 @@ export function FactsStep({
         ...current,
         data: {
           ...current.data,
+          bodyOverride: null,
           facts: {
             ...current.data.facts,
             evidence: [...current.data.facts.evidence, emptyEvidence()],
@@ -104,6 +107,7 @@ export function FactsStep({
         ...current,
         data: {
           ...current.data,
+          bodyOverride: null,
           facts: {
             ...current.data.facts,
             evidence: current.data.facts.evidence.filter(
@@ -142,6 +146,7 @@ export function FactsStep({
         ...current,
         data: {
           ...current.data,
+          bodyOverride: null,
           facts: {
             ...current.data.facts,
             priorAttempts: [
@@ -161,6 +166,7 @@ export function FactsStep({
         ...current,
         data: {
           ...current.data,
+          bodyOverride: null,
           facts: {
             ...current.data.facts,
             priorAttempts: current.data.facts.priorAttempts.filter(
@@ -627,16 +633,18 @@ export function FactsStep({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button type="button" variant="ghost" onClick={onBack}>
-          <ArrowLeft aria-hidden="true" className="size-4" />
-          Back to parties
-        </Button>
-        <Button type="button" onClick={onContinue}>
-          Review the letter
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Button>
-      </div>
+      {!inline ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button type="button" variant="ghost" onClick={onBack}>
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Back to parties
+          </Button>
+          <Button type="button" onClick={onContinue}>
+            Review the letter
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

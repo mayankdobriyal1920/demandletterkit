@@ -13,9 +13,12 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FactsStep } from "@/components/generator/facts-step";
+import { PartiesStep } from "@/components/generator/parties-step";
 import { Tooltip } from "@/components/ui/tooltip";
 import { composeLetter } from "@/lib/letter/compose";
 import { READINESS_NOTE, scoreReadiness } from "@/lib/letter/readiness";
+import { reviewWarnings } from "@/lib/letter/schema";
 import type { ComposedLetter } from "@/lib/letter/compose";
 import type { LaunchCategorySlug, LetterDraftData } from "@/lib/letter/types";
 import type { Draft } from "@/lib/drafts";
@@ -44,6 +47,10 @@ export function ReviewStep({
   } | null>(null);
   const [serverNote, setServerNote] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [editingStructuredDetails, setEditingStructuredDetails] =
+    useState(false);
+  const [editingParties, setEditingParties] = useState(false);
+  const [editingFacts, setEditingFacts] = useState(false);
 
   const data = draft.data;
   // Edited text is kept locally; the server composes from the structured facts.
@@ -126,6 +133,23 @@ export function ReviewStep({
     }));
   }
 
+  function openStructuredEditor(field?: string, targetStage: 2 | 3 = 3) {
+    setEditingStructuredDetails(true);
+    if (targetStage === 2) setEditingParties(true);
+    else setEditingFacts(true);
+    if (!field) return;
+
+    window.setTimeout(() => {
+      const element = document.getElementById(`field-${field}`);
+      if (element instanceof HTMLElement) {
+        element.scrollIntoView({ block: "center" });
+        element.focus({ preventScroll: true });
+      } else {
+        onFix(field, targetStage);
+      }
+    }, 80);
+  }
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
       <div className="space-y-6">
@@ -146,6 +170,20 @@ export function ReviewStep({
               >
                 <PenLine aria-hidden="true" className="size-4" />
                 {editing ? "Close text editor" : "Edit text"}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={editingStructuredDetails ? "primary" : "outline"}
+                aria-expanded={editingStructuredDetails}
+                aria-controls="review-structured-editor"
+                onClick={() =>
+                  setEditingStructuredDetails((value) => !value)
+                }
+              >
+                {editingStructuredDetails
+                  ? "Close details editor"
+                  : "Edit details here"}
               </Button>
             </div>
           </div>
@@ -173,12 +211,75 @@ export function ReviewStep({
             ))}
             <button
               type="button"
-              onClick={() => onFix("recipient.name", 2)}
+              onClick={() => openStructuredEditor("recipient.name", 2)}
               className="ml-auto text-xs font-semibold text-royal hover:underline"
             >
-              Edit parties
+              Edit parties here
             </button>
           </div>
+
+          {editingStructuredDetails ? (
+            <div
+              id="review-structured-editor"
+              className="mt-4 space-y-5 border-t border-ink/10 pt-4"
+            >
+              <div>
+                <h3 className="text-sm font-semibold text-navy">
+                  Edit the details used to compose this letter
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-ink/60">
+                  Changes update the preview as you type. Editing structured
+                  details restores generated text if you previously edited the
+                  full letter.
+                </p>
+              </div>
+              <details
+                className="rounded-2xl border border-ink/10 bg-white/40 p-4"
+                open={editingParties}
+                onToggle={(event) =>
+                  setEditingParties(event.currentTarget.open)
+                }
+              >
+                <summary className="cursor-pointer text-sm font-semibold text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal">
+                  Parties and jurisdiction
+                </summary>
+                <div className="mt-4">
+                  <PartiesStep
+                    draft={draft}
+                    errors={[]}
+                    onBack={() => {}}
+                    onContinue={() => {}}
+                    onClearErrors={() => {}}
+                    inline
+                  />
+                </div>
+              </details>
+              {draft.data.facts ? (
+                <details
+                  className="rounded-2xl border border-ink/10 bg-white/40 p-4"
+                  open={editingFacts}
+                  onToggle={(event) =>
+                    setEditingFacts(event.currentTarget.open)
+                  }
+                >
+                  <summary className="cursor-pointer text-sm font-semibold text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal">
+                    Facts and demand
+                  </summary>
+                  <div className="mt-4">
+                    <FactsStep
+                      categorySlug={categorySlug}
+                      facts={draft.data.facts}
+                      errors={[]}
+                      warnings={reviewWarnings(categorySlug, draft.data.facts)}
+                      onBack={() => {}}
+                      onContinue={() => {}}
+                      inline
+                    />
+                  </div>
+                </details>
+              ) : null}
+            </div>
+          ) : null}
 
           {override ? (
             <p className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border border-gold/30 bg-gold/10 px-3 py-2 text-xs text-ink/70">
@@ -326,7 +427,10 @@ export function ReviewStep({
                     <button
                       type="button"
                       onClick={() =>
-                        onFix(factor.field ?? "", factor.stage ?? 3)
+                        openStructuredEditor(
+                          factor.field ?? "",
+                          factor.stage ?? 3,
+                        )
                       }
                       className="mt-0.5 text-xs font-semibold text-royal hover:underline"
                     >
@@ -359,7 +463,9 @@ export function ReviewStep({
                   </p>
                   <button
                     type="button"
-                    onClick={() => onFix(item.field, item.stage)}
+                    onClick={() =>
+                      openStructuredEditor(item.field, item.stage)
+                    }
                     className="mt-1 text-xs font-semibold text-royal hover:underline"
                   >
                     Go to {item.stage === 2 ? "parties" : "facts"}

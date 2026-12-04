@@ -142,7 +142,7 @@
 ### 2.5 Stage 4 — Review and improve
 
 - [X]  P0 Live letter preview (server-composed, deterministic) — `POST /api/v1/letters/preview`; UI reports "Preview composed on the server." and falls back locally
-- [ ]  P0 Inline field editing from the preview — fix links jump to the field; editing is not inline in the preview
+- [X]  P0 Inline field editing from the preview — 4 Dec 2026: embedded editor reuses the parties and facts forms without leaving review; fix links open it and focus the target; structured edits refresh the generated preview; Playwright verifies edits supersede a manual text override
 - [X]  P0 Full-text editor that preserves structured facts — verified edit → reload → restore; `bodyOverride` cleared without touching facts
 - [X]  P0 Missing-information checklist linked to the exact field — each item carries field + stage; verified jump
 - [X]  P0 Contradiction and date-order warnings — `reviewWarnings` + schema tests
